@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addis Go — Admin</title>
+<style>
+:root{--brand:#00A884;--ink:#14232B;--muted:#61707A;--line:#E4EAEE;--bg:#F2F5F7;--red:#E5484D}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header b{font-size:17px}
+header small{color:var(--muted)}
+main{padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 4px 16px rgba(20,35,43,.07);margin-bottom:14px}
+.card h3{font-size:16px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border:0}
+button{border:0;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px}
+.btn-p{background:var(--brand);color:#fff}
+.btn-d{background:#FCE9EA;color:var(--red)}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.nav button{background:#fff;border:1.5px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px}
+.nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.kpi{background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 4px 16px rgba(20,35,43,.07)}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:11px;color:var(--muted)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.pend{background:#FFF7E6;color:#8A6116}.ok{background:#E2F5EF;color:#07916D}.bad{background:#FCE9EA;color:var(--red)}.info{background:#E8EDF2;color:#4A5B66}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><span style="font-size:22px">🚕</span><div><b>Addis Go Admin</b><br><small id="who">Operations console</small></div></header>
+<main class="wrap">
+  <div id="login" class="card">
+    <h3>Admin login</h3>
+    <div class="row"><div style="flex:1;min-width:200px"><label>Phone</label><input id="admPhone" placeholder="900000"></div>
+    <div style="flex:1;min-width:200px"><label>Password</label><input id="admPass" type="password" placeholder="admin (dev default)"></div></div>
+    <br><button class="btn-p" onclick="login()">Sign in</button>
+  </div>
+  <div id="panel" class="hidden">
+    <div class="nav" id="nav"></div>
+    <div id="tabBody"></div>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let T=null, TAB='overview';
+const TABS=[['overview','Overview'],['drivers','Drivers'],['subs','Subscriptions'],['requests','Requests'],['trips','Trips'],['tickets','Support'],['plans','Plans & pricing']];
+const H={'Content-Type':'application/json',...(()=>{try{return JSON.parse(localStorage.getItem('agAdmin'))?.t?{Authorization:'Bearer '+JSON.parse(localStorage.getItem('agAdmin')).t}:{}}catch(e){return {}}})()};
+async function api(path, body){
+  const r=await fetch('/api/admin'+path,{method:body?'POST':'GET',headers:H,body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){localStorage.removeItem('agAdmin');location.reload();throw new Error('login expired');}
+  if(r.status>=400)throw new Error(d.error||r.status);
+  return d;
+}
+async function login(){
+  const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({phone:$('admPhone').value||'900000',password:$('admPass').value||'admin'})});
+  if(!r.ok){alert('Wrong credentials (dev default: 900000 / admin)');return;}
+  const d=await r.json();
+  localStorage.setItem('agAdmin',JSON.stringify({t:d.t||d.token}));
+  location.reload();
+}
+(async function boot(){
+  const saved=localStorage.getItem('agAdmin');
+  if(!saved)return;
+  H.Authorization='Bearer '+JSON.parse(saved).t;
+  try{await api('/overview');}catch(e){return;}
+  $('login').classList.add('hidden');$('panel').classList.remove('hidden');
+  $('who').textContent='Admin console';
+  render();
+})();
+async function render(){
+  $('nav').innerHTML=TABS.map(([k,l])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';render()">${l}</button>`).join('');
+  const b=$('tabBody');b.innerHTML='';
+  try{
+    if(TAB==='overview'){
+      const o=await api('/overview');
+      b.innerHTML=`<div class="kpis">
+        ${[['Customers',o.customers],['Drivers',o.drivers],['Verified',o.verifiedDrivers],['Pending drivers',o.pendingDrivers],['Requests',o.requests],['Trips',o.trips],['Completed',o.completedTrips],['Revenue ETB',Math.round(o.revenue)],['Open tickets',o.openTickets]]
+        .map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>`;
+    }
+    if(TAB==='drivers'){
+      const {drivers}=await api('/drivers');
+      b.innerHTML=`<div class="card"><h3>Drivers (${drivers.length})</h3><table>
+      <tr><th>Driver</th><th>Vehicle</th><th>AI result</th><th>Status</th><th>Actions</th></tr>
+      ${drivers.map(d=>`<tr>
+        <td><b>${esc(d.name)}</b><br><small class="muted">${d.phone} · Fayda ${d.fayda||'—'}<br>License ${d.license_no}</small></td>
+        <td>${d.plate}<br><small class="muted">${d.car_model} · ${d.car_color}</small></td>
+        <td>${d.ai_result?`${Math.round(d.ai_result.confidence*100)}% · ${d.ai_result.status}${d.ai_result.plateMatch?'':' · plate ⚠'}`:'—'}</td>
+        <td>${d.rejected?'<span class="pill bad">rejected</span>':d.verified?'<span class="pill ok">verified</span>':'<span class="pill pend">pending</span>'}${d.online?' <span class="pill info">online</span>':''}</td>
+        <td>${d.verified?'':`<button class="btn-p" onclick="act('drivers/${d.id}/approve')">Approve</button> <button class="btn-d" onclick="act('drivers/${d.id}/reject',1)">Reject</button>`}</td>
+      </tr>`).join('')}</table></div>`;
+    }
+    if(TAB==='subs'){
+      const {subscriptions}=await api('/subscriptions');
+      b.innerHTML=`<div class="card"><h3>Subscriptions</h3><table>
+      <tr><th>Driver</th><th>Plan</th><th>Amount</th><th>Method</th><th>Expires</th><th>Status</th></tr>
+      ${subscriptions.map(s=>`<tr><td>${esc(s.name)}<br><small class="muted">${s.phone}</small></td>
+      <td>${s.months} mo</td><td>${s.amount_birr} ETB</td><td>${s.method}</td><td>${s.expires_at}</td>
+      <td>${new Date(s.expires_at+'Z')>new Date()?'<span class="pill ok">active</span>':'<span class="pill bad">expired</span>'}</td></tr>`).join('')}</table></div>`;
+    }
+    if(TAB==='requests'){
+      const {requests}=await api('/requests');
+      b.innerHTML=`<div class="card"><h3>Ride requests</h3><table>
+      <tr><th>ID</th><th>Route</th><th>Customer</th><th>Offer</th><th>Bids</th><th>Status</th></tr>
+      ${requests.map(r=>`<tr><td>${r.id}</td><td>${r.fromName} → ${r.toName}</td><td>${esc(r.customerName)}</td>
+      <td>${r.offer}<br><small class="muted">est ${r.estimate}</small></td><td>${r.bidCount}${r.minBid!=null?`<br><small class="muted">min ${r.minBid}</small>`:''}</td>
+      <td>${r.status==='searching'?'<span class="pill info">open</span>':r.status==='matched'?'<span class="pill ok">matched</span>':'<span class="pill bad">'+r.status+'</span>'}</td></tr>`).join('')}</table></div>`;
+    }
+    if(TAB==='trips'){
+      const {trips}=await api('/trips');
+      b.innerHTML=`<div class="card"><h3>Trips</h3><table>
+      <tr><th>ID</th><th>Route</th><th>Driver</th><th>Fare</th><th>Status</th></tr>
+      ${trips.map(t=>`<tr><td>${t.id}</td><td>${t.fromName} → ${t.toName}</td><td>${esc(t.driverName)}<br><small class="muted">${t.plate||''}</small></td>
+      <td>${t.fare} ETB</td><td>${t.status==='completed'?'<span class="pill ok">completed</span>':'<span class="pill info">'+t.status+'</span>'}</td></tr>`).join('')}</table></div>`;
+    }
+    if(TAB==='tickets'){
+      const {tickets}=await api('/tickets');
+      b.innerHTML=`<div class="card"><h3>Support inbox</h3></div>`+tickets.map(t=>`
+        <div class="card"><div class="row" style="justify-content:space-between"><b>${esc(t.subject)}</b>${t.status==='open'?'<span class="pill pend">open</span>':'<span class="pill ok">resolved</span>'}</div>
+        <small class="muted">${esc(t.name)} (${t.phone}) · ${t.created_at}</small>
+        <p style="margin:8px 0">${esc(t.body)}</p>
+        ${t.reply?`<div class="pill ok">replied</div> <small>${esc(t.reply)}</small>`:
+        `<textarea id="rep${t.id}" rows="2" placeholder="Reply…"></textarea><br><button class="btn-p" onclick="reply(${t.id})">Send reply</button>`}
+        </div>`).join('');
+    }
+    if(TAB==='plans'){
+      const d=await api('/plans');
+      b.innerHTML=`<div class="card"><h3>Subscription plans</h3>
+      ${d.plans.map(p=>`<div class="row" style="margin-bottom:8px"><div style="flex:1"><label>${p.months} month(s)</label>
+      <input id="plan${p.months}" type="number" value="${p.price_birr}"></div>
+      <button class="btn-p" onclick="setPlan(${p.months})">Save</button></div>`).join('')}
+      </div>
+      <div class="card"><h3>Fare estimate</h3>
+      <div class="row"><div style="flex:1"><label>Base (ETB)</label><input id="estBase" type="number" value="${d.settings.estimate_base}"></div>
+      <div style="flex:1"><label>Per km (ETB)</label><input id="estKm" type="number" value="${d.settings.estimate_per_km}"></div>
+      <button class="btn-p" onclick="setEstimate()">Save</button></div></div>`;
+    }
+  }catch(e){b.innerHTML=`<div class="card">Error: ${esc(e.message)}</div>`;}
+}
+async function act(path,reject){
+  if(reject&&!confirm('Reject this driver?'))return;
+  await api('/'+path);render();
+}
+async function reply(id){
+  const v=$('rep'+id).value.trim();if(!v)return alert('Write a reply');
+  await api(`/tickets/${id}/reply`,{reply:v});render();
+}
+async function setPlan(m){await api('/plans',{months:m,price:+$('plan'+m).value});render();}
+async function setEstimate(){await api('/settings/estimate',{base:+$('estBase').value,perKm:+$('estKm').value});alert('Saved');}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+</script>
+</body>
+</html>
