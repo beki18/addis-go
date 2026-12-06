@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AddisRide — Bid Your Fare (Addis Ababa)</title>
+<style>
+  :root{
+    --brand:#00A884; --brand-dark:#07916D; --brand-soft:#E2F5EF;
+    --ink:#14232B; --muted:#61707A; --line:#E4EAEE;
+    --bg:#F2F5F7; --card:#FFFFFF;
+    --up:#E5484D; --down:#2E9E6B; --gold:#F5A623;
+    --r:16px; --shadow:0 6px 24px rgba(20,35,43,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+  @media(min-width:700px){
+    body{padding:24px 0}
+    .app{min-height:calc(100vh - 48px);border-radius:24px;box-shadow:0 20px 60px rgba(20,35,43,.18);overflow:hidden}
+  }
+  header{position:sticky;top:0;z-index:5;background:var(--card);padding:14px 16px 12px;box-shadow:0 1px 0 var(--line)}
+  .brand-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .logo{width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .brand b{font-size:17px;letter-spacing:.2px}
+  .brand small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+  .seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,35,43,.12)}
+  main{padding:16px;flex:1}
+  .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+  .card h3{font-size:15.5px;margin-bottom:10px}
+  .muted{color:var(--muted)}
+  .tiny{font-size:12px}
+  .row{display:flex;align-items:center;gap:10px}
+  .spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .btn{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn-primary{background:var(--brand);color:#fff;width:100%}
+  .btn-primary:hover{background:var(--brand-dark)}
+  .btn-primary:disabled{background:#B8CCC5;cursor:not-allowed}
+  .btn-ghost{background:var(--brand-soft);color:var(--brand-dark);width:100%}
+  .link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;font-family:inherit}
+  /* route picker */
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px 2px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  select{width:100%;padding:12px 12px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:var(--card);color:var(--ink);appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%2361707A' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+  .swap{align-self:center;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:15px;color:var(--muted);margin:2px 0}
+  .route-line{display:grid;grid-template-columns:10px 1fr;gap:0 10px;align-items:center;margin:4px 0 2px 2px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}
+  .dot.dest{background:var(--ink)}
+  .route-line .bar{grid-row:1/span 2;width:2px;height:14px;background:var(--line);margin-left:3.5px}
+  .route-line span{font-size:14.5px;font-weight:500}
+  .route-line .to{grid-column:2}
+  .stats{display:flex;gap:10px;margin-top:12px}
+  .stat{flex:1;background:var(--bg);border-radius:12px;padding:10px 8px;text-align:center}
+  .stat b{font-size:16px;display:block}
+  .stat span{font-size:11px;color:var(--muted)}
+  .big-price{font-size:34px;font-weight:800;letter-spacing:-.5px}
+  .etag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+  .etag.up{background:#FCE9EA;color:var(--up)}
+  .etag.down{background:#E2F5EF;color:var(--down)}
+  .etag.same{background:var(--bg);color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;font-family:inherit}
+  .chip:hover{border-color:var(--brand)}
+  input[type=range]{width:100%;accent-color:var(--brand);margin:6px 0 2px}
+  /* searching */
+  .pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--brand);display:inline-block;margin-right:7px;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,168,132,.5)}70%{box-shadow:0 0 0 9px rgba(0,168,132,0)}100%{box-shadow:0 0 0 0 rgba(0,168,132,0)}}
+  .bid{border:1.5px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;position:relative}
+  .bid.best{border-color:var(--brand)}
+  .bid .who{font-weight:700;font-size:14.5px}
+  .bid .who .v{color:var(--brand);font-size:12px;margin-left:4px}
+  .bid .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .bid .amt{font-size:20px;font-weight:800;text-align:right}
+  .badge-low{background:var(--brand);color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 6px;vertical-align:2px;margin-left:6px}
+  .delta{font-size:12px;font-weight:700;text-align:right}
+  .delta.up{color:var(--up)} .delta.down{color:var(--down)}
+  .accept{margin-top:10px;width:100%;background:var(--brand-soft);color:var(--brand-dark);border:0;border-radius:10px;padding:10px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .accept:hover{background:#CDEEDF}
+  /* matched / ride */
+  .success-strip{background:var(--brand);color:#fff;border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+  .success-strip b{font-size:16px}
+  .pin-box{display:flex;gap:6px;justify-content:center;margin:8px 0 2px}
+  .pin-box i{font-style:normal;background:var(--bg);border-radius:8px;padding:6px 11px;font-weight:800;font-size:17px}
+  .timeline{display:flex;gap:0;margin-top:14px}
+  .step{flex:1;text-align:center;font-size:11.5px;color:var(--muted);position:relative;padding-top:18px}
+  .step:before{content:'';width:11px;height:11px;border-radius:50%;background:var(--line);position:absolute;top:0;left:50%;transform:translateX(-50%)}
+  .step:after{content:'';position:absolute;top:5px;left:-50%;width:100%;height:2px;background:var(--line)}
+  .step:first-child:after{display:none}
+  .step.on{color:var(--ink);font-weight:700}
+  .step.on:before{background:var(--brand)}
+  .step.on:after{background:var(--brand)}
+  .step.done:before{background:var(--brand)}
+  .progress{height:9px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
+  .progress i{display:block;height:100%;width:5%;background:var(--brand);border-radius:99px;transition:width 13s linear}
+  .stars{font-size:26px;letter-spacing:4px;cursor:pointer;user-select:none}
+  .stars span{color:#D4DDE2}
+  .stars span.on{color:var(--gold)}
+  .sum{width:100%;border-collapse:collapse;font-size:14px}
+  .sum td{padding:7px 0;border-bottom:1px solid var(--line)}
+  .sum td:last-child{text-align:right;font-weight:700}
+  .sum tr:last-child td{border:0}
+  .note{background:#FFF7E6;border-radius:10px;padding:8px 11px;font-size:12px;color:#8A6116}
+  /* driver */
+  .persona{display:flex;gap:12px;align-items:center}
+  .avatar{width:52px;height:52px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:none}
+  .online{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--down);margin-right:5px}
+  .req-head{background:var(--ink);color:#fff;border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+  .req-head .big{font-size:26px;font-weight:800}
+  .vs{display:flex;gap:10px;margin-top:10px}
+  .vs>div{flex:1;background:rgba(255,255,255,.12);border-radius:10px;padding:7px 9px}
+  .vs b{display:block;font-size:15px}
+  .vs span{font-size:10.5px;opacity:.75;text-transform:uppercase;letter-spacing:.5px}
+  .vs .mine-bid{background:rgba(0,168,132,.35)}
+  .how{counter-reset:h;list-style:none}
+  .how li{position:relative;padding:4px 0 4px 34px;font-size:13.5px;color:var(--muted)}
+  .how li:before{counter-increment:h;content:counter(h);position:absolute;left:0;top:4px;width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  footer{padding:10px 16px 18px;text-align:center;font-size:11.5px;color:#9AA7AE}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-row">
+      <div class="logo">🚕</div>
+      <div class="brand"><b>AddisRide</b><small>Addis Ababa · bid-based rides (prototype)</small></div>
+    </div>
+    <div class="seg">
+      <button id="tabC" onclick="setMode('customer')">Customer app</button>
+      <button id="tabD" onclick="setMode('driver')">Driver app</button>
+    </div>
+  </header>
+  <main id="view"></main>
+  <footer>Prototype demo · fares &amp; drivers are simulated · distances approx.</footer>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const LOCS = [
+  {id:'bole',   n:'Bole Medhanialem', lat:9.006,  lng:38.792},
+  {id:'megna',  n:'Megenagna',        lat:9.019,  lng:38.8245},
+  {id:'piassa', n:'Piassa',           lat:9.035,  lng:38.7495},
+  {id:'kaza',   n:'Kazanchis',        lat:9.017,  lng:38.7635},
+  {id:'merkato',n:'Merkato',          lat:9.033,  lng:38.7365},
+  {id:'meskel', n:'Meskel Square',     lat:9.010,  lng:38.758},
+  {id:'gerji',  n:'Gerji',            lat:9.028,  lng:38.797},
+  {id:'cmc',    n:'CMC',              lat:9.014,  lng:38.830},
+  {id:'ayat',   n:'Ayat',             lat:9.022,  lng:38.852},
+  {id:'saris',  n:'Saris',            lat:8.9915, lng:38.748},
+  {id:'kality', n:'Kality',           lat:8.990,  lng:38.7825},
+  {id:'shiro',  n:'Shiro Meda',       lat:9.046,  lng:38.7625},
+  {id:'lideta', n:'Lideta',           lat:9.022,  lng:38.7475},
+  {id:'summit', n:'Summit',           lat:9.028,  lng:38.815},
+  {id:'stadium',n:'Addis Stadium',    lat:9.020,  lng:38.7585},
+  {id:'gullele',n:'Gullele',          lat:9.048,  lng:38.7425},
+];
+const BOTS = [
+  {name:'Abebe Kebede',    rating:4.9, car:'Toyota Vitz 2015',    plate:'3 AA 40817', trips:2140, verified:true},
+  {name:'Tesfaye Girma',   rating:4.7, car:'Suzuki Dzire 2019',   plate:'3 AA 51922', trips:1876, verified:true},
+  {name:'Dawit Haile',     rating:4.5, car:'Toyota Corolla 2005', plate:'3 AA 27415', trips:3420, verified:true},
+  {name:'Solomon Mekonnen',rating:4.8, car:'Toyota Prius 2013',   plate:'3 AA 60244', trips:980,  verified:true},
+  {name:'Getachew Bekele', rating:4.3, car:'Lifan X50 2016',      plate:'3 AA 71309', trips:640,  verified:false},
+  {name:'Mengistu Wolde',  rating:4.6, car:'Hyundai Accent 2016', plate:'3 AA 33851', trips:1205, verified:true},
+];
+const ME = {name:'Yonas Tesfaye', rating:4.6, car:'Toyota Corolla 2007', plate:'3 AA 24680', trips:1240, verified:true};
+const PASSENGERS = ['Marta Alemu','Samuel Bekele','Hanna Girma','Eyob Tesfaye','Liya Wolde'];
+
+/* ---------------- helpers ---------------- */
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+const rnd = (a,b) => a + Math.random()*(b-a);
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const round10 = v => Math.round(v/10)*10;
+const kmBetween = (a,b) => {
+  const dy = (a.lat-b.lat)*111.0, dx = (a.lng-b.lng)*109.6;
+  return Math.sqrt(dy*dy+dx*dx) * 1.35; /* road factor */
+};
+const fareOf = km => round10(130 + 72*km);          /* base + per-km, in ETB */
+const etaOf  = km => Math.max(4, Math.round(km/22*60)); /* ~22 km/h city */
+const byId = id => LOCS.find(l => l.id === id);
+
+/* ---------------- state ---------------- */
+let mode = 'customer';
+let custStage = 'setup';        /* setup | searching | matched | riding | done */
+let fromId = 'bole', toId = 'megna';
+let offerVal = 0;              /* customer's chosen offer (setup screen) */
+let req = null;                /* {from,to,km,estimate,offer,bids[],accepted,solo,passenger,pin,timers[]} */
+let myBid = null;              /* driver-user's bid amount */
+let driverResult = null;       /* 'won' | 'lost' */
+let rideTimers = [];
+let myRating = 0;
+
+/* ---------------- render root ---------------- */
+function setMode(m){ mode = m; render(); }
+function render(){
+  $('tabC').className = mode==='customer' ? 'on' : '';
+  $('tabD').className = mode==='driver'   ? 'on' : '';
+  $('view').innerHTML = mode==='customer' ? viewCustomer() : viewDriver();
+  afterRender();
+}
+
+/* ================= CUSTOMER ================= */
+function viewCustomer(){
+  if (custStage==='setup')   return cSetup();
+  if (custStage==='searching')return cSearching();
+  if (custStage==='matched' || custStage==='riding') return cRide();
+  if (custStage==='done')    return cDone();
+  return '';
+}
+
+function routeRow(){
+  const f = byId(req ? req.from : fromId), t = byId(req ? req.to : toId);
+  return `<div class="route-line">
+    <div class="dot"></div><span>${f.n}</span>
+    <div class="bar" style="grid-row:2"></div>
+    <div class="dot dest" style="grid-row:3"></div><span class="to" style="grid-row:3">${t.n}</span>
+  </div>`;
+}
+
+function cSetup(){
+  const f = byId(fromId), t = byId(toId);
+  const km = kmBetween(f,t), est = fareOf(km), eta = etaOf(km);
+  if (offerVal === 0 || offerVal === null) offerVal = est;
+  const diff = offerVal - est;
+  const tag = diff===0 ? `<span class="etag same">at estimate</span>`
+    : diff>0 ? `<span class="etag up">+${fmt(diff)} above estimate · faster pickup</span>`
+    : `<span class="etag down">−${fmt(-diff)} below estimate · drivers may counter</span>`;
+  return `
+  <div class="card">
+    <h3>Where are you going?</h3>
+    <div class="field"><label>Pick-up</label>
+      <select id="selFrom">${LOCS.map(l=>`<option value="${l.id}" ${l.id===fromId?'selected':''}>${l.n}</option>`).join('')}</select></div>
+    <button class="swap" onclick="swapRoute()">⇅ swap</button>
+    <div class="field" style="margin-top:10px"><label>Destination</label>
+      <select id="selTo">${LOCS.map(l=>`<option value="${l.id}" ${l.id===toId?'selected':''}>${l.n}</option>`).join('')}</select></div>
+  </div>
+
+  <div class="card">
+    <div class="spread"><div>${routeRow()}
+      <div class="tiny muted" style="margin-top:6px">≈ ${km.toFixed(1)} km · about ${eta} min</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${km.toFixed(1)} km</b><span>distance</span></div>
+      <div class="stat"><b>${eta} min</b><span>trip time</span></div>
+      <div class="stat"><b>${fmt(est)} ETB</b><span>system estimate</span></div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <h3>Your offer</h3>
+    <div class="big-price" id="offerOut">${fmt(offerVal)} <span style="font-size:15px;font-weight:700">ETB</span></div>
+    <div style="margin:4px 0 8px">${tag}</div>
+    <input type="range" id="offerRange" min="${Math.max(100,est-300)}" max="${est+500}" step="5" value="${offerVal}"
+      oninput="setOffer(this.value)">
+    <div class="chips">
+      <button class="chip" onclick="setOffer(${est})">Estimate ${fmt(est)}</button>
+      <button class="chip" onclick="setOffer(${offerVal-50})">−50</button>
+      <button class="chip" onclick="setOffer(${offerVal+50})">+50</button>
+      <button class="chip" onclick="setOffer(${est-100})">−100</button>
+      <button class="chip" onclick="setOffer(${est+100})">+100</button>
+    </div>
+    <button class="btn btn-primary" onclick="sendOffer()" ${fromId===toId?'disabled':''}>
+      ${fromId===toId ? 'Pick two different places' : `Send offer · ${fmt(offerVal)} ETB`}</button>
+    ${fromId===toId?'':'<div class="tiny muted" style="text-align:center;margin-top:8px">Nearby drivers will bid around your offer — you choose.</div>'}
+  </div>
+
+  <div class="card">
+    <h3>How AddisRide works</h3>
+    <ul class="how">
+      <li>Set your route — the system estimates the fare (e.g. Bole → Megenagna ≈ 500 ETB).</li>
+      <li>Offer what <i>you</i> want to pay — above or below the estimate.</li>
+      <li>Drivers see your offer and bid (e.g. 700, 750, 470…) with their car &amp; rating.</li>
+      <li>Accept the bid you like. Pay in cash, Telebirr or CBE Birr.</li>
+    </ul>
+  </div>`;
+}
+
+function cSearching(){
+  const bids = [...req.bids].sort((a,b)=>a.amount-b.amount);
+  const lowest = bids.length ? bids[0].amount : null;
+  return `
+  <div class="card">
+    <h3><span class="pulse-dot"></span>Looking for drivers…</h3>
+    <div>${routeRow()}</div>
+    <div class="stats">
+      <div class="stat"><b>${fmt(req.offer)} ETB</b><span>your offer</span></div>
+      <div class="stat"><b>${fmt(req.estimate)} ETB</b><span>estimate</span></div>
+      <div class="stat"><b>${req.bids.length}</b><span>bids so far</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Driver bids <span class="tiny muted">(lowest first)</span></h3>
+    ${req.bids.length===0 ? '<div class="muted tiny">Nearby drivers are reviewing your offer…</div>' : ''}
+    ${bids.map((b,i)=>`
+      <div class="bid ${b.amount===lowest?'best':''}">
+        <div class="spread">
+          <div>
+            <div class="who">${b.driver.name}${b.driver.verified?'<span class="v">✓</span>':''}${b.amount===lowest?'<span class="badge-low">LOWEST</span>':''}</div>
+            <div class="meta">★ ${b.driver.rating.toFixed(1)} · ${fmt(b.driver.trips)} trips</div>
+            <div class="meta">${b.driver.car} · ${b.driver.plate}</div>
+            <div class="meta">Can reach you in ~${b.pickupEta} min</div>
+          </div>
+          <div>
+            <div class="amt">${fmt(b.amount)} ETB</div>
+            <div class="delta ${b.amount>req.offer?'up':'down'}">${b.amount>req.offer?'+':''}${fmt(b.amount-req.offer)} vs your offer</div>
+          </div>
+        </div>
+        <button class="accept" onclick="acceptBid(${b.id})">Accept · ${fmt(b.amount)} ETB</button>
+      </div>`).join('')}
+    ${req.bids.length>=4 ? '<div class="note">All nearby drivers have bid. Waiting a bit longer may bring lower bids.</div>' : ''}
+    <div style="text-align:center;margin-top:8px">
+      <button class="link" onclick="cancelSearch()">Cancel search</button>
+    </div>
+  </div>`;
+}
+
+function driverCard(d, big){
+  return `<div class="row">
+    <div class="avatar">${d.name.split(' ').map(w=>w[0]).join('')}</div>
+    <div>
+      <b style="font-size:${big?16:14.5}px">${d.name}${d.verified?' <span style="color:var(--brand);font-size:12px">✓ verified</span>':''}</b>
+      <div class="tiny muted">★ ${d.rating.toFixed(1)} · ${fmt(d.trips)} trips</div>
+      <div class="tiny muted">${d.car} · ${d.plate}</div>
+    </div>
+  </div>`;
+}
+
+function cRide(){
+  const b = req.accepted;
+  const stepOn = custStage==='matched' ? 1 : 2;
+  return `
+  <div class="success-strip">
+    <b>Offer accepted — ${fmt(b.amount)} ETB</b>
+    <div style="font-size:13px;opacity:.9">${byId(req.from).n} → ${byId(req.to).n} · agreed with ${b.driver.name}</div>
+  </div>
+  <div class="card">
+    ${driverCard(b.driver, true)}
+    <div class="tiny" style="margin-top:12px;background:var(--bg);border-radius:10px;padding:9px 11px">
+      Give this PIN to your driver at pick-up:
+      <div class="pin-box">${[...req.pin].map(c=>`<i>${c}</i>`).join('')}</div>
+    </div>
+    ${custStage==='matched' ? `<div class="note" style="margin-top:12px">Driver on the way to ${byId(req.from).n} — arriving in ~${b.pickupEta} min. <i>(demo: time runs fast)</i></div>` : ''}
+    ${custStage==='riding' ? `
+      <div style="margin-top:14px">
+        <b class="tiny" style="display:block;margin-bottom:-4px">In ride to ${byId(req.to).n} · ${fmt(b.amount)} ETB · ${req.passenger==='cash'?'':'pay '}${req.pay}</b>
+        <div class="progress"><i id="rideBar"></i></div>
+        <div class="tiny muted" style="margin-top:6px">Trip in progress…</div>
+      </div>` : ''}
+    <div class="timeline">
+      <div class="step ${stepOn>=1?'on':''}">Driver on the way</div>
+      <div class="step ${stepOn>=2?'on':''}">In ride</div>
+      <div class="step">Arrived</div>
+    </div>
+    <div style="text-align:center;margin-top:14px">
+      <button class="link" onclick="cancelRide()">Cancel ride</button>
+    </div>
+  </div>`;
+}
+
+function cDone(){
+  const b = req.accepted;
+  return `
+  <div class="card" style="text-align:center">
+    <div style="font-size:40px">🏁</div>
+    <h3 style="font-size:18px">You arrived at ${byId(req.to).n}</h3>
+    <div class="muted tiny">Trip with ${b.driver.name}</div>
+  </div>
+  <div class="card">
+    <h3>Trip summary</h3>
+    <table class="sum">
+      <tr><td class="muted">Route</td><td>${byId(req.from).n} → ${byId(req.to).n}</td></tr>
+      <tr><td class="muted">Distance</td><td>${req.km.toFixed(1)} km</td></tr>
+      <tr><td class="muted">Your offer</td><td>${fmt(req.offer)} ETB</td></tr>
+      <tr><td class="muted">Agreed fare</td><td>${fmt(b.amount)} ETB</td></tr>
+      <tr><td class="muted">Payment</td><td>${req.pay}</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Rate ${b.driver.name.split(' ')[0]}</h3>
+    <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span data-i="${i}">★</span>`).join('')}</div>
+    <div class="tiny muted" id="rateMsg" style="margin-top:4px">Tap the stars</div>
+    <button class="btn btn-primary" style="margin-top:12px" onclick="newRide()">Start a new ride</button>
+  </div>`;
+}
+
+/* ================= DRIVER ================= */
+function viewDriver(){
+  if (driverResult==='won')  return dWon();
+  if (driverResult==='lost') return dLost();
+  if (!req) return dIdle();
+  if (req.accepted){
+    if (req.accepted.byMe) return dWon();
+    return dLost();
+  }
+  if (myBid) return dWaiting();
+  return dRequest();
+}
+
+function dIdle(){
+  return `
+  <div class="card">
+    <div class="persona">
+      <div class="avatar">YT</div>
+      <div>
+        <b>${ME.name} <span style="color:var(--brand);font-size:12px">✓</span></b>
+        <div class="tiny muted">★ ${ME.rating} · ${fmt(ME.trips)} trips</div>
+        <div class="tiny muted">${ME.car} · ${ME.plate}</div>
+      </div>
+    </div>
+    <div class="tiny" style="margin-top:12px;background:var(--brand-soft);border-radius:10px;padding:8px 11px;color:var(--brand-dark)">
+      <span class="online"></span><b>Online</b> — waiting for ride requests around Addis Ababa…
+    </div>
+    <div class="note" style="margin-top:12px">When a customer sends an offer, you see the route, the system estimate and
+      their price — then you bid what the ride is worth to you.</div>
+  </div>
+  <div class="card">
+    <h3>No request yet</h3>
+    <p class="muted tiny" style="margin-bottom:12px">You can create a demo request here (or go to the Customer tab, send an offer, and come back — it will appear live in this feed).</p>
+    <button class="btn btn-primary" onclick="simulateRequest()">Simulate an incoming request</button>
+  </div>`;
+}
+
+function bidRow(b, lowest){
+  return `<div class="spread" style="padding:9px 2px;border-bottom:1px solid var(--line)">
+    <div class="tiny"><b style="font-size:13.5px">${b.byMe?'You':b.driver.name}</b> <span class="muted">· ${b.driver.car}</span></div>
+    <div><b style="font-size:15px">${fmt(b.amount)} ETB</b>
+      ${b.amount===lowest?'<span class="badge-low">LOWEST</span>':''}</div>
+  </div>`;
+}
+
+function dRequest(){
+  const offer = req.offer;
+  const chips = [
+    ['Match '+fmt(offer), offer],
+    ['−50', Math.max(offer-50,50)],
+    ['+50', offer+50],
+    ['+100', offer+100],
+    ['+10%', round10(offer*1.1)],
+  ];
+  return `
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">
+    <div class="req-head">
+      <div class="tiny" style="opacity:.75;margin-bottom:3px">NEW RIDE REQUEST · ${req.passenger} · ★ 4.8</div>
+      <div style="font-size:15.5px;font-weight:700">${byId(req.from).n} → ${byId(req.to).n}</div>
+      <div class="tiny" style="opacity:.75;margin-top:3px">${req.km.toFixed(1)} km · about ${etaOf(req.km)} min trip</div>
+      <div class="vs">
+        <div><span>Customer offers</span><b>${fmt(req.offer)} ETB</b></div>
+        <div><span>System estimate</span><b>${fmt(req.estimate)} ETB</b></div>
+        <div><span>Offers vs est.</span><b>${req.offer>req.estimate?'above':'below'}</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Your bid</h3>
+    <div class="row" style="gap:8px">
+      <button class="chip" onclick="adjBid(-10)">−</button>
+      <input type="number" id="bidIn" value="${myDraft}" min="50" step="10"
+        style="flex:1;text-align:center;font-size:19px;font-weight:800;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-family:inherit" oninput="myDraft=+this.value">
+      <button class="chip" onclick="adjBid(10)">+</button>
+    </div>
+    <div class="chips">${chips.map(c=>`<button class="chip" onclick="setDraft(${c[1]})">${c[0]}</button>`).join('')}</div>
+    <button class="btn btn-primary" onclick="placeBid()">Send bid · ${fmt(myDraft)} ETB</button>
+    <div class="tiny muted" style="text-align:center;margin-top:8px">
+      ${req.bids.length} driver${req.bids.length===1?'':'s'} already bid${req.bids.length?': lowest '+fmt(Math.min(...req.bids.map(b=>b.amount)))+' ETB':''}
+    </div>
+  </div>
+  ${req.bids.length?`<div class="card"><h3>Competing bids</h3>${[...req.bids].sort((a,b)=>a.amount-b.amount).map(b=>bidRow(b,Math.min(...req.bids.map(x=>x.amount)))).join('')}</div>`:''}`;
+}
+
+function dWaiting(){
+  const lowest = Math.min(...req.bids.map(b=>b.amount), myBid);
+  return `
+  <div class="card">
+    <h3><span class="pulse-dot"></span>${req.solo?'Customer is deciding…':'Waiting for the customer…'}</h3>
+    <div class="tiny muted" style="margin-bottom:10px">${byId(req.from).n} → ${byId(req.to).n} · customer offers ${fmt(req.offer)} ETB</div>
+    <div class="row" style="background:var(--brand-soft);border-radius:12px;padding:12px">
+      <div style="flex:1">
+        <div class="tiny" style="color:var(--brand-dark);font-weight:700">YOUR BID</div>
+        <b style="font-size:24px">${fmt(myBid)} ETB</b>
+        <div class="tiny" style="color:var(--brand-dark)">${myBid>req.offer?'above':'below'} customer's offer</div>
+      </div>
+      ${myBid===lowest?'<span class="etag down">lowest bid</span>':'<span class="etag up">not lowest</span>'}
+    </div>
+    <div class="note" style="margin-top:12px">Customers usually accept the lowest acceptable bid — but rating and car matter too.
+      ${req.solo?'Decision in a few seconds…':''}</div>
+  </div>
+  <div class="card">
+    <h3>All bids</h3>
+    ${[...req.bids].sort((a,b)=>a.amount-b.amount).map(b=>bidRow(b,lowest)).join('')}
+  </div>`;
+}
+
+function dWon(){
+  const b = req.accepted;
+  return `
+  <div class="card" style="text-align:center">
+    <div style="font-size:44px">🎉</div>
+    <h3 style="font-size:18px">Ride assigned to you</h3>
+    <div class="tiny muted">${byId(req.from).n} → ${byId(req.to).n} · ${req.km.toFixed(1)} km</div>
+    <div class="big-price" style="margin-top:8px;color:var(--brand-dark)">${fmt(b.amount)} ETB</div>
+    <div class="tiny muted">your earnings from this ride</div>
+  </div>
+  <div class="card">
+    <h3>Pick-up details</h3>
+    <table class="sum">
+      <tr><td class="muted">Passenger</td><td>${req.passenger}</td></tr>
+      <tr><td class="muted">Pick up at</td><td>${byId(req.from).n}</td></tr>
+      <tr><td class="muted">Drop-off</td><td>${byId(req.to).n}</td></tr>
+      <tr><td class="muted">Agreed fare</td><td>${fmt(b.amount)} ETB</td></tr>
+      <tr><td class="muted">Payment</td><td>${req.pay}</td></tr>
+    </table>
+    <div class="note" style="margin-top:12px">Ask the passenger for PIN <b>${req.pin}</b> before starting the trip.</div>
+    <button class="btn btn-primary" style="margin-top:12px" onclick="driverDone()">Complete ride · go back online</button>
+  </div>`;
+}
+
+function dLost(){
+  const won = req.accepted.amount;
+  return `
+  <div class="card" style="text-align:center">
+    <div style="font-size:40px">😕</div>
+    <h3 style="font-size:17px">The customer chose another driver</h3>
+    <div class="tiny muted" style="margin:4px 0 10px">Winning bid: <b>${fmt(won)} ETB</b> · ${req.accepted.driver.name}</div>
+    ${myBid?`<div class="tiny muted">Your bid was <b>${fmt(myBid)} ETB</b> — ${myBid>won?'higher':'lower'} than the winner${myBid>won?' — try bidding closer to the customer’s offer next time':''}.</div>`:''}
+    <button class="btn btn-ghost" style="margin-top:14px" onclick="driverDone()">Back online</button>
+  </div>`;
+}
+
+/* ---------------- actions: customer ---------------- */
+function swapRoute(){ const f=fromId; fromId=toId; toId=f; render(); }
+document.addEventListener('change', e=>{
+  if (e.target && e.target.id==='selFrom'){ fromId=e.target.value; offerVal=0; render(); }
+  if (e.target && e.target.id==='selTo'){ toId=e.target.value; offerVal=0; render(); }
+});
+function setOffer(v){
+  const f=byId(fromId), t=byId(toId), est=fareOf(kmBetween(f,t));
+  offerVal = Math.round(Math.max(50, +v)/5)*5;
+  $('offerOut').innerHTML = fmt(offerVal)+' <span style="font-size:15px;font-weight:700">ETB</span>';
+  const diff = offerVal-est;
+  const box = $('offerOut').nextElementSibling;
+  box.innerHTML = diff===0 ? '<span class="etag same">at estimate</span>'
+    : diff>0 ? `<span class="etag up">+${fmt(diff)} above estimate · faster pickup</span>`
+    : `<span class="etag down">−${fmt(-diff)} below estimate · drivers may counter</span>`;
+}
+
+function sendOffer(){
+  const f=byId(fromId), t=byId(toId);
+  if (f===t) return;
+  const km=kmBetween(f,t), est=fareOf(km);
+  req = { from:fromId, to:toId, km, estimate:est, offer:offerVal||est,
+    bids:[], accepted:null, solo:false, passenger:pick(PASSENGERS),
+    pin:''+Math.floor(rnd(1000,9999)), pay:pick(['Cash','Telebirr','CBE Birr']), timers:[] };
+  custStage='searching';
+  myBid=null; driverResult=null;
+  startBotBidding();
+  render();
+}
+
+function startBotBidding(){
+  /* 4 bots bid; the classic pattern: two above, one below, one near — mirrors 500 → 700 / 750 / 470 / 540 */
+  const mults = [1.4, 1.5, 0.94, 1.08];
+  const bots = [...BOTS].sort(()=>Math.random()-0.5).slice(0,4);
+  const delays = [1300, 2700, 4300, 6200];
+  bots.forEach((bot,i)=>{
+    const t = setTimeout(()=>addBid(bot, round10(req.offer*mults[i]), Math.round(rnd(2,8))), delays[i]+rnd(0,400));
+    req.timers.push(t);
+  });
+}
+
+function addBid(driver, amount, pickupEta){
+  if (!req || req.accepted || (custStage!=='searching' && !req.solo)) return;
+  req.bids.push({ id:Date.now()+Math.random(), driver, amount, pickupEta, byMe:false });
+  if (mode==='customer') render(); else render();
+}
+
+function acceptBid(id){
+  const b = req.bids.find(x=>''+x.id===''+id); if(!b) return;
+  req.accepted = b; req.timers.forEach(clearTimeout);
+  custStage='matched';
+  if (b.byMe) driverResult='won';
+  else if (myBid!=null) driverResult='lost';
+  rideTimers.push(setTimeout(()=>{ custStage='riding'; render(); const bar=$('rideBar'); if(bar) requestAnimationFrame(()=>bar.style.width='100%'); }, 8000));
+  rideTimers.push(setTimeout(()=>{ custStage='done'; render(); }, 22000));
+  render();
+}
+
+function cancelSearch(){
+  if (req) req.timers.forEach(clearTimeout);
+  req=null; custStage='setup'; render();
+}
+function cancelRide(){
+  if (!confirm('Cancel this ride?')) return;
+  rideTimers.forEach(clearTimeout); rideTimers=[];
+  req=null; custStage='setup'; myBid=null; driverResult=null; render();
+}
+function newRide(){
+  rideTimers.forEach(clearTimeout); rideTimers=[];
+  req=null; custStage='setup'; myBid=null; driverResult=null; offerVal=0; myRating=0; render();
+}
+
+/* ---------------- actions: driver ---------------- */
+let myDraft = 0;
+function simulateRequest(){
+  let a=pick(LOCS), b=pick(LOCS); while(b===a) b=pick(LOCS);
+  const km=kmBetween(a,b), est=fareOf(km);
+  const offer = round10(est * pick([0.92, 1, 1.08]));
+  req = { from:a.id, to:b.id, km, estimate:est, offer,
+    bids:[], accepted:null, solo:true, passenger:pick(PASSENGERS),
+    pin:''+Math.floor(rnd(1000,9999)), pay:pick(['Cash','Telebirr']), timers:[] };
+  myBid=null; myDraft=offer; driverResult=null; custStage='setup';
+  startBotBidding();
+  /* solo: customer auto-decides shortly after all bids are in */
+  req.timers.push(setTimeout(()=>{
+    if (!req || req.accepted) return;
+    const me = req.bids.find(b=>b.byMe);
+    /* customer logic: take the lowest bid, but only one that is not too far
+       above their offer; a bid at/below the offer always wins */
+    const sorted=[...req.bids].sort((x,y)=>x.amount-y.amount);
+    const affordable = sorted.filter(b=>b.amount<=req.offer+80);
+    const chosen = affordable.length ? affordable[0] : sorted[0];
+    acceptSolo(me && chosen===me ? me : (me && chosen.amount===me.amount ? me : chosen));
+  }, 13000));
+  render();
+}
+function acceptSolo(b){ req.accepted=b; driverResult = b.byMe ? 'won':'lost'; render(); }
+function adjBid(d){ myDraft=Math.max(50, myDraft+d); render(); }
+function setDraft(v){ myDraft=Math.max(50, v); render(); }
+function placeBid(){
+  myDraft = Math.max(50, Math.round(myDraft/5)*5);
+  myBid = myDraft;
+  req.bids.push({ id:Date.now()+Math.random(), driver:ME, amount:myBid, pickupEta:3, byMe:true });
+  render();
+}
+function driverDone(){ driverResult=null; myBid=null; if(req && custStage==='setup') req=null; render(); }
+
+/* ---------------- after render hooks ---------------- */
+function afterRender(){
+  document.querySelectorAll('#stars span').forEach(s=>{
+    s.onclick = ()=>{
+      myRating = +s.dataset.i;
+      document.querySelectorAll('#stars span').forEach(x=>x.className = (+x.dataset.i<=myRating)?'on':'');
+      $('rateMsg').textContent = myRating>=4 ? 'Thanks! Your rating helps other riders.' : 'Thanks for the feedback.';
+    };
+  });
+}
+render();
+</script>
+</body>
+</html>
