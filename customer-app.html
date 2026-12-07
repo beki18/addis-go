@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00A884">
+<title>Addis Go — Ride</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --brand:#00A884; --brand2:#00C39A; --brandDark:#067A5F;
+  --ink:#0B1F1A; --muted:#6B7A75; --line:#E7EFEB; --bg:#F4F8F6; --card:#FFFFFF;
+  --amber:#F5A623; --red:#E5484D;
+  --r:18px; --shadow:0 12px 40px -12px rgba(6,50,38,.18);
+  --shadow-sm:0 2px 10px rgba(6,50,38,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#0E1512;color:var(--ink);
+  font-size:15px;line-height:1.5;overflow:hidden}
+
+/* ============ shell ============ */
+#shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:
+  radial-gradient(1200px 600px at 20% -10%, #123528 0%, #0E1512 55%)}
+#phone{position:relative;width:100%;max-width:430px;height:100%;max-height:920px;background:var(--bg);
+  border-radius:36px;overflow:hidden;box-shadow:0 40px 100px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
+  display:flex;flex-direction:column}
+@media(max-width:480px){#shell{background:var(--bg)}#phone{max-width:100%;height:100%;border-radius:0;box-shadow:none}}
+
+/* ============ splash ============ */
+#splash{position:absolute;inset:0;z-index:60;background:linear-gradient(160deg,#067A5F,#00A884 55%,#00C39A);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s, visibility .5s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .logo{width:92px;height:92px;border-radius:28px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+#splash h1{color:#fff;font-weight:800;font-size:30px;letter-spacing:-.5px}
+#splash p{color:rgba(255,255,255,.75);font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase}
+#splash .dots{display:flex;gap:6px;margin-top:10px}
+#splash .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);animation:blink 1.2s infinite}
+#splash .dots i:nth-child(2){animation-delay:.2s}#splash .dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ============ map ============ */
+#map{position:absolute;inset:0;z-index:1;background:#DDE8E4}
+.leaflet-control-attribution{font-size:8px !important}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.pin>span{transform:rotate(45deg);color:#fff;font-size:12px;font-weight:800}
+.pin.a{background:var(--brand)}.pin.b{background:var(--red)}
+.car-ic{font-size:22px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.route-line{stroke-dasharray:1000;animation:dash 60s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-2000}}
+
+/* ============ sheets & overlays ============ */
+.veil{position:absolute;inset:0;z-index:8;background:linear-gradient(to top, rgba(6,40,28,.35), transparent 40%);pointer-events:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--card);
+  border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(6,50,38,.18);padding:8px 20px 28px;
+  transform:translateY(0);transition:transform .45s cubic-bezier(.3,1.2,.4,1)}
+.sheet.hidden{transform:translateY(115%);pointer-events:none}
+.grab{width:44px;height:5px;border-radius:3px;background:#D5E3DD;margin:6px auto 14px}
+.sheet h2{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
+.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+
+.statusbar{position:relative;z-index:30;display:flex;align-items:center;gap:10px;padding:14px 18px 10px;
+  background:linear-gradient(to bottom, rgba(255,255,255,.96), rgba(255,255,255,.86));backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:8px}
+.brand .lg{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,var(--brand),var(--brand2));
+  display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 6px 16px rgba(0,168,132,.35)}
+.brand b{font-size:15.5px;font-weight:800;letter-spacing:-.2px}
+.brand small{display:block;color:var(--muted);font-weight:500;font-size:10px}
+.sb-actions{margin-left:auto;display:flex;gap:8px}
+.icobtn{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;
+  align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:var(--shadow-sm)}
+.icobtn:active{transform:scale(.93)}
+
+/* inputs */
+.field{display:flex;align-items:center;gap:11px;background:#F1F6F4;border:1.5px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:border-color .2s}
+.field:active{border-color:var(--brand)}
+.field .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.field .dot.a{background:var(--brand);box-shadow:0 0 0 4px rgba(0,168,132,.15)}
+.field .dot.b{background:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.15)}
+.field .txt{flex:1;min-width:0}
+.field .txt small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+.field .txt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.field .txt b.dim{color:#A8B5B0;font-weight:500}
+.field .sw{color:var(--muted);font-size:13px}
+
+/* primary button */
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 14px 30px -8px rgba(0,168,132,.55);
+  transition:transform .15s, box-shadow .2s;letter-spacing:-.2px}
+.btn:active{transform:scale(.97);box-shadow:0 8px 20px -8px rgba(0,168,132,.5)}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
+.btn.warn{background:linear-gradient(135deg,#F5A623,#FFC95C);color:#5A3D00;box-shadow:0 14px 30px -8px rgba(245,166,35,.45)}
+
+/* fare offer */
+.fare-box{background:linear-gradient(140deg,#063D2E,#06563F);border-radius:20px;padding:18px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.fare-box::after{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(0,195,154,.35),transparent 65%);top:-120px;right:-60px}
+.fare-box .lbl{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#9ED8C7}
+.fare-box .amt{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin:2px 0 0}
+.fare-box .amt small{font-size:15px;font-weight:600;color:#9ED8C7;letter-spacing:0}
+.fare-box .meta{display:flex;gap:14px;margin:10px 0 14px;font-size:12.5px;color:#BFE6DA;font-weight:500}
+.fare-box .meta b{color:#fff}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,.25);outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;
+  border:5px solid var(--brand2);box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:grab}
+.fare-hint{display:flex;justify-content:space-between;font-size:10.5px;color:#9ED8C7;margin-top:7px;font-weight:600}
+
+/* bids */
+.bidcard{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;
+  box-shadow:var(--shadow-sm);animation:slideIn .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes slideIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.bidcard .av{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none;box-shadow:0 8px 18px rgba(0,168,132,.3)}
+.bidcard .nm{flex:1;min-width:0}
+.bidcard .nm b{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.bidcard .nm .rt{font-size:11px;color:var(--amber);font-weight:700}
+.bidcard .nm p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bidcard .pr{text-align:right;flex:none}
+.bidcard .pr b{font-size:19px;font-weight:800;letter-spacing:-.5px}
+.bidcard .pr small{display:block;font-size:10.5px;font-weight:700;margin-bottom:5px}
+.bidcard .pr small.up{color:var(--red)}.bidcard .pr small.dn{color:var(--brandDark)}
+.bidcard .pr .acc{border:0;border-radius:10px;padding:6px 14px;background:var(--brand);color:#fff;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.badge{font-size:10px;font-weight:700;border-radius:7px;padding:2px 7px;background:#E2F5EF;color:var(--brandDark)}
+.badge.gold{background:#FFF3DC;color:#9A6B0F}
+
+/* tracking */
+.trk-head{display:flex;align-items:center;gap:12px;padding:14px 0 12px}
+.trk-head .av{width:52px;height:52px;border-radius:17px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.trk-head b{font-size:16px}
+.trk-head .stars{color:var(--amber);font-size:12px;font-weight:700}
+.trk-head p{font-size:12.5px;color:var(--muted)}
+.pin-big{background:linear-gradient(140deg,#FFF6E3,#FFEBC2);border:1.5px solid #F2DCA6;border-radius:16px;padding:12px;text-align:center;margin:4px 0 12px}
+.pin-big small{color:#9A6B0F;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pin-big b{font-size:30px;font-weight:800;letter-spacing:6px;color:#7A5307}
+.eta-row{display:flex;gap:10px;margin-bottom:12px}
+.eta{flex:1;background:#F1F6F4;border-radius:14px;padding:10px;text-align:center}
+.eta small{display:block;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.eta b{font-size:16px;font-weight:800}
+
+/* rating */
+.ratewrap{text-align:center;padding:10px 0}
+.ratewrap .big{font-size:44px;margin-bottom:6px}
+.ratewrap h3{font-weight:800;font-size:19px}
+.ratewrap p{color:var(--muted);font-size:13px;margin:6px 0 16px}
+.stars{font-size:34px;letter-spacing:6px;cursor:pointer;user-select:none}
+.stars span{color:#DCE5E1;transition:transform .15s,color .15s;display:inline-block}
+.stars span.on{color:var(--amber)}
+.stars span:active{transform:scale(1.25)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0}
+.chip{border:1.5px solid var(--line);border-radius:20px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
+.chip.on{background:#E2F5EF;border-color:var(--brand);color:var(--brandDark)}
+
+/* search results */
+.searchbox{position:absolute;top:0;left:0;right:0;bottom:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+.searchbox.on{display:flex}
+.sb-top{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#fff;box-shadow:var(--shadow-sm)}
+.sb-top input{flex:1;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font-family:inherit;font-size:15px;outline:0}
+.sb-top input:focus{border-color:var(--brand)}
+.sres{flex:1;overflow-y:auto;padding:6px 18px 20px}
+.sres .res{display:flex;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.sres .res:active{background:#EDF5F1}
+.sres .res .ic{width:38px;height:38px;border-radius:12px;background:#EDF5F1;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.sres .res b{font-size:14.5px}
+.sres .res p{font-size:12px;color:var(--muted)}
+.spin{margin:24px auto;width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* toast */
+#toast{position:absolute;bottom:120px;left:50%;transform:translate(-50%,10px);background:#0B1F1A;color:#fff;border-radius:14px;
+  padding:10px 18px;font-size:13px;font-weight:600;z-index:50;opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:85%;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* sheet header rows */
+.sh-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sh-row h2{flex:1}
+.mini-map{height:110px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line);margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="shell"><div id="phone">
+
+  <div id="map"></div>
+  <div class="veil" id="veil"></div>
+
+  <div class="statusbar">
+    <div class="brand"><div class="lg">🚕</div><div><b>Addis Go</b><small>Addis Ababa</small></div></div>
+    <div class="sb-actions">
+      <div class="icobtn" onclick="quickDemo()" title="demo route">⚡</div>
+      <div class="icobtn" onclick="resetAll()" title="reset">↺</div>
+    </div>
+  </div>
+
+  <!-- SEARCH OVERLAY -->
+  <div class="searchbox" id="searchBox">
+    <div class="sb-top">
+      <div class="icobtn" onclick="closeSearch()">←</div>
+      <input id="searchInp" placeholder="Where in Addis?" autocomplete="off">
+    </div>
+    <div class="sres" id="searchRes"></div>
+  </div>
+
+  <!-- HOME SHEET -->
+  <div class="sheet" id="shHome">
+    <div class="grab"></div>
+    <h2>Good day! Where to? 🌤</h2>
+    <div class="sub">Search any place in Addis Ababa — hotels, parks, malls, streets.</div>
+    <div class="field" onclick="openSearch('from')"><div class="dot a"></div>
+      <div class="txt"><small>Pick-up</small><b id="lblFrom" class="dim">Current location — or search</b></div>
+      <div class="sw">🔍</div></div>
+    <div class="field" onclick="openSearch('to')"><div class="dot b"></div>
+      <div class="txt"><small>Where to?</small><b id="lblTo" class="dim">Search any destination</b></div>
+      <div class="sw">🔍</div></div>
+    <div id="quickPicks"></div>
+  </div>
+
+  <!-- FARE SHEET -->
+  <div class="sheet hidden" id="shFare">
+    <div class="grab"></div>
+    <div class="sh-row"><h2>Set your fare</h2><div class="icobtn" onclick="backHome()">←</div></div>
+    <div class="fare-box">
+      <div class="lbl">Your offer</div>
+      <div class="amt" id="fareAmt">— <small>ETB</small></div>
+      <div class="meta" id="fareMeta"></div>
+      <input type="range" id="fareSlider" oninput="onFare(this.value)">
+      <div class="fare-hint"><span id="fareLo"></span><span>typical range</span><span id="fareHi"></span></div>
+    </div>
+    <button class="btn" onclick="sendOffer()">Find my driver →</button>
+    <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px">Your fare, your choice. Nearby drivers will bid around it.</div>
+  </div>
+
+  <!-- BIDDING SHEET -->
+  <div class="sheet hidden" id="shBids">
+    <div class="grab"></div>
+    <div class="sh-row"><h2>Drivers bidding</h2><div class="icobtn" onclick="cancelOffer()">✕</div></div>
+    <div class="fare-box" style="padding:13px 16px;margin-bottom:12px">
+      <div class="lbl" style="margin-bottom:0">Searching for drivers…</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:8px">
+        <div class="spin" style="margin:0;border-color:rgba(255,255,255,.3);border-top-color:#fff"></div>
+        <div style="flex:1">
+          <b id="bidStat" style="font-size:14px">Your offer: — ETB</b>
+          <div style="height:5px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden">
+            <div id="bidProg" style="height:100%;width:40%;background:#00C39A;border-radius:4px;transition:width .5s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="bidList" style="max-height:300px;overflow-y:auto"></div>
+    <div id="bidEmpty" style="text-align:center;color:var(--muted);font-size:13px;padding:18px 0">Nearby drivers are reviewing your offer…</div>
+  </div>
+
+  <!-- TRACKING SHEET -->
+  <div class="sheet hidden" id="shTrk">
+    <div class="grab"></div>
+    <div class="trk-head">
+      <div class="av" id="trkAv">—</div>
+      <div style="flex:1;min-width:0"><b id="trkName">—</b><div class="stars">★ 4.9</div><p id="trkCar">—</p></div>
+      <div style="text-align:right"><b style="font-size:22px;font-weight:800" id="trkFare">—</b><br><small style="color:var(--muted);font-size:11px">agreed fare</small></div>
+    </div>
+    <div class="eta-row">
+      <div class="eta"><small id="etaLbl">Arriving</small><b id="etaVal">—</b></div>
+      <div class="eta"><small>Trip</small><b id="trkKm">—</b></div>
+      <div class="eta"><small>PIN</small><b id="trkPin">—</b></div>
+    </div>
+    <button class="btn" onclick="simulateArrival()">⚡ Complete demo ride</button>
+  </div>
+
+  <!-- RATING SHEET -->
+  <div class="sheet hidden" id="shRate">
+    <div class="grab"></div>
+    <div class="ratewrap">
+      <div class="big">🎉</div><h3>Ride completed</h3>
+      <p id="rateRoute" style="padding:0 6px"></p>
+      <div class="stars" id="starRow"></div>
+      <div class="chips" id="rateChips"></div>
+      <button class="btn" onclick="doneRating()">Done</button>
+    </div>
+  </div>
+
+  <div id="splash"><div class="logo">🚕</div><h1>Addis Go</h1><p>Ride the city your way</p>
+    <div class="dots"><i></i><i></i><i></i></div></div>
+  <div id="toast"></div>
+</div></div>
+
+<script>
+/* =================== state =================== */
+const S = {from:null,to:null,est:null,offer:0,options:[],phase:'home',bids:[],chosen:null,pin:null,driverPos:null,timer:null,selRoute:0,rating:0};
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KNOWN=[
+ {name:'Noah Green Park',addr:'Yeka Sub-city',lat:9.033,lng:38.804},
+ {name:'Skylight Hotel',addr:'Zewditu St · Kazanchis',lat:9.0214,lng:38.7648},
+ {name:'Ethiopian Skylight Hotel',addr:'Ring Rd · Bole Airport',lat:8.9870,lng:38.7891},
+ {name:'Megenagna Square',addr:'Yeka',lat:9.019,lng:38.8245},
+ {name:'Meskel Square',addr:'Kirkos',lat:9.010,lng:38.758},
+ {name:'Bole Medhanialem',addr:'Bole Rd',lat:9.006,lng:38.792},
+ {name:'Merkato',addr:'Addis Ketema',lat:9.033,lng:38.7365},
+ {name:'Piassa',addr:'Arada',lat:9.035,lng:38.7495},
+ {name:'Edna Mall',addr:'Bole · Getu Commercial',lat:9.0104,lng:38.7871},
+ {name:'Friendship City Center',addr:'Bole',lat:9.0106,lng:38.7965},
+];
+const fare=km=>Math.round((130+72*km)/10)*10;
+const hv=(a,b)=>{const dy=(a.lat-b.lat)*111,dx=(a.lng-b.lng)*109.6;return Math.sqrt(dy*dy+dx*dx)*1.35};
+const isPeak=()=>{const h=(new Date().getHours()+3)%24;return(h>=7&&h<=9)||(h>=17&&h<=19)};
+
+/* =================== map =================== */
+let map,layers;
+function mkIcon(html,cls){return L.divIcon({className:'',html:`<div class="${cls}">${html}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}
+const mapEl=$('map');
+map=L.map(mapEl,{zoomControl:false,attributionControl:false}).setView([9.025,38.79],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'©OSM'}).addTo(map);
+map.on('click',e=>{ if(S.phase==='home'){ pick('from',{name:'📍 Map pin '+e.latlng.lat.toFixed(3)+', '+e.latlng.lng.toFixed(3),addr:'Dropped pin',lat:e.latlng.lat,lng:e.latlng.lng}); }});
+function draw(){
+  if(layers)layers.remove();layers=L.layerGroup().addTo(map);
+  if(S.from)L.marker([S.from.lat,S.from.lng],{icon:mkIcon('<span>A</span>','pin a')}).addTo(layers);
+  if(S.to)L.marker([S.to.lat,S.to.lng],{icon:mkIcon('<span>B</span>','pin b')}).addTo(layers);
+  (S.options||[]).forEach(o=>L.polyline(o.line,{color:o.rec?'#00A884':'#B7C4CB',weight:o.rec?6:3,opacity:o.rec?1:.65,className:o.rec?'route-line':''}).addTo(layers));
+  if(S.driverPos)L.marker(S.driverPos,{icon:L.divIcon({className:'',html:'<div class="car-ic">🚗</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(layers);
+  if(S.from&&S.to)map.fitBounds(L.latLngBounds([[S.from.lat,S.from.lng],[S.to.lat,S.to.lng]]).pad(.25));
+}
+
+/* =================== sheets =================== */
+function showSheet(id){['shHome','shFare','shBids','shTrk','shRate'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function openSearch(kind){
+  S._pick=kind;$('searchBox').classList.add('on');$('searchInp').value='';$('searchRes').innerHTML='';
+  $('searchInp').focus();
+  renderQuickList();
+}
+function closeSearch(){$('searchBox').classList.remove('on')}
+function renderQuickList(){
+  $('searchRes').innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;padding:12px 4px 6px">Popular in Addis</div>`+
+   KNOWN.slice(0,6).map((p,i)=>resHtml(p,i)).join('');
+}
+function resHtml(p,i){return `<div class="res" onclick="choose(${i})"><div class="ic">📍</div><div style="flex:1"><b>${esc(p.name)}</b><p>${esc(p.addr)}</p></div></div>`}
+let _resList=[];
+$('searchInp').oninput=async()=>{
+  const q=$('searchInp').value.trim();
+  if(!q){renderQuickList();return}
+  $('searchRes').innerHTML='<div class="spin"></div>';
+  const places=await searchPlaces(q);
+  _resList=places;
+  $('searchRes').innerHTML=places.length?places.map((p,i)=>resHtml(p,i)).join('')
+    :'<div style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px">No places found. Try another name.</div>';
+};
+function choose(i){const p=_resList[i]||KNOWN[i];pick(S._pick,p);closeSearch()}
+function pick(kind,p){
+  if(kind==='from'){S.from=p;if(S.to)estimate()}else{S.to=p;if(S.from)estimate()}
+  $('lblFrom').textContent=S.from?S.from.name:'Current location — or search';
+  $('lblTo').textContent=S.to?S.to.name:'Search any destination';
+  $('lblFrom').classList.toggle('dim',!S.from);$('lblTo').classList.toggle('dim',!S.to);
+  draw();
+  if(S.from&&S.to){showSheet('shFare')}
+}
+
+/* =================== live services =================== */
+async function searchPlaces(q){
+  const local=KNOWN.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+  let remote=[];
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),6000);
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=et&viewbox=38.39,9.28,39.09,8.78&bounded=0&format=json&limit=6`,{signal:c.signal,headers:{'Accept':'application/json'}});
+    remote=(await r.json()).map(x=>({name:x.name||x.display_name.split(',')[0],addr:x.display_name.split(',').slice(1,3).join(',').trim(),lat:+x.lat,lng:+x.lon}));
+  }catch(e){}
+  const seen=new Set(local.map(p=>p.name.toLowerCase().replace(/[^a-z0-9]/g,'')));
+  remote.forEach(p=>{const k=p.name.toLowerCase().replace(/[^a-z0-9]/g,'');if(!seen.has(k)){seen.add(k);local.push(p)}});
+  return local.slice(0,8);
+}
+async function osrm(coords){
+  const c=new AbortController();setTimeout(()=>c.abort(),7000);
+  const url=`https://router.project-osrm.org/route/v1/driving/${coords.map(p=>`${p[1]},${p[0]}`).join(';')}?overview=full&geometries=geojson`;
+  const r=await fetch(url,{signal:c.signal});const j=await r.json();
+  if(j.code!=='Ok')throw 0;
+  const rt=j.routes[0];
+  return{km:rt.distance/1000,minutes:rt.duration/60,line:rt.geometry.coordinates.map(x=>[x[1],x[0]])};
+}
+const RING=[9.0095,38.7905],CENTER=[9.010,38.758];
+async function routeOptions(from,to){
+  const peak=isPeak();let direct;
+  try{direct=await osrm([[from.lat,from.lng],[to.lat,to.lng]])}
+  catch(e){const km=hv(from,to);direct={km,minutes:km/22*60,line:[[from.lat,from.lng],[to.lat,to.lng]]}}
+  const opts=[{label:'Direct road',km:direct.km,minutes:direct.minutes*(peak?1.35:1.02),cong:peak?.4:.05,line:direct.line,rec:0}];
+  for(const[label,anc,cong]of[['Ring Road',RING,peak?.25:.03],['Via city center',CENTER,peak?.55:.10]]){
+    try{const r=await osrm([[from.lat,from.lng],anc,[to.lat,to.lng]]);
+      opts.push({label,km:r.km,minutes:r.minutes*(1+cong*.8),cong,line:r.line,rec:0})}catch(e){}
+  }
+  let best=0,bs=1e9;
+  opts.forEach((o,i)=>{const sc=o.minutes+o.cong*10+(i?2:0);if(sc<bs){bs=sc;best=i}});
+  opts[best].rec=1;
+  return opts.map(o=>({label:o.label,km:+o.km.toFixed(1),minutes:Math.round(o.minutes),cong:o.cong,line:o.line,rec:o.rec}));
+}
+async function estimate(){
+  toast('Computing real routes…');
+  S.options=await routeOptions(S.from,S.to);
+  const best=S.options.find(o=>o.rec);
+  S.est={km:best.km,minutes:best.minutes,estimate:fare(best.km)};
+  S.offer=S.est.estimate;
+  $('fareAmt').innerHTML=S.offer+' <small>ETB</small>';
+  $('fareMeta').innerHTML=`<span>${S.from.name} → ${S.to.name}</span>`+
+   `<span><b>${S.est.km} km</b> · <b>${S.est.minutes} min</b>${isPeak()?' · <b>peak traffic</b>':''}</span>`;
+  const lo=Math.round(S.est.estimate*.6),hi=Math.round(S.est.estimate*1.4);
+  $('fareSlider').min=lo;$('fareSlider').max=hi;$('fareSlider').value=S.offer;
+  $('fareLo').textContent=lo+' ETB';$('fareHi').textContent=hi+' ETB';
+  draw();
+}
+function onFare(v){S.offer=+v;$('fareAmt').innerHTML=v+' <small>ETB</small>'}
+
+/* =================== bidding =================== */
+const DRIVERS=[
+ {name:'Kebede Wolde',car:'Toyota Vitz · Silver',plate:'3 AA 24-680',rating:4.9},
+ {name:'Abebe Tsegaye',car:'Toyota Corolla · White',plate:'2 AA 33-456',rating:4.8},
+ {name:'Mulugeta A.',car:'Suzuki Dzire · Blue',plate:'1 AA 90-210',rating:4.7},
+];
+function sendOffer(){
+  S.phase='bidding';S.bids=[];showSheet('shBids');
+  $('bidStat').textContent='Your offer: '+S.offer+' ETB';
+  $('bidList').innerHTML='';$('bidEmpty').style.display='block';
+  $('bidProg').style.width='45%';
+  toast('Offer sent — drivers notified');
+  // drivers bid one by one
+  DRIVERS.forEach((d,i)=>{
+    setTimeout(()=>{
+      if(S.phase!=='bidding')return;
+      const amt=Math.max(S.offer-30,S.offer-30+Math.round(Math.random()*70));
+      S.bids.push({...d,id:Date.now()+i,amount:amt,kmAway:(0.4+Math.random()*1.8).toFixed(1)});
+      renderBids();$('bidProg').style.width=(55+S.bids.length*15)+'%';
+    },1300*(i+1));
+  });
+}
+function renderBids(){
+  $('bidEmpty').style.display=S.bids.length?'none':'block';
+  const sorted=[...S.bids].sort((a,b)=>a.amount-b.amount);
+  $('bidList').innerHTML=sorted.map(x=>`
+   <div class="bidcard">
+    <div class="av">${esc(x.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>
+    <div class="nm"><b>${esc(x.name)}</b><span class="rt">★ ${x.rating}</span>
+      <p>${esc(x.car)} · ${esc(x.plate)} · ${x.kmAway} km away</p></div>
+    <div class="pr"><b>${x.amount} ETB</b>
+      <small class="${x.amount>S.offer?'up':'dn'}">${x.amount>S.offer?'+':''}${x.amount-S.offer} vs offer</small>
+      <button class="acc" onclick="accept(${x.id})">Accept</button></div>
+   </div>`).join('');
+}
+function accept(id){
+  S.chosen=S.bids.find(b=>b.id===id);
+  S.pin=String(Math.floor(1000+Math.random()*9000));
+  S.phase='tracking';showSheet('shTrk');
+  const line=(S.options.find(o=>o.rec)||S.options[0]).line;
+  S.driverPos=[line[0][0]+.008,line[0][1]+.008];
+  const ini=S.chosen.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+  $('trkAv').textContent=ini;$('trkName').textContent=S.chosen.name;
+  $('trkCar').textContent=S.chosen.car+' · '+S.chosen.plate;
+  $('trkFare').textContent=S.chosen.amount+' ETB';
+  $('trkKm').textContent=S.est.km+' km';$('trkPin').textContent=S.pin;
+  $('etaLbl').textContent='Arriving in';$('etaVal').textContent=Math.max(2,Math.round(S.est.minutes*.25))+' min';
+  startTracking(line);draw();
+  toast(S.chosen.name.split(' ')[0]+' accepted — PIN '+S.pin);
+}
+function startTracking(line){
+  const path=[[S.driverPos[0],S.driverPos[1]],...line];
+  let i=1;clearInterval(S.timer);
+  const step=Math.max(1,Math.floor(path.length/16));
+  S.timer=setInterval(()=>{
+    if(i>=path.length){clearInterval(S.timer);S.phase='done';finish();return}
+    S.driverPos=path[i];
+    if(i>path.length*.18)$('etaLbl').textContent='On the way',$('etaVal').textContent=Math.max(1,Math.round(S.est.minutes*(1-i/path.length)))+' min';
+    i+=step;draw();
+  },1300);
+}
+function simulateArrival(){ // skip to end
+  clearInterval(S.timer);S.phase='done';finish();
+}
+function finish(){
+  const line=(S.options.find(o=>o.rec)||S.options[0]).line;
+  S.driverPos=line[line.length-1];draw();
+  $('rateRoute').textContent=`${S.from.name} → ${S.to.name} · ${S.est.km} km · ${S.chosen.amount} ETB`;
+  S.rating=0;renderStars();
+  $('rateChips').innerHTML=['Great driver','Clean car','Safe trip','On time','Friendly'].map(c=>`<div class="chip" onclick="this.classList.toggle('on')">${c}</div>`).join('');
+  showSheet('shRate');toast('Ride completed 🎉');
+}
+function renderStars(){$('starRow').innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=S.rating?'on':''}" onclick="S.rating=${i};renderStars()">★</span>`).join('')}
+function doneRating(){toast(S.rating?'Thanks for rating!':'Ride closed');resetAll()}
+
+/* =================== misc =================== */
+function backHome(){showSheet('shHome')}
+function cancelOffer(){toast('Search cancelled');resetAll()}
+function resetAll(){
+  clearInterval(S.timer);
+  Object.assign(S,{from:null,to:null,est:null,options:[],offer:0,phase:'home',bids:[],chosen:null,pin:null,driverPos:null,selRoute:0,rating:0});
+  $('lblFrom').textContent='Current location — or search';$('lblFrom').classList.add('dim');
+  $('lblTo').textContent='Search any destination';$('lblTo').classList.add('dim');
+  showSheet('shHome');draw();
+}
+async function quickDemo(){ // one-tap full demo
+  toast('Demo: Noah Green Park → Skylight');
+  pick('from',KNOWN[0]);pick('to',KNOWN[1]);
+}
+window.addEventListener('resize',()=>map.invalidateSize());
+setTimeout(()=>{$('splash').classList.add('hide');},1400);
+renderQuickList();
+</script>
+</body>
+</html>
