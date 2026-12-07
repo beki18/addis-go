@@ -3,953 +3,545 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Addis Go — Bid Your Fare (Addis Ababa)</title>
+<title>Addis Go — Live Preview (3 separate apps)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root{
-    --brand:#00A884; --brand-dark:#07916D; --brand-soft:#E2F5EF;
-    --ink:#14232B; --muted:#61707A; --line:#E4EAEE;
-    --bg:#F2F5F7; --card:#FFFFFF;
-    --up:#E5484D; --down:#2E9E6B; --gold:#F5A623; --warn:#8A6116; --warnbg:#FFF7E6;
-    --r:16px; --shadow:0 6px 24px rgba(20,35,43,.08);
+    --cust:#00A884; --cust-dark:#07916D;
+    --drv:#F5A623; --drv-dark:#D18F12;
+    --adm:#4A5A6A;
+    --ink:#14232B; --muted:#61707A; --line:#E4EAEE; --bg:#F2F5F7; --card:#fff;
+    --r:14px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
-    background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
-  .app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
-  @media(min-width:700px){
-    body{padding:24px 0}
-    .app{min-height:calc(100vh - 48px);border-radius:24px;box-shadow:0 20px 60px rgba(20,35,43,.18);overflow:hidden}
-  }
-  header{position:sticky;top:0;z-index:5;background:var(--card);padding:12px 16px 10px;box-shadow:0 1px 0 var(--line)}
-  .brand-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .logo{width:38px;height:38px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
-  .brand b{font-size:17px;letter-spacing:.2px}
-  .brand small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
-  .seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
-  .seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit}
-  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(20,35,43,.12)}
-  main{padding:16px;flex:1}
-  .card{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
-  .card h3{font-size:15.5px;margin-bottom:10px}
-  .muted{color:var(--muted)}
-  .tiny{font-size:12px}
-  .row{display:flex;align-items:center;gap:10px}
-  .spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .btn{border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
-  .btn-primary{background:var(--brand);color:#fff;width:100%}
-  .btn-primary:hover{background:var(--brand-dark)}
-  .btn-primary:disabled,.btn:disabled{background:#B8CCC5;cursor:not-allowed;color:#fff}
-  .btn-ghost{background:var(--brand-soft);color:var(--brand-dark);width:100%}
-  .btn-line{background:var(--card);border:1.5px solid var(--line);color:var(--ink);width:100%}
-  .btn-danger{background:#FCE9EA;color:var(--up);width:100%}
-  .link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer;font-family:inherit;padding:4px}
-  .field{margin-bottom:12px}
-  .field label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px 2px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
-  input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea{
-    width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:var(--card);color:var(--ink)}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
-  .otp{display:flex;gap:8px;justify-content:center;margin:8px 0}
-  .otp input{width:44px;height:50px;text-align:center;font-size:20px;font-weight:700;padding:0}
-  .note{background:var(--warnbg);border-radius:10px;padding:8px 11px;font-size:12px;color:var(--warn);margin-top:10px}
-  .ok-note{background:var(--brand-soft);border-radius:10px;padding:8px 11px;font-size:12px;color:var(--brand-dark);margin-top:10px}
-  .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;font-family:inherit}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-  .avatar{width:52px;height:52px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:none}
-  .stars{font-size:26px;letter-spacing:4px;cursor:pointer;user-select:none}
-  .stars span{color:#D4DDE2}
-  .stars span.on{color:var(--gold)}
-  .sum{width:100%;border-collapse:collapse;font-size:14px}
-  .sum td{padding:7px 0;border-bottom:1px solid var(--line)}
-  .sum td:last-child{text-align:right;font-weight:700}
-  .sum tr:last-child td{border:0}
-  .steps-ind{display:flex;gap:6px;margin:2px 0 14px}
-  .steps-ind i{flex:1;height:4px;border-radius:99px;background:var(--line)}
-  .steps-ind i.on{background:var(--brand)}
-  footer{padding:10px 16px 18px;text-align:center;font-size:11.5px;color:#9AA7AE}
-  .upload{border:1.5px dashed #B8C4CB;border-radius:12px;padding:18px 12px;text-align:center;cursor:pointer;background:var(--bg)}
-  .upload .ico{font-size:26px}
-  .upload b{display:block;font-size:13.5px;margin-top:4px}
-  .upload span{font-size:11.5px;color:var(--muted)}
-  .filetag{display:inline-flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand-dark);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;margin:4px 4px 0 0}
-  .ai-box{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);margin-top:12px}
-  .ai-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
-  .ai-row b{font-weight:700}
-  .conf{font-weight:800}
-  .conf.hi{color:var(--down)} .conf.mid{color:var(--gold)} .conf.lo{color:var(--up)}
-  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
-  .pill.pend{background:var(--warnbg);color:var(--warn)}
-  .pill.ok{background:var(--brand-soft);color:var(--brand-dark)}
-  .pill.bad{background:#FCE9EA;color:var(--up)}
-  .pill.info{background:#E8EDF2;color:#4A5B66}
-  table.grid{width:100%;border-collapse:collapse;font-size:13px}
-  table.grid th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:6px 8px;border-bottom:1.5px solid var(--line)}
-  table.grid td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-  table.grid tr:last-child td{border:0}
-  .kpi{display:flex;gap:10px;flex-wrap:wrap}
-  .kpi .k{flex:1;min-width:90px;background:var(--bg);border-radius:12px;padding:10px;text-align:center}
-  .kpi b{display:block;font-size:18px}
-  .kpi span{font-size:11px;color:var(--muted)}
-  .radiorow{display:flex;gap:10px;flex-wrap:wrap}
-  .radiorow label{flex:1;min-width:120px;border:1.5px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font-size:13px}
-  .radiorow label.sel{border-color:var(--brand);background:var(--brand-soft)}
-  .radiorow b{display:block;font-size:15px}
-  .chatbox{max-height:260px;overflow:auto;background:var(--bg);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
-  .msg{max-width:80%;border-radius:12px;padding:8px 11px;font-size:13px}
-  .msg.me{align-self:flex-end;background:var(--brand);color:#fff}
-  .msg.them{align-self:flex-start;background:var(--card);box-shadow:0 1px 3px rgba(20,35,43,.08)}
-  .msg i{display:block;font-size:10px;opacity:.7;font-style:normal;margin-top:2px}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,168,132,.5)}70%{box-shadow:0 0 0 9px rgba(0,168,132,0)}100%{box-shadow:0 0 0 0 rgba(0,168,132,0)}}
+    background:#12181D;color:var(--ink);font-size:14.5px;line-height:1.45;padding:14px}
+  .topbar{max-width:1280px;margin:0 auto 12px;color:#fff}
+  .topbar h1{font-size:clamp(1.1rem,3vw,1.5rem)}
+  .topbar p{color:#9FB0BA;font-size:.85rem;max-width:900px}
+  .topbar .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .topbar .chips span{font-size:.72rem;border:1px solid #3A4A55;border-radius:20px;padding:3px 10px;color:#CFE0DA}
+  .stage{max-width:1280px;margin:0 auto;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .phone{flex:1 1 340px;min-width:300px;max-width:420px;background:var(--bg);border-radius:22px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column;min-height:640px}
+  .phone-head{padding:10px 14px;color:#fff;display:flex;align-items:center;gap:9px}
+  .phone-head .lg{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+  .phone-head b{font-size:.95rem}
+  .phone-head small{display:block;font-weight:400;opacity:.85;font-size:.7rem}
+  .phone-head.cust{background:var(--cust)} .phone-head.drv{background:var(--drv);color:#3A2B07}
+  .phone-head.adm{background:var(--adm)}
+  .phone-body{flex:1;display:flex;flex-direction:column;overflow-y:auto;background:var(--bg)}
+  .pad{padding:10px 12px}
+  .card{background:var(--card);border-radius:var(--r);padding:11px 12px;margin-bottom:9px;box-shadow:0 1px 3px rgba(20,35,43,.07)}
+  .card h4{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+  .row{display:flex;align-items:center;gap:8px}
+  .grow{flex:1}
+  .muted{color:var(--muted);font-size:.8rem}
+  .pill{font-size:.7rem;border-radius:20px;padding:2px 9px;font-weight:600}
+  .pill.ok{background:#E2F5EF;color:#07754F}.pill.warn{background:#FFF3DC;color:#9A6B0F}
+  .pill.bad{background:#FDE8E8;color:#B3261E}.pill.info{background:#E7F0FA;color:#2B5C8A}
+  .map{height:230px;border-radius:var(--r);overflow:hidden;margin-bottom:9px;border:1px solid var(--line);z-index:0}
+  .inp{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:.9rem;font-family:inherit;background:#fff}
+  .btn{border:0;border-radius:11px;padding:10px 14px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit;width:100%}
+  .btn.c{background:var(--cust);color:#fff}.btn.d{background:var(--drv);color:#3A2B07}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .res{border-top:1px solid var(--line);padding:8px 4px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+  .res:hover{background:#F6FAF8}
+  .res b{font-size:.85rem}.res small{color:var(--muted);font-size:.72rem;display:block}
+  .chip{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;margin-bottom:8px}
+  .chip:hover{border-color:var(--cust)}
+  .chip .ic{width:26px;height:26px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+  .chip .ic.a{background:var(--cust)}.chip .ic.b{background:#E5484D}
+  .chip .t{flex:1;min-width:0}
+  .chip .t small{color:var(--muted);font-size:.66rem;display:block}
+  .chip .t b{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .slider{width:100%;accent-color:var(--cust)}
+  .bid{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:7px;display:flex;align-items:center;gap:10px;background:#fff}
+  .bid .av{width:36px;height:36px;border-radius:50%;background:var(--cust);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex:none}
+  .pinbox{background:#FFF7E6;border-radius:12px;padding:8px;text-align:center;margin:8px 0}
+  .pinbox b{font-size:1.6rem;letter-spacing:.35em;color:#9A6B0F}
+  .stars{font-size:1.3rem;color:#C9D3D8;cursor:pointer}
+  .stars .on{color:#F5A623}
+  .routeopt{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;cursor:pointer;display:flex;gap:8px;align-items:center}
+  .routeopt.sel{border-color:var(--cust);background:#F2FBF8}
+  .routeopt .rt{flex:1}.routeopt b{font-size:.83rem}
+  .routeopt .rec{font-size:.66rem;background:var(--cust);color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px}
+  .routeopt .cong{font-size:.7rem;color:#B3640A}
+  table{width:100%;border-collapse:collapse;font-size:.76rem}
+  th{text-align:left;color:var(--muted);font-weight:600;padding:6px 6px;border-bottom:1.5px solid var(--line)}
+  td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tabs{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-size:.74rem;font-weight:600;cursor:pointer;font-family:inherit;color:var(--muted)}
+  .tabs button.on{background:var(--adm);color:#fff;border-color:var(--adm)}
+  .toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#14232B;color:#fff;
+    border-radius:12px;padding:10px 16px;font-size:.8rem;z-index:9999;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;transition:.25s;max-width:90vw}
+  .toast.on{opacity:1}
+  .note{font-size:.7rem;color:var(--muted);margin-top:4px}
+  .progress{height:5px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+  .progress i{display:block;height:100%;background:var(--cust);width:0%;transition:width .4s}
+  @media(max-width:640px){body{padding:8px}.phone{min-width:100%;min-height:560px}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div class="brand-row">
-      <div class="logo">🚕</div>
-      <div class="brand"><b>Addis Go</b><small id="brandSub">Addis Ababa · bid your fare</small></div>
-    </div>
-    <div class="seg" id="tabs">
-      <button id="tabC" onclick="setMode('customer')">Customer</button>
-      <button id="tabD" onclick="setMode('driver')">Driver</button>
-      <button id="tabA" onclick="setMode('admin')">Admin / Support</button>
-    </div>
-  </header>
-  <main id="view"></main>
-  <footer id="foot">Prototype demo · data stays on this device (localStorage)</footer>
+
+<div class="topbar">
+  <h1>🚕 Addis Go — Live Preview of the Updated System</h1>
+  <p>This is a browser preview showing how the <b>three separate apps</b> work together. The real deliverables are the Flutter apps
+  (<code>apps/customer/</code>, <code>apps/driver/</code>) and the admin web app (<code>admin-system/</code>) — see the repo README.
+  Map, place search and road routes below are <b>real live data</b> (OpenStreetMap + OSRM), not mockups.</p>
+  <div class="chips">
+    <span>📱 Customer app — separate app</span><span>🚗 Driver app — separate app</span><span>🛡 Admin system — separate app</span>
+    <span>🗺 Live map search: try "noah green" → "skylight"</span>
+  </div>
 </div>
 
-<script>
-/* =============== tiny utils =============== */
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const fmt=n=>Math.round(n).toLocaleString('en-US');
-const rnd=(a,b)=>a+Math.random()*(b-a);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const nowISO=()=>new Date().toISOString();
-const dt=s=>new Date(s).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+<div class="stage">
 
-/* =============== constants =============== */
-const LOCS=[
- {id:'bole',n:'Bole Medhanialem',lat:9.006,lng:38.792},
- {id:'megna',n:'Megenagna',lat:9.019,lng:38.8245},
- {id:'piassa',n:'Piassa',lat:9.035,lng:38.7495},
- {id:'kaza',n:'Kazanchis',lat:9.017,lng:38.7635},
- {id:'merkato',n:'Merkato',lat:9.033,lng:38.7365},
- {id:'meskel',n:'Meskel Square',lat:9.010,lng:38.758},
- {id:'gerji',n:'Gerji',lat:9.028,lng:38.797},
- {id:'cmc',n:'CMC',lat:9.014,lng:38.830},
- {id:'ayat',n:'Ayat',lat:9.022,lng:38.852},
- {id:'saris',n:'Saris',lat:8.9915,lng:38.748},
- {id:'kality',n:'Kality',lat:8.990,lng:38.7825},
- {id:'shiro',n:'Shiro Meda',lat:9.046,lng:38.7625},
- {id:'lideta',n:'Lideta',lat:9.019,lng:38.7475},
- {id:'summit',n:'Summit',lat:9.028,lng:38.815},
- {id:'stadium',n:'Addis Stadium',lat:9.020,lng:38.7585},
- {id:'gullele',n:'Gullele',lat:9.048,lng:38.7425},
-];
-const CAR_MODELS=['Toyota Vitz','Toyota Corolla','Toyota Prius','Suzuki Dzire','Suzuki Swift','Hyundai Accent','Lifan X50','Toyota Yaris','Nissan Sunny','Suzuki Alto'];
-const CAR_COLORS=['White','Silver','Grey','Black','Blue','Red'];
-const BOTS=[
- {name:'Abebe Kebede',rating:4.9,car:'Toyota Vitz 2015',plate:'3 AA 40817',trips:2140},
- {name:'Tesfaye Girma',rating:4.7,car:'Suzuki Dzire 2019',plate:'3 AA 51922',trips:1876},
- {name:'Dawit Haile',rating:4.5,car:'Toyota Corolla 2005',plate:'3 AA 27415',trips:3420},
- {name:'Solomon Mekonen',rating:4.8,car:'Toyota Prius 2013',plate:'3 AA 60244',trips:980},
- {name:'Getachew Bekele',rating:4.3,car:'Lifan X50 2016',plate:'3 AA 71309',trips:640},
- {name:'Mengistu Wolde',rating:4.6,car:'Hyundai Accent 2016',plate:'3 AA 33851',trips:1205},
-];
-const PREFIXES=['Ride',  'Tip','Assistance','Payment','Report a driver'];
-const kmBetween=(a,b)=>{const dy=(a.lat-b.lat)*111.0,dx=(a.lng-b.lng)*109.6;return Math.sqrt(dy*dy+dx*dx)*1.35};
-const fareOf=km=>Math.round((130+72*km)/10)*10;
-const etaOf=km=>Math.max(4,Math.round(km/22*60));
-const byId=id=>LOCS.find(l=>l.id===id);
-
-/* =============== store =============== */
-const DB_KEY='addisgo_v1';
-let DB=null;
-function loadDB(){
-  try{DB=JSON.parse(localStorage.getItem(DB_KEY))||null}catch(e){DB=null}
-  if(!DB){
-    DB={
-      customers:[],drivers:[],requests:[],trips:[],tickets:[],
-      plans:{1:{price:300,label:'1 month'},3:{price:750,label:'3 months'},6:{price:1350,label:'6 months'}},
-      settings:{estimateBase:130,estimatePerKm:72,currency:'ETB'},
-      counters:{req:0,bid:0,trip:0,ticket:0}
-    };
-    saveDB();
-  }
-}
-function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(DB))}
-loadDB();
-
-/* session pointers (who is "logged in" on this device) */
-let S={mode:'customer',custId:null,drvId:null,otp:{},admLogin:false};
-
-/* =============== auth: customer phone+OTP =============== */
-let reg={phone:'',name:'',fayda:'',otp:'',stage:'phone'}; /* registration wizard state */
-let cPhone=''; /* login phone */
-
-function findCust(p){return DB.customers.find(c=>c.phone===p)}
-function findDrv(p){return DB.drivers.find(d=>d.phone===p)}
-
-function custHome(){
-  const c=DB.customers.find(x=>x.id===S.custId);
-  if(!c) return viewCLogin();
-  if(!c.verified) return viewCFaydaWait(c);
-  return viewCRideHome(c);
-}
-
-/* ---- customer login (phone -> OTP) ---- */
-function viewCLogin(){
-  return `
-  <div class="card">
-    <h3>Welcome to Addis Go</h3>
-    <p class="tiny muted" style="margin-bottom:12px">Bid-based rides in Addis Ababa. Sign in with your phone number — we'll text you a code.</p>
-    <div class="field"><label>Phone number</label>
-      <input type="tel" id="loginPhone" placeholder="+251 9X XXX XXXX" value="${cPhone}"></div>
-    <button class="btn btn-primary" onclick="cLogin()">Continue</button>
-    ${DB.customers.length?`<div class="tiny muted" style="text-align:center;margin-top:10px">Registered on this device: ${DB.customers.map(c=>esc(c.phone)).join(', ')}</div>`:''}
-    ${DB.customers.length?`<div style="text-align:center;margin-top:8px"><button class="link" onclick="quickCust()">Use first registered account</button></div>`:''}
-  </div>
-  <div class="card">
-    <h3>How it works</h3>
-    <ul style="padding-left:18px;font-size:13px;color:var(--muted)">
-      <li>Set your route — system estimates the fare.</li>
-      <li>Offer your price, above or below the estimate.</li>
-      <li>Drivers bid; you pick the one you like.</li>
-    </ul>
-  </div>`;
-}
-function quickCust(){const c=DB.customers[0];S.custId=c.id;render()}
-function cLogin(){
-  let p=$('loginPhone').value.replace(/[^+0-9]/g,'');
-  if(p.length<9){alert('Enter a valid phone number');return}
-  const existing=findCust(p);
-  S.otp={phone:p,purpose:existing?'login':'register',code:''+Math.floor(rnd(1000,9999))};
-  alert('Demo OTP: '+S.otp.code+' (in production this arrives by SMS)');
-  reg={phone:p,stage:'otp',name:existing?existing.name:'',fayda:'',otp:S.otp.code};
-  render();
-}
-function viewCOtp(){
-  return `
-  <div class="card">
-    <h3>Enter the code</h3>
-    <p class="tiny muted">We sent a 4-digit code to ${esc(S.otp.phone)}. <button class="link" onclick="render()">Resend</button></p>
-    <div class="otp">${[0,1,2,3].map(i=>`<input type="text" maxlength="1" inputmode="numeric" id="ot${i}" oninput="otpNext(${i})">`).join('')}</div>
-    <button class="btn btn-primary" id="otpBtn" onclick="cCheckOtp()" disabled>Verify</button>
-  </div>`;
-}
-function otpNext(i){const el=$('ot'+i);el.value=el.value.replace(/[^0-9]/g,'');if(el.value&&i<3)$('ot'+(i+1)).focus();checkOtpFilled()}
-function checkOtpFilled(){
-  const code=[0,1,2,3].map(i=>$('ot'+i).value).join('');
-  const btn=$('otpBtn'); if(btn) btn.disabled=code.length<4;
-}
-function cCheckOtp(){
-  const code=[0,1,2,3].map(i=>$('ot'+i).value).join('');
-  if(code!==S.otp.code){alert('Wrong code. Try: '+S.otp.code);return}
-  const p=S.otp.phone;
-  let c=findCust(p);
-  if(!c){
-    reg.stage='name'; render(); return;
-  }
-  S.custId=c.id; S.otp={}; render();
-}
-function viewCName(){
-  return `
-  <div class="card">
-    <h3>Create your account</h3>
-    <div class="field"><label>Full name</label><input type="text" id="regName" placeholder="e.g. Marta Alemu"></div>
-    <div class="field"><label>Fayda ID (12-digit national ID)</label>
-      <input type="text" id="regFayda" inputmode="numeric" maxlength="12" placeholder="Optional — unlocks full trust features">
-      <div class="tiny muted" style="margin-top:4px">Fayda verification is requested for trust and safety. You can skip it now and add it later in your profile — rides still work.</div></div>
-    <button class="btn btn-primary" onclick="cRegister()">Create account</button>
-  </div>`;
-}
-function cRegister(){
-  const name=$('regName').value.trim(); if(!name){alert('Please enter your name');return}
-  let fayda=$('regFayda').value.replace(/[^0-9]/g,'');
-  const c={id:'c'+Date.now(),phone:S.otp.phone||reg.phone,name,fayda:fayda||null,faydaVerified:false,rating:5.0,trips:0,created:nowISO()};
-  DB.customers.push(c); saveDB();
-  S.custId=c.id; S.otp={}; reg={phone:'',stage:'phone',name:'',fayda:'',otp:''};
-  render();
-}
-function viewCFaydaWait(c){
-  return `
-  <div class="card">
-    <h3>Fayda verification pending</h3>
-    <p class="tiny muted">You can ride while your Fayda ID is being checked. Verified customers get the "verified rider" badge and higher driver acceptance.</p>
-    <div class="ok-note" style="margin-top:10px">Account: <b>${esc(c.name)}</b> · ${esc(c.phone)}</div>
-    <button class="btn btn-primary" style="margin-top:12px" onclick="S.custId=c.id;render()">Go to rides</button>
-    <button class="btn btn-line" style="margin-top:8px" onclick="logoutC()">Sign out</button>
-  </div>`;
-}
-function logoutC(){S.custId=null;render()}
-
-/* ---- customer ride flow (reuses prototype logic, now persisted) ---- */
-let CR={from:'bole',to:'megna',offer:0,stage:'setup'}; /* current request draft */
-let ACTIVE=null; /* active request object */
-
-function viewCRideHome(c){
-  if(ACTIVE){
-    if(ACTIVE.stage==='searching')return viewCSearching();
-    if(ACTIVE.stage==='matched'||ACTIVE.stage==='riding')return viewCRide();
-    if(ACTIVE.stage==='done')return viewCDone();
-  }
-  CR.offer=CR.offer||fareOf(kmBetween(byId(CR.from),byId(CR.to)));
-  return `
-  <div class="card">
-    <div class="spread" style="margin-bottom:10px">
-      <div class="row"><div class="avatar">${esc(c.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
-        <div><b>${esc(c.name)}</b>${c.fayda?' <span style="color:var(--brand);font-size:12px">✓ Fayda</span>':''}
-        <div class="tiny muted">★ ${c.rating.toFixed(1)} · ${c.trips} trips</div></div></div>
-      <button class="link" onclick="logoutC()">Sign out</button>
+  <!-- ================= CUSTOMER APP ================= -->
+  <section class="phone">
+    <div class="phone-head cust">
+      <div class="lg" style="background:rgba(0,0,0,.18)">🚕</div>
+      <div class="grow"><b>Addis Go</b><small>Customer app · apps/customer</small></div>
     </div>
-    <h3>Where are you going?</h3>
-    <div class="field"><label>Pick-up</label>
-      <select id="selFrom" onchange="CR.from=this.value;CR.offer=0;render()">${LOCS.map(l=>`<option value="${l.id}" ${l.id===CR.from?'selected':''}>${l.n}</option>`).join('')}</select></div>
-    <button class="chip" style="margin-bottom:10px" onclick="const t=CR.from;CR.from=CR.to;CR.to=t;render()">⇅ swap</button>
-    <div class="field"><label>Destination</label>
-      <select id="selTo" onchange="CR.to=this.value;CR.offer=0;render()">${LOCS.map(l=>`<option value="${l.id}" ${l.id===CR.to?'selected':''}>${l.n}</option>`).join('')}</select></div>
-    ${fareCard()}
-    <button class="btn btn-primary" id="sendBtn" onclick="cSendOffer()" ${CR.from===CR.to?'disabled':''}>Send offer · ${fmt(CR.offer)} ETB</button>
-    <button class="btn btn-line" style="margin-top:8px" onclick="cUI='support';render()">Contact support</button>
-  </div>`;
-}
-function cBackToRides(){cUI='rides';render()}
-function fareCard(){
-  const f=byId(CR.from),t=byId(CR.to),km=kmBetween(f,t),est=fareOf(km);
-  if(!CR.offer)CR.offer=est;
-  const diff=CR.offer-est;
-  const tag=diff===0?`<span class="pill info">at estimate</span>`:diff>0?`<span class="pill bad">+${fmt(diff)} above · faster pickup</span>`:`<span class="pill ok">−${fmt(-diff)} below · drivers may counter</span>`;
-  return `
-  <div style="border-top:1px solid var(--line);margin:12px 0;padding-top:12px">
-    <div style="font-size:30px;font-weight:800">${fmt(CR.offer)} <span style="font-size:14px">ETB</span></div>
-    <div style="margin:4px 0 8px">${tag}</div>
-    <input type="range" id="offerRange" min="${Math.max(100,est-300)}" max="${est+500}" step="5" value="${CR.offer}" style="width:100%;accent-color:var(--brand)"
-      oninput="CR.offer=+this.value;const v=+this.value;const p=this.parentElement.querySelector('.pv');p.style.display='block';p.innerHTML='<b>'+v.toLocaleString()+' ETB</b> will be sent';const sb=document.getElementById('sendBtn');if(sb)sb.textContent='Send offer · '+v.toLocaleString()+' ETB'">
-    <div class="pv tiny" style="display:none"></div>
-    <div class="chips">
-      <button class="chip" onclick="CR.offer=${est};render()">Estimate ${fmt(est)}</button>
-      <button class="chip" onclick="CR.offer=Math.max(50,CR.offer-50);render()">−50</button>
-      <button class="chip" onclick="CR.offer+=50;render()">+50</button>
-      <button class="chip" onclick="CR.offer=Math.max(50,CR.offer-100);render()">−100</button>
-      <button class="chip" onclick="CR.offer+=100;render()">+100</button>
-    </div>
-    <div class="tiny muted">${km.toFixed(1)} km · about ${etaOf(km)} min · estimate ${fmt(est)} ETB</div>
-  </div>`;
-}
-function cSendOffer(){
-  if(CR.from===CR.to)return;
-  const c=DB.customers.find(x=>x.id===S.custId);
-  const f=byId(CR.from),t=byId(CR.to),km=kmBetween(f,t),est=fareOf(km);
-  const req={id:'r'+(++DB.counters.req),from:CR.from,to:CR.to,km,estimate:est,offer:CR.offer,
-    customerId:c.id,bids:[],accepted:null,stage:'searching',created:nowISO(),pin:''+Math.floor(rnd(1000,9999)),pay:pick(['Cash','Telebirr','CBE Birr'])};
-  DB.requests.push(req); ACTIVE=req;
-  startBotBidding();
-  render();
-}
-function startBotBidding(){
-  const mults=[1.4,1.5,0.94,1.08];
-  const bots=[...BOTS].sort(()=>Math.random()-.5).slice(0,4);
-  const delays=[1200,2600,4200,6000];
-  bots.forEach((bot,i)=>{
-    const t=setTimeout(()=>{
-      if(!ACTIVE||ACTIVE.accepted||ACTIVE.stage!=='searching')return;
-      const bid={id:'b'+(++DB.counters.bid),driverIdx:BOTS.indexOf(bot),amount:Math.round(ACTIVE.offer*mults[i]/10)*10,pickupEta:Math.round(rnd(2,8)),byMe:false};
-      ACTIVE.bids.push(bid);
-      // also mirror into a registered driver record for admin view
-      const dr=DB.drivers.find(d=>d.phone==='bot'+i);
-      saveDB(); render();
-    },delays[i]+rnd(0,300));
-    reqTimers.push(t);
-  });
-}
-let reqTimers=[];
-function viewCSearching(){
-  const bids=[...ACTIVE.bids].sort((a,b)=>a.amount-b.amount);
-  const lowest=bids.length?bids[0].amount:null;
-  return `
-  <div class="card">
-    <h3><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--brand);margin-right:7px;animation:pulse 1.2s infinite"></span>Looking for drivers…</h3>
-    <div class="tiny muted">${byId(ACTIVE.from).n} → ${byId(ACTIVE.to).n} · offer ${fmt(ACTIVE.offer)} · estimate ${fmt(ACTIVE.estimate)}</div>
-  </div>
-  <div class="card">
-    <h3>Driver bids <span class="tiny muted">(lowest first)</span></h3>
-    ${bids.length===0?'<div class="muted tiny">Nearby drivers are reviewing your offer…</div>':''}
-    ${bids.map(b=>{
-      const bot=bidDriver(b);
-      return `<div class="card" style="box-shadow:none;border:1.5px solid var(--line);margin-bottom:10px;padding:12px">
-        <div class="spread">
-          <div><b style="font-size:14px">${esc(bot.name)}</b>
-            <div class="tiny muted">★ ${bot.rating} · ${fmt(bot.trips||0)} trips · ~${b.pickupEta} min away</div>
-            <div class="tiny muted">${esc(bot.car)} · ${esc(bot.plate)}</div></div>
-          <div style="text-align:right"><b style="font-size:19px">${fmt(b.amount)}</b><div class="tiny muted">${b.amount>ACTIVE.offer?'+':''}${fmt(b.amount-ACTIVE.offer)} vs your offer</div></div>
-        </div>
-        <button class="btn btn-ghost" style="margin-top:8px;padding:10px" onclick="cAccept('${b.id}')">Accept · ${fmt(b.amount)} ETB</button>
-      </div>`}).join('')}
-    <div style="text-align:center;margin-top:6px"><button class="link" onclick="cCancelSearch()">Cancel search</button></div>
-  </div>`;
-}
-function cAccept(bidId){
-  const b=ACTIVE.bids.find(x=>x.id===bidId); if(!b)return;
-  ACTIVE.accepted=b; ACTIVE.stage='matched';
-  reqTimers.forEach(clearTimeout); reqTimers=[];
-  const dv=bidDriver(b);
-  DB.trips.push({id:'t'+(++DB.counters.trip),reqId:ACTIVE.id,customer:S.custId,driverId:b.driverId||null,
-    driverName:dv.name,plate:dv.plate,amount:b.amount,
-    from:ACTIVE.from,to:ACTIVE.to,km:ACTIVE.km,pay:ACTIVE.pay,pin:ACTIVE.pin,stage:'matched',created:nowISO()});
-  saveDB(); render();
-  setTimeout(()=>{if(ACTIVE&&ACTIVE.stage==='matched'){ACTIVE.stage='riding';render()}},9000);
-  setTimeout(()=>{if(ACTIVE&&(ACTIVE.stage==='riding')){ACTIVE.stage='done';const t=DB.trips.find(t=>t.reqId===ACTIVE.id);if(t)t.stage='completed';saveDB();render()}},22000);
-}
-function bidDriver(b){
-  if(b.byMe){const d=DB.drivers.find(x=>x.id===b.driverId)||{name:'You',rating:4.5,car:'',plate:''};
-    return {name:d.name,rating:d.rating,car:(d.car||'')+(d.color?' · '+d.color:''),plate:d.plate}}
-  return BOTS[b.driverIdx];
-}
-function viewCRide(){
-  const b=ACTIVE.accepted,bot=bidDriver(b);
-  return `
-  <div class="card" style="background:var(--brand);color:#fff">
-    <b>Offer accepted — ${fmt(b.amount)} ETB</b>
-    <div class="tiny" style="opacity:.9">${byId(ACTIVE.from).n} → ${byId(ACTIVE.to).n} · agreed with ${esc(bot.name)}</div>
-  </div>
-  <div class="card">
-    <div class="row"><div class="avatar">${esc(bot.name.split(' ').map(w=>w[0]).join(''))}</div>
-      <div><b>${esc(bot.name)}</b><div class="tiny muted">★ ${bot.rating} · ${esc(bot.car)} · ${esc(bot.plate)}</div></div></div>
-    <div class="note" style="margin-top:12px">PIN for driver: <b>${ACTIVE.pin}</b> · payment: <b>${ACTIVE.pay}</b></div>
-    ${ACTIVE.stage==='riding'?'<div class="tiny muted" style="margin-top:10px">In ride… (demo: time runs fast)</div>':'<div class="tiny muted" style="margin-top:10px">Driver on the way (~${b.pickupEta} min)</div>'}
-    <button class="btn btn-danger" style="margin-top:10px" onclick="if(confirm('Cancel ride?')){cCancelRide()}">Cancel ride</button>
-  </div>`;
-}
-function viewCDone(){
-  const b=ACTIVE.accepted,bot=bidDriver(b);
-  return `
-  <div class="card" style="text-align:center"><div style="font-size:38px">🏁</div>
-    <h3 style="font-size:17px">Arrived at ${byId(ACTIVE.to).n}</h3>
-    <div class="tiny muted">With ${esc(bot.name)} · ${fmt(b.amount)} ETB · ${ACTIVE.pay}</div></div>
-  <div class="card"><h3>Rate your driver</h3>
-    <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span data-i="${i}">★</span>`).join('')}</div>
-    <div class="tiny muted" id="rateMsg" style="margin-top:4px">Tap the stars</div>
-    <button class="btn btn-primary" style="margin-top:12px" onclick="cNewRide()">Start a new ride</button></div>`;
-}
-function cCancelSearch(){reqTimers.forEach(clearTimeout);reqTimers=[];DB.requests=DB.requests.filter(r=>r!==ACTIVE);ACTIVE=null;saveDB();render()}
-function cCancelRide(){reqTimers.forEach(clearTimeout);reqTimers=[];DB.trips=DB.trips.filter(t=>t.reqId!==ACTIVE.id);DB.requests=DB.requests.filter(r=>r!==ACTIVE);ACTIVE=null;saveDB();render()}
-function cNewRide(){ACTIVE=null;CR={from:'bole',to:'megna',offer:0,stage:'setup'};render()}
+    <div class="phone-body" id="custBody"></div>
+  </section>
 
-/* =============== auth + wizard: DRIVER =============== */
-const REG_STEPS=['phone','otp','identity','license','vehicle','ai','plans','done'];
-let DR={stage:'phone',phone:'',otp:'',name:'',fayda:'',licenseNo:'',licensePhoto:null,plate:'',photos:[],video:null,ai:null,subPlan:null,paid:false};
-
-function driverHome(){
-  if(S.drvId){const d=DB.drivers.find(x=>x.id===S.drvId);return viewDOnline(d)}
-  if(DR.stage!=='phone')return viewDWizard();
-  return viewDLogin();
-}
-function viewDLogin(){
-  return `
-  <div class="card">
-    <h3>Driver sign-up</h3>
-    <p class="tiny muted" style="margin-bottom:12px">Register with your phone, verify your identity, register your car, subscribe, and start earning. Keep 100% of your fares.</p>
-    <div class="field"><label>Phone number</label><input type="tel" id="dPhone" placeholder="+251 9X XXX XXXX"></div>
-    <button class="btn btn-primary" onclick="dLogin()">Continue</button>
-    ${DB.drivers.length?`<div class="tiny muted" style="text-align:center;margin-top:10px">Registered drivers on this device: ${DB.drivers.map(d=>esc(d.phone)).join(', ')}</div><div style="text-align:center;margin-top:6px"><button class="link" onclick="S.drvId=DB.drivers[0].id;render()">Open first driver account</button></div>`:''}
-  </div>`;
-}
-function dLogin(){
-  let p=$('dPhone').value.replace(/[^+0-9]/g,'');
-  if(p.length<9){alert('Enter a valid phone number');return}
-  if(findDrv(p)){alert('This phone already registered. In production this goes to login.');return}
-  DR.phone=p; DR.stage='otp'; DR.otp=''+Math.floor(rnd(1000,9999));
-  alert('Demo OTP: '+DR.otp+' (arrives by SMS in production)');
-  render();
-}
-function viewDWizard(){
-  const idx=REG_STEPS.indexOf(DR.stage);
-  const titles={otp:'Verify your phone',identity:'Identity (Fayda)',license:'Driver license',vehicle:'Your vehicle',ai:'AI vehicle check',plans:'Choose subscription',done:'Registration complete'};
-  return `
-  <div class="steps-ind">${REG_STEPS.map((s,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('')}</div>
-  <div class="card"><h3>${titles[DR.stage]}</h3>${wizardBody()}</div>`;
-}
-function wizardBody(){
-  if(DR.stage==='otp')return `
-    <p class="tiny muted">Code sent to ${esc(DR.phone)}</p>
-    <div class="otp">${[0,1,2,3].map(i=>`<input type="text" maxlength="1" inputmode="numeric" id="dot${i}" oninput="dOtpNext(${i})">`).join('')}</div>
-    <button class="btn btn-primary" id="dOtpBtn" onclick="dCheckOtp()" disabled>Verify</button>`;
-  if(DR.stage==='identity')return `
-    <div class="field"><label>Full name</label><input type="text" id="dName" placeholder="as on your license"></div>
-    <div class="field"><label>Fayda ID (12 digits) — mandatory for drivers</label>
-      <input type="text" id="dFayda" inputmode="numeric" maxlength="12" placeholder="000000000000">
-      <div class="tiny muted" style="margin-top:4px">Mandatory: drivers must be verified with the national digital ID.</div></div>
-    <button class="btn btn-primary" onclick="dIdentity()">Continue</button>`;
-  if(DR.stage==='license')return `
-    <div class="field"><label>License number</label><input type="text" id="dLic" placeholder="e.g. A4/123456"></div>
-    <div class="field"><label>License photo</label>
-      ${uploadBtn('lic','Take photo of license')}
-      <div id="licFiles"></div></div>
-    <button class="btn btn-primary" onclick="dLicense()">Continue</button>`;
-  if(DR.stage==='vehicle')return `
-    <div class="field"><label>Plate number</label><input type="text" id="dPlate" placeholder="e.g. 3 AA 12345"></div>
-    <div class="field"><label>Car photos (front, side, interior)</label>
-      ${uploadBtn('car','Add car photos')}
-      <div id="carFiles"></div></div>
-    <div class="field"><label>Walk-around video (optional, better checks)</label>
-      ${uploadBtn('vid','Record 360° video')}
-      <div id="vidFiles"></div></div>
-    <button class="btn btn-primary" onclick="dVehicle()">Run AI check</button>`;
-  if(DR.stage==='ai')return `
-    <div id="aiRun">${aiPending()}</div>`;
-  if(DR.stage==='plans')return `
-    <p class="tiny muted" style="margin-bottom:10px">Pay a subscription, keep 100% of every fare. No commission on trips. Admin can change prices anytime.</p>
-    <div class="radiorow">
-      ${Object.entries(DB.plans).map(([k,p])=>`
-        <label class="${DR.subPlan==k?'sel':''}" onclick="DR.subPlan=${k};render()">
-          <b>${fmt(p.price)} ETB</b>${p.label}${k==3?' <span class="pill ok">popular</span>':''}
-          <div class="tiny muted">${{1:'1 month access',3:'3 months access',6:'6 months, best value'}[k]||''}</div>
-        </label>`).join('')}
+  <!-- ================= DRIVER APP ================= -->
+  <section class="phone">
+    <div class="phone-head drv">
+      <div class="lg" style="background:rgba(0,0,0,.15)">🚗</div>
+      <div class="grow"><b>Addis Go Driver</b><small>Driver app · apps/driver</small></div>
     </div>
-    <div class="note">Payment method: production uses Telebirr / CBE Birr / bank transfer with receipt. In this demo, marking as paid.</div>
-    <button class="btn btn-primary" style="margin-top:10px" onclick="dSubscribe()" ${DR.subPlan?'':'disabled'}>${DR.subPlan?'Pay '+fmt(DB.plans[DR.subPlan].price)+' ETB (demo)':'Select a plan'}</button>`;
-  if(DR.stage==='done')return `
-    <div style="text-align:center"><div style="font-size:38px">🎉</div>
-      <b>Registration submitted</b>
-      <div class="tiny muted" style="margin-top:4px">Admin will verify your documents. You'll get an SMS when approved.</div></div>
-    <div class="ok-note" style="margin-top:10px">In this demo: go to Admin tab → Verifications → Approve, then come back.</div>
-    <button class="btn btn-primary" style="margin-top:10px" onclick="dFinish()">Finish</button>`;
-}
-function uploadBtn(key,label){
-  return `<div class="upload" onclick="fakeUpload('${key}')"><div class="ico">📷</div><b>${label}</b><span>demo: simulated camera capture</span></div>`;
-}
-function fakeUpload(key){
-  /* keep values the user already typed across the re-render */
-  const keep={};
-  ['dLic','dPlate'].forEach(id=>{const el=$(id);if(el)keep[id]=el.value});
-  if(key==='car'){DR.photos=[...DR.photos,`photo${DR.photos.length+1}.jpg`]}
-  else if(key==='lic'){DR.licensePhoto='license.jpg'}
-  else {DR.video='walkaround.mp4'}
-  render();
-  Object.entries(keep).forEach(([id,v])=>{const el=$(id);if(el)el.value=v});
-  /* re-show uploaded-file tags */
-  const licBox=$('licFiles'),carBox=$('carFiles'),vidBox=$('vidFiles');
-  if(licBox&&DR.licensePhoto)licBox.innerHTML=`<span class="filetag">📎 license.jpg</span>`;
-  if(carBox&&DR.photos.length)carBox.innerHTML=DR.photos.map(p=>`<span class="filetag">📷 ${esc(p)}</span>`).join('');
-  if(vidBox&&DR.video)vidBox.innerHTML=`<span class="filetag">🎬 walkaround.mp4</span>`;
-}
-function dOtpNext(i){const el=$('dot'+i);el.value=el.value.replace(/[^0-9]/g,'');if(el.value&&i<3)$('dot'+(i+1)).focus();
-  const code=[0,1,2,3].map(x=>$('dot'+x).value).join('');const btn=$('dOtpBtn');if(btn)btn.disabled=code.length<4}
-function dCheckOtp(){
-  const code=[0,1,2,3].map(i=>$('dot'+i).value).join('');
-  if(code!==DR.otp){alert('Wrong code. Try: '+DR.otp);return}
-  DR.stage='identity';render();
-}
-function dIdentity(){
-  DR.name=$('dName').value.trim();DR.fayda=$('dFayda').value.replace(/[^0-9]/g,'');
-  if(!DR.name){alert('Enter your name');return}
-  if(DR.fayda.length!==12){alert('Fayda ID must be 12 digits (mandatory for drivers)');return}
-  DR.stage='license';render();
-}
-function dLicense(){
-  DR.licenseNo=$('dLic').value.trim();
-  if(!DR.licenseNo){alert('Enter license number');return}
-  if(!DR.licensePhoto){alert('Add a photo of your license');return}
-  DR.stage='vehicle';render();
-}
-function dVehicle(){
-  DR.plate=$('dPlate').value.trim().toUpperCase();
-  if(!DR.plate){alert('Enter plate number');return}
-  if(DR.photos.length<2){alert('Add at least 2 car photos');return}
-  DR.stage='ai';render();
-  setTimeout(runAI,600);
-}
-function aiPending(){
-  return `<div style="text-align:center;padding:20px 0">
-    <div style="font-size:30px">🤖</div><b>Analyzing your car…</b>
-    <div class="tiny muted">Detecting make, model, color, plate match</div></div>`;
-}
-function runAI(){
-  const model=pick(CAR_MODELS),color=pick(CAR_COLORS);
-  const conf=rnd(0.62,0.97);
-  const plateMatch=Math.random()<0.8;
-  DR.ai={model,color,conf:conf.toFixed(2),plateMatch,
-    matchStatus:(plateMatch&&conf>0.8)?'pass':(plateMatch?'review':'fail')};
-  render();
-}
-function viewDWizardAI(){
-  const a=DR.ai;
-  return `
-  <div class="ai-box">
-    <div class="ai-row"><span>Detected model</span><b>${a.model}</b></div>
-    <div class="ai-row"><span>Detected color</span><b>${a.color}</b></div>
-    <div class="ai-row"><span>Confidence</span><b class="conf ${a.conf>0.85?'hi':a.conf>0.75?'mid':'lo'}">${Math.round(a.conf*100)}%</b></div>
-    <div class="ai-row"><span>Plate readable &amp; matches</span><b>${a.plateMatch?'yes':'no'}</b></div>
-  </div>
-  ${a.matchStatus==='pass'?`
-    <div class="ok-note">AI check passed. Admin will do a final document review — you can pick a plan now.</div>
-    <button class="btn btn-primary" style="margin-top:10px" onclick="DR.stage='plans';render()">Continue to plans</button>`
-  :a.matchStatus==='review'?`
-    <div class="note">Medium confidence — an admin will manually review your photos before approval.</div>
-    <button class="btn btn-primary" style="margin-top:10px" onclick="DR.stage='plans';render()">Continue to plans</button>`
-  :`
-    <div class="note">Plate does not match the photos. Re-shoot the car photos (plate must be visible and match).</div>
-    <button class="btn btn-line" style="margin-top:10px" onclick="DR.photos=[];DR.stage='vehicle';render()">Redo photos</button>`}`;
-}
-/* patch wizardBody for ai results */
-const _wizardBody=wizardBody;
-wizardBody=function(){if(DR.stage==='ai'&&DR.ai)return viewDWizardAI();return _wizardBody()};
+    <div class="phone-body" id="drvBody"></div>
+  </section>
 
-function dSubscribe(){
-  if(!DR.subPlan)return;
-  const plan=DB.plans[DR.subPlan];
-  const d={id:'d'+Date.now(),phone:DR.phone,name:DR.name,fayda:DR.fayda,license:DR.licenseNo,licensePhoto:DR.licensePhoto,
-    plate:DR.plate,car:`${DR.ai.model}`,color:DR.ai.color,ai:DR.ai,photos:DR.photos,video:DR.video,
-    sub:{plan:+DR.subPlan,price:plan.price,paid:true,started:nowISO(),
-      expires:new Date(Date.now()+(+DR.subPlan)*30*864e5).toISOString()},
-    verified:false,online:false,rating:4.5+Math.random()*0.4,trips:0,created:nowISO()};
-  DB.drivers.push(d);saveDB();
-  DR={stage:'phone',phone:'',otp:'',name:'',fayda:'',licenseNo:'',licensePhoto:null,plate:'',photos:[],video:null,ai:null,subPlan:null,paid:false};
-  render();
-}
-function dFinish(){/* driver record already saved at subscribe */DR={stage:'phone',phone:'',otp:'',name:'',fayda:'',licenseNo:'',licensePhoto:null,plate:'',photos:[],video:null,ai:null,subPlan:null,paid:false};render()}
-
-/* ---- driver online / bidding ---- */
-function viewDOnline(d){
-  if(!d.verified)return `
-  <div class="card"><h3>Verification in review</h3>
-    <p class="tiny muted">Your documents are in the admin queue. Once approved you can go online. (Demo: Admin tab → Verifications → Approve.)</p>
-    <div class="pill pend">PENDING</div>
-    <div class="note" style="margin-top:10px">Phone ${esc(d.phone)} · plate ${esc(d.plate)} · plan: ${d.sub.plan} month(s), paid ${fmt(d.sub.price)} ETB, valid until ${dt(d.sub.expires)}</div>
-    <button class="btn btn-primary" style="margin-top:10px" onclick="render()">Refresh</button>
-    <button class="link" onclick="logoutD()">Sign out</button></div>`;
-  if(!d.online)return `
-  <div class="card">
-    <div class="spread"><div class="row"><div class="avatar">${esc(d.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
-      <div><b>${esc(d.name)}</b><div class="tiny muted">★ ${d.rating.toFixed(1)} · ${d.car} · ${esc(d.plate)}</div></div></div>
-      <button class="link" onclick="logoutD()">Sign out</button></div>
-    <div class="ok-note"><b>Subscription active</b> — ${d.sub.plan} month plan · expires ${dt(d.sub.expires)}</div>
-    <button class="btn btn-primary" style="margin-top:10px" onclick="dGoOnline()">Go online</button>
-    <div class="note" style="margin-top:10px">When a customer sends an offer you see it here and can bid. Keep 100% of the fare.</div>
-  </div>`;
-  return viewDAvailable(d);
-}
-function logoutD(){S.drvId=null;render()}
-function dGoOnline(){const d=DB.drivers.find(x=>x.id===S.drvId);d.online=true;saveDB();render()}
-function viewDAvailable(d){
-  /* if a trip was assigned to me (customer accepted my bid), show it */
-  const myTrip=DB.trips.find(t=>t.driverId===S.drvId&&t.stage!=='completed'&&t.stage!=='rated');
-  if(myTrip)return viewDTrip(myTrip);
-  /* any open request not yet bid by me */
-  const open=DB.requests.filter(r=>r.stage==='searching'&&!r.accepted);
-  const mine=open.find(r=>r.bids.some(b=>b.byMe));
-  if(mine)return viewDWaiting(mine);
-  const req=open[0];
-  if(req)return viewDRequest(req);
-  return `
-  <div class="card">
-    <div class="spread"><div class="row"><div class="avatar">${esc(d.name.split(' ').map(w=>w[0]).join('').slice(0,2))}</div>
-      <div><b>${esc(d.name)}</b><div class="tiny muted">★ ${d.rating.toFixed(1)} · online</div></div></div>
-      <button class="link" onclick="dGoOffline()">Go offline</button></div>
-    <div class="ok-note" style="margin-top:8px"><b>Online</b> — waiting for ride requests around Addis Ababa…</div>
-    <div class="tiny muted" style="margin-top:10px">Tip: open the Customer tab and send an offer, then come back — it appears here instantly.</div>
-  </div>`;
-}
-function viewDTrip(t){
-  return `
-  <div class="card" style="background:var(--brand);color:#fff">
-    <b>🎉 Ride assigned to you — ${fmt(t.amount)} ETB</b>
-    <div class="tiny" style="opacity:.9">${byId(t.from).n} → ${byId(t.to).n} · ${esc(t.pay)}</div>
-  </div>
-  <div class="card">
-    <h3>Pick-up details</h3>
-    <table class="sum">
-      <tr><td class="muted">Pick up at</td><td>${byId(t.from).n}</td></tr>
-      <tr><td class="muted">Drop-off</td><td>${byId(t.to).n}</td></tr>
-      <tr><td class="muted">Agreed fare</td><td>${fmt(t.amount)} ETB</td></tr>
-      <tr><td class="muted">Payment</td><td>${esc(t.pay)}</td></tr>
-    </table>
-    <div class="note" style="margin-top:10px">Ask the passenger for PIN <b>${t.pin}</b> before starting the trip.</div>
-    <button class="btn btn-primary" style="margin-top:10px" onclick="dCompleteTrip('${t.id}')">Complete ride · go back online</button>
-  </div>`;
-}
-function dCompleteTrip(id){
-  const t=DB.trips.find(x=>x.id===id); if(t){t.stage='completed'}
-  const d=DB.drivers.find(x=>x.id===S.drvId); if(d){d.trips++}
-  saveDB();render();
-}
-function dGoOffline(){const d=DB.drivers.find(x=>x.id===S.drvId);d.online=false;saveDB();render()}
-function viewDRequest(req){
-  const me=DB.drivers.find(x=>x.id===S.drvId);
-  const cust=DB.customers.find(c=>c.id===req.customerId);
-  return `
-  <div class="card" style="background:var(--ink);color:#fff">
-    <div class="tiny" style="opacity:.75;margin-bottom:2px">NEW REQUEST · ${esc(cust?cust.name:'customer')}</div>
-    <b style="font-size:15.5px">${byId(req.from).n} → ${byId(req.to).n}</b>
-    <div class="tiny" style="opacity:.75;margin-top:3px">${req.km.toFixed(1)} km · ~${etaOf(req.km)} min</div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <div style="flex:1;background:rgba(255,255,255,.12);border-radius:10px;padding:7px 9px"><span class="tiny" style="opacity:.75">CUSTOMER OFFERS</span><b style="display:block;font-size:15px">${fmt(req.offer)} ETB</b></div>
-      <div style="flex:1;background:rgba(255,255,255,.12);border-radius:10px;padding:7px 9px"><span class="tiny" style="opacity:.75">ESTIMATE</span><b style="display:block;font-size:15px">${fmt(req.estimate)} ETB</b></div>
+  <!-- ================= ADMIN SYSTEM ================= -->
+  <section class="phone">
+    <div class="phone-head adm">
+      <div class="lg" style="background:rgba(0,0,0,.18)">🛡</div>
+      <div class="grow"><b>Addis Go Admin</b><small>Admin system · admin-system</small></div>
     </div>
-  </div>
-  <div class="card"><h3>Your bid</h3>
-    <div class="row" style="gap:8px">
-      <button class="chip" onclick="draftBid(-10)">−</button>
-      <input type="number" id="bidIn" value="${myBidDraft}" min="50" step="10" style="flex:1;text-align:center;font-size:19px;font-weight:800" oninput="myBidDraft=+this.value">
-      <button class="chip" onclick="draftBid(10)">+</button>
-    </div>
-    <div class="chips">
-      <button class="chip" onclick="myBidDraft=${req.offer};render()">Match ${fmt(req.offer)}</button>
-      <button class="chip" onclick="myBidDraft=${req.offer-50};render()">−50</button>
-      <button class="chip" onclick="myBidDraft=${req.offer+50};render()">+50</button>
-      <button class="chip" onclick="myBidDraft=${Math.round(req.offer*1.1/10)*10};render()">+10%</button>
-    </div>
-    <button class="btn btn-primary" onclick="dPlaceBid()">Send bid · ${fmt(myBidDraft)} ETB</button>
-    ${req.bids.length?`<div class="tiny muted" style="text-align:center;margin-top:8px">${req.bids.length} bid(s) · lowest ${fmt(Math.min(...req.bids.map(b=>b.amount)))}</div>`:''}
-  </div>`;
-}
-let myBidDraft=0;
-function draftBid(delta){myBidDraft=Math.max(50,(myBidDraft||0)+delta);render()}
-function viewDWaiting(req){
-  const me=DB.drivers.find(x=>x.id===S.drvId);
-  const myBid=req.bids.find(b=>b.byMe);
-  const lowest=Math.min(...req.bids.map(b=>b.amount));
-  return `
-  <div class="card"><h3>Waiting for the customer…</h3>
-    <div class="tiny muted" style="margin-bottom:10px">${byId(req.from).n} → ${byId(req.to).n} · customer offers ${fmt(req.offer)} ETB</div>
-    <div class="ai-box" style="background:var(--brand-soft);border:0">
-      <div class="spread"><div><b style="color:var(--brand-dark)">YOUR BID</b><div style="font-size:22px;font-weight:800;color:var(--brand-dark)">${fmt(myBid.amount)} ETB</div></div>
-      <span class="pill ${myBid.amount===lowest?'ok':'bad'}">${myBid.amount===lowest?'lowest':'not lowest'}</span></div>
-    </div>
-    <div class="tiny muted" style="margin-top:10px">${req.bids.length} total bids. Customers pick the bid, rating and car they like.</div>
-    <button class="link" style="margin-top:6px" onclick="dWithdrawBid()">Withdraw bid · go offline</button>
-  </div>`;
-}
-function dPlaceBid(){
-  const req=DB.requests.find(r=>r.stage==='searching'&&!r.accepted);
-  if(!req)return render();
-  myBidDraft=Math.max(50,Math.round((myBidDraft||req.offer)/5)*5);
-  req.bids.push({id:'b'+(++DB.counters.bid),driverId:S.drvId,amount:myBidDraft,pickupEta:3,byMe:true});
-  saveDB();render();
-}
-function dWithdrawBid(){
-  const req=DB.requests.find(r=>r.stage==='searching');
-  if(req){req.bids=req.bids.filter(b=>!b.byMe)}
-  const d=DB.drivers.find(x=>x.id===S.drvId);if(d)d.online=false;
-  saveDB();render();
-}
-
-/* =============== ADMIN / SUPPORT =============== */
-let ADM={tab:'overview',admPass:''};
-const ADMIN_TABS=[['overview','Overview'],['verify','Verifications'],['subs','Subscriptions'],['requests','Requests'],['trips','Trips'],['tickets','Support'],['settings','Plan prices']];
-function viewAdmin(){
-  if(!S.admLogin)return `
-  <div class="card"><h3>Admin / Support login</h3>
-    <p class="tiny muted" style="margin-bottom:12px">Operations console: verify drivers, manage subscriptions, monitor requests, answer support tickets, set plan prices.</p>
-    <div class="field"><label>Admin password</label><input type="password" id="admPass" placeholder="demo: admin"></div>
-    <button class="btn btn-primary" onclick="admLogin()">Sign in</button></div>`;
-  return `
-  <div class="seg" style="flex-wrap:wrap;margin-bottom:12px">
-    ${ADMIN_TABS.map(([k,l])=>`<button class="${ADM.tab===k?'on':''}" style="flex:1;min-width:45%" onclick="ADM.tab='${k}';render()">${l}</button>`).join('')}
-  </div>
-  ${admTabBody()}`;
-}
-function admLogin(){if($('admPass').value==='admin'){S.admLogin=true;render()}else alert('Wrong password (demo: admin)')}
-
-function admTabBody(){
-  if(ADM.tab==='overview')return `
-    <div class="card"><h3>Platform overview</h3>
-      <div class="kpi">
-        <div class="k"><b>${DB.customers.length}</b><span>customers</span></div>
-        <div class="k"><b>${DB.drivers.length}</b><span>drivers</span></div>
-        <div class="k"><b>${DB.drivers.filter(d=>d.verified).length}</b><span>verified</span></div>
-        <div class="k"><b>${DB.requests.length}</b><span>requests</span></div>
-        <div class="k"><b>${DB.trips.length}</b><span>trips</span></div>
-        <div class="k"><b>${DB.tickets.length}</b><span>tickets</span></div>
+    <div class="phone-body">
+      <div class="tabs" id="admTabs">
+        <button data-t="verify" class="on">Verification</button>
+        <button data-t="subs">Subscriptions</button>
+        <button data-t="req">Requests</button>
+        <button data-t="trips">Trips</button>
       </div>
-      <div class="tiny muted" style="margin-top:10px">Revenue (subscriptions): <b>${fmt(DB.drivers.reduce((s,d)=>s+(d.sub?d.sub.price:0),0))} ETB</b></div>
+      <div class="pad" id="admBody"></div>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= shared state (the "backend" of this preview) ================= */
+const S = {
+  from: null, to: null, est: null, options: [], offer: 0,
+  phase: 'search',            // search | bidding | matched | tracking | done
+  bids: [], chosenBid: null, pin: null,
+  driverPos: null, trackTimer: null, route: null, trips: [], requests: 0,
+  driverOnline: true, driverBusy: false, selRoute: 0, rating: 0,
+};
+const $ = id => document.getElementById(id);
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2600); };
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* known Addis places (backend merges these with live OSM results) */
+const KNOWN = [
+  {name:'Noah Green Park (Yeka)', address:'Yeka, Addis Ababa', lat:9.033, lng:38.804},
+  {name:'Skylight Hotel', address:'Zewditu St, Kazanchis', lat:9.0214, lng:38.7648},
+  {name:'Ethiopian Skylight Hotel', address:'Ring Rd, Bole', lat:8.9870, lng:38.7891},
+  {name:'Bole Medhanialem', address:'Bole, Addis Ababa', lat:9.006, lng:38.792},
+  {name:'Megenagna', address:'Yeka, Addis Ababa', lat:9.019, lng:38.8245},
+  {name:'Meskel Square', address:'Kirkos, Addis Ababa', lat:9.010, lng:38.758},
+  {name:'Merkato', address:'Addis Ketema', lat:9.033, lng:38.7365},
+  {name:'Piassa', address:'Arada', lat:9.035, lng:38.7495},
+  {name:'CMC', address:'Yeka, Addis Ababa', lat:9.014, lng:38.830},
+];
+const fare = km => Math.round((130 + 72*km)/10)*10;
+const hv = (a,b) => { const dy=(a.lat-b.lat)*111, dx=(a.lng-b.lng)*109.6; return Math.sqrt(dy*dy+dx*dx)*1.35; };
+const isPeak = () => { const h = (new Date().getHours()+3)%24; return (h>=7&&h<=9)||(h>=17&&h<=19); };
+
+/* ================= live place search (Nominatim + known merge) ================= */
+async function searchPlaces(q){
+  const local = KNOWN.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
+  let remote = [];
+  try {
+    const c = new AbortController(); setTimeout(()=>c.abort(), 6000);
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=et&viewbox=38.39,9.28,39.09,8.78&bounded=0&format=json&limit=6`, {signal:c.signal, headers:{'Accept':'application/json'}});
+    remote = (await r.json()).map(x => ({name:x.name||x.display_name.split(',')[0], address:x.display_name.split(',').slice(1,3).join(',').trim(), lat:+x.lat, lng:+x.lon}));
+  } catch(e){ /* offline → known places only */ }
+  const seen = new Set(local.map(p=>p.name.toLowerCase().replace(/[^a-z0-9]/g,'')));
+  for (const p of remote){ const k=p.name.toLowerCase().replace(/[^a-z0-9]/g,''); if(!seen.has(k)){seen.add(k); local.push(p);} }
+  return local.slice(0,8);
+}
+
+/* ================= live routing (OSRM) with traffic-aware options ================= */
+async function osrm(coords){ // coords = [[lat,lng],...] → {km, minutes, line}
+  const c = new AbortController(); setTimeout(()=>c.abort(), 7000);
+  const url = `https://router.project-osrm.org/route/v1/driving/${coords.map(p=>`${p[1]},${p[0]}`).join(';')}?overview=full&geometries=geojson`;
+  const r = await fetch(url, {signal:c.signal});
+  const j = await r.json();
+  if (j.code!=='Ok') throw new Error('no route');
+  const rt = j.routes[0];
+  return { km: rt.distance/1000, minutes: rt.duration/60, line: rt.geometry.coordinates.map(x=>[x[1],x[0]]) };
+}
+const RING = [9.0095, 38.7905], CENTER = [9.010, 38.758];
+
+async function routeOptions(from, to){
+  const peak = isPeak();
+  let direct;
+  try { direct = await osrm([[from.lat,from.lng],[to.lat,to.lng]]); }
+  catch(e){ const km = hv(from,to); direct = {km, minutes: km/22*60, line: [[from.lat,from.lng],[to.lat,to.lng]]}; }
+  const opts = [{label:'direct road', km:direct.km, minutes:direct.minutes*(peak?1.35:1.02), cong: peak?0.4:0.05, line:direct.line, rec:0}];
+  const anchors = [['Ring Road route', RING, peak?0.25:0.03], ['via city center', CENTER, peak?0.55:0.10]];
+  for (const [label, anc, cong] of anchors){
+    try {
+      const r = await osrm([[from.lat,from.lng],anc,[to.lat,to.lng]]);
+      opts.push({label, km:r.km, minutes:r.minutes*(1+cong*0.8), cong, line:r.line, rec:0});
+    } catch(e){ /* skip */ }
+  }
+  let best=0, bs=Infinity;
+  opts.forEach((o,i)=>{ const sc=o.minutes+o.cong*10+(i===0?0:2); if(sc<bs){bs=sc;best=i;} });
+  opts[best].rec = 1;
+  return opts.map(o=>({label:o.label, km:+o.km.toFixed(2), minutes:+o.minutes.toFixed(0), cong:o.cong, line:o.line, rec:o.rec}));
+}
+
+/* ================= maps ================= */
+function mkMap(el){ return L.map(el, {zoomControl:false}).setView([9.03,38.74], 12).addLayer(L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'})); }
+let cmap, dmap, custLayers, drvLayers;
+
+function ensureCustMap(){
+  /* innerHTML re-render replaces #cmapEl with a fresh node → the old
+     Leaflet map is left detached. Detect that and rebuild on the new node. */
+  const el = document.getElementById('cmapEl');
+  if (!el) return;
+  if (!cmap || cmap.getContainer() !== el){
+    if (cmap){ cmap.remove(); cmap = null; }
+    cmap = mkMap(el);
+    cmap.on('click', e => setFrom({name:`Pin ${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`, lat:e.latlng.lat, lng:e.latlng.lng}));
+  }
+  cmap.invalidateSize();
+}
+function ensureDrvMap(){
+  const el = document.getElementById('dmapEl');
+  if (!el) return;
+  if (!dmap || dmap.getContainer() !== el){
+    if (dmap){ dmap.remove(); dmap = null; }
+    dmap = mkMap(el);
+  }
+  dmap.invalidateSize();
+}
+
+function lineColor(o){ return o.rec===1 ? '#00A884' : '#B7C4CB'; }
+function drawCust(){
+  ensureCustMap();
+  if (!cmap) return;
+  if (custLayers) custLayers.remove(); custLayers = L.layerGroup().addTo(cmap);
+  if (S.from) L.marker([S.from.lat,S.from.lng],{icon:mkPin('A','#00A884')}).addTo(custLayers);
+  if (S.to) L.marker([S.to.lat,S.to.lng],{icon:mkPin('B','#E5484D')}).addTo(custLayers);
+  for (const o of S.options||[])
+    L.polyline(o.line, {color:lineColor(o), weight:o.rec===1?5:2.5, opacity:o.rec===1?1:.7}).addTo(custLayers);
+  if (S.driverPos) L.marker(S.driverPos,{icon:mkCar()}).addTo(custLayers);
+  if (S.from && S.to) cmap.fitBounds(L.latLngBounds([[S.from.lat,S.from.lng],[S.to.lat,S.to.lng]]).pad(0.2));
+}
+function drawDrv(){
+  ensureDrvMap();
+  if (!dmap) return;
+  if (drvLayers) drvLayers.remove(); drvLayers = L.layerGroup().addTo(dmap);
+  if (S.from) L.marker([S.from.lat,S.from.lng],{icon:mkPin('A','#00A884')}).addTo(drvLayers);
+  if (S.to) L.marker([S.to.lat,S.to.lng],{icon:mkPin('B','#E5484D')}).addTo(drvLayers);
+  const sel = (S.options||[])[S.selRoute];
+  if (sel) L.polyline(sel.line, {color:'#F5A623', weight:5}).addTo(drvLayers);
+  if (S.driverPos) L.marker(S.driverPos,{icon:mkCar()}).addTo(drvLayers);
+  if (S.from && S.to) dmap.fitBounds(L.latLngBounds([[S.from.lat,S.from.lng],[S.to.lat,S.to.lng]]).pad(0.2));
+}
+function mkPin(t,c){ return L.divIcon({className:'', html:`<div style="width:26px;height:26px;border-radius:50%;background:${c};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.35)">${t}</div>`, iconSize:[26,26], iconAnchor:[13,13]}); }
+function mkCar(){ return L.divIcon({className:'', html:`<div style="font-size:20px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))">🚗</div>`, iconSize:[24,24], iconAnchor:[12,12]}); }
+
+/* ================= CUSTOMER APP UI ================= */
+function renderCustomer(){
+  const b = $('custBody');
+  if (S.phase === 'search'){
+    b.innerHTML = `
+    <div class="pad">
+      <div class="card">
+        <h4>Where are you going?</h4>
+        <div class="chip" onclick="pickPlace('from')"><div class="ic a">◉</div>
+          <div class="t"><small>PICK-UP — tap map or search</small><b>${S.from?esc(S.from.name):'Search any place…'}</b></div><span>🔍</span></div>
+        <div class="chip" onclick="pickPlace('to')"><div class="ic b">◈</div>
+          <div class="t"><small>DROP-OFF — any place in Addis</small><b>${S.to?esc(S.to.name):'e.g. Skylight Hotel'}</b></div><span>🔍</span></div>
+        ${S.est?`<div class="row" style="margin-top:8px">
+          <b style="font-size:1.5rem">${S.offer} ETB</b><div class="grow"></div>
+          <span class="muted">${S.est.minutes} min · est. ${S.est.estimate} ETB${isPeak()?' · peak traffic':''}</span></div>
+          <input class="slider" type="range" min="${Math.max(50,Math.round(S.est.estimate*0.6))}" max="${Math.round(S.est.estimate*1.5)}" value="${S.offer}" oninput="S.offer=+this.value;this.nextElementSibling.textContent=this.value+' ETB'">
+          <div style="text-align:center;font-weight:700;margin:2px 0 8px">${S.offer} ETB</div>
+          <button class="btn c" onclick="sendOffer()">Send my offer →</button>
+          <div class="note">Your fare, your choice — drivers will bid around it.</div>`
+        :`<div class="note">Pick pick-up and drop-off — type any place (e.g. "noah green park") or tap the map.</div>`}
+      </div>
+      <div id="cmapEl" class="map"></div>
+      <div class="card"><h4>How it works</h4>
+        <div class="muted">1 · Search any place on the live map<br>2 · Offer your fare<br>3 · Drivers bid — you pick<br>4 · Track your driver live</div></div>
     </div>`;
-  if(ADM.tab==='verify')return viewAdmVerify();
-  if(ADM.tab==='subs')return viewAdmSubs();
-  if(ADM.tab==='requests')return viewAdmRequests();
-  if(ADM.tab==='trips')return viewAdmTrips();
-  if(ADM.tab==='tickets')return viewAdmTickets();
-  if(ADM.tab==='settings')return viewAdmSettings();
-}
-function viewAdmVerify(){
-  const pend=DB.drivers.filter(d=>!d.verified);
-  return `
-  <div class="card"><h3>Driver verification queue</h3>
-    ${pend.length===0?'<div class="tiny muted">No pending applications. Register a driver to see the flow.</div>':''}
-    ${pend.map(d=>`
-      <div class="card" style="box-shadow:none;border:1.5px solid var(--line);margin-bottom:10px;padding:12px">
-        <div class="spread"><b>${esc(d.name)}</b><span class="pill ${d.ai&&d.ai.matchStatus==='fail'?'bad':'pend'}">${d.ai&&d.ai.matchStatus==='fail'?'AI FAIL':d.ai&&d.ai.matchStatus==='review'?'AI REVIEW':'AI PASS'}</span></div>
-        <table class="grid" style="margin-top:8px">
-          <tr><td>Phone</td><td>${esc(d.phone)}</td></tr>
-          <tr><td>Fayda</td><td>${d.fayda?esc(d.fayda):'—'}</td></tr>
-          <tr><td>License</td><td>${esc(d.license)} (${esc(d.licensePhoto||'photo')})</td></tr>
-          <tr><td>Vehicle</td><td>${esc(d.car)} · ${esc(d.color)}</td></tr>
-          <tr><td>Plate</td><td>${esc(d.plate)}</td></tr>
-          <tr><td>Photos</td><td>${d.photos.length} photo(s)${d.video?' + video':''}</td></tr>
-          <tr><td>AI confidence</td><td>${d.ai?Math.round(d.ai.conf*100)+'%':'—'} · plate ${d.ai&&d.ai.plateMatch?'match':'MISMATCH'}</td></tr>
-          <tr><td>Subscription</td><td>${d.sub.plan}mo · ${fmt(d.sub.price)} ETB · paid</td></tr>
-        </table>
-        <div class="row" style="margin-top:10px">
-          <button class="btn btn-primary" style="flex:1;padding:10px" onclick="admVerify('${d.id}',true)">Approve</button>
-          <button class="btn btn-danger" style="flex:1;padding:10px" onclick="if(confirm('Reject application?'))admVerify('${d.id}',false)">Reject</button>
-        </div>
+    drawCust();  // ensureCustMap inside handles init/rebuild + tap-to-pin
+  }
+  else if (S.phase === 'bidding'){
+    const sorted = [...S.bids].sort((a,b)=>a.amount-b.amount);
+    b.innerHTML = `
+    <div class="pad">
+      <div class="card" style="background:#E2F5EF">
+        <b>Looking for drivers…</b> <span class="muted">your offer ${S.offer} ETB</span>
+        <div class="progress"><i style="width:${Math.min(95, S.bids.length? 100: 60)}%"></i></div>
+      </div>
+      <div id="cmapEl" class="map"></div>
+      ${S.bids.length===0?`<div class="card"><div class="muted" style="text-align:center;padding:14px 0">Nearby drivers are reviewing your offer… (watch the driver app 👉)</div></div>`:''}
+      ${sorted.map(x=>`
+      <div class="bid">
+        <div class="av">${esc(x.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>
+        <div class="grow"><b>${esc(x.name)}</b> <span class="pill info">★ ${x.rating}</span>
+          <div class="muted">${esc(x.car)} · ${esc(x.plate)} · ${x.kmAway} km away</div></div>
+        <div style="text-align:right"><b style="font-size:1.05rem">${x.amount} ETB</b>
+          <div style="font-size:.7rem;color:${x.amount>S.offer?'#B3261E':'#07754F'}">${x.amount>S.offer?'+':''}${x.amount-S.offer} vs offer</div>
+          <button class="btn c" style="width:auto;padding:5px 12px;margin-top:4px" onclick="acceptBid(${x.id})">Accept</button></div>
       </div>`).join('')}
+      <button class="btn ghost" onclick="cancelRide()">Cancel search</button>
+    </div>`;
+    drawCust();
+  }
+  else if (S.phase === 'matched' || S.phase === 'tracking'){
+    b.innerHTML = `
+    <div class="pad">
+      <div class="card" style="background:#E2F5EF">
+        <b>${S.phase==='tracking'?'Driver is driving you 🚗':'Driver is coming to your pick-up…'}</b>
+        <div class="muted">${esc(S.chosenBid.name)} · ${esc(S.chosenBid.car)} · ${esc(S.chosenBid.plate)}</div>
+        <div style="margin-top:6px"><b style="font-size:1.3rem">${S.chosenBid.amount} ETB</b> <span class="muted">agreed fare</span></div>
+      </div>
+      <div id="cmapEl" class="map"></div>
+      <div class="pinbox"><div class="muted" style="font-size:.7rem">PIN — tell the driver</div><b>${S.pin}</b></div>
+    </div>`;
+    drawCust();
+  }
+  else if (S.phase === 'done'){
+    b.innerHTML = `
+    <div class="pad">
+      <div class="card" style="text-align:center;padding:20px 12px">
+        <div style="font-size:2rem">🎉</div><b>Ride completed</b>
+        <div class="muted">${esc(S.from.name)} → ${esc(S.to.name)} · ${S.chosenBid.amount} ETB</div>
+        <div style="margin:10px 0 4px" class="muted">Rate your driver</div>
+        <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span onclick="rate(${i})" class="${i<=S.rating?'on':''}">★</span>`).join('')}</div>
+      </div>
+      <button class="btn c" onclick="newRide()">Book another ride</button>
+    </div>`;
+  }
+}
+
+async function pickPlace(kind){
+  const q = prompt('Search any place in Addis (e.g. "noah green park", "skylight"):');
+  if (q===null || !q.trim()) return;
+  toast('Searching the map…');
+  const places = await searchPlaces(q.trim());
+  if (!places.length){ toast('No place found — try another name'); return; }
+  window._pickList = places; window._pickKind = kind;
+  const b = $('custBody');
+  const listHtml = places.map((p,i)=>`
+    <div class="res" onclick="choosePlace(${i})"><span>📍</span><div><b>${esc(p.name)}</b><small>${esc(p.address||'')}</small></div></div>`).join('');
+  b.insertAdjacentHTML('beforeend', `<div class="card" id="pickCard"><h4>${kind==='from'?'Pick-up':'Drop-off'} — search results (live)</h4>${listHtml}
+    <div class="res" onclick="$('pickCard').remove()" style="color:var(--muted)"><span>✕</span><div><b>close</b></div></div></div>`);
+}
+function choosePlace(i){
+  const p = window._pickList[i], kind = window._pickKind;
+  if (kind==='from'){ S.from = p; if (S.to) estimate(); } else { S.to = p; if (S.from) estimate(); }
+  renderCustomer();
+}
+async function setFrom(p){ S.from = p; if (S.to) estimate(); renderCustomer(); }
+async function estimate(){
+  toast('Computing real road routes…');
+  S.options = await routeOptions(S.from, S.to);
+  const best = S.options.find(o=>o.rec===1);
+  S.est = {km:best.km, minutes:best.minutes, estimate:fare(best.km)};
+  S.offer = S.est.estimate;
+  renderCustomer();
+}
+function sendOffer(){
+  S.phase='bidding'; S.bids=[]; S.requests++; renderCustomer(); renderDriver(); renderAdmin();
+  toast('Offer sent — watch the driver app bid on it');
+}
+function cancelRide(){ resetRide(); renderCustomer(); renderDriver(); renderAdmin(); toast('Search cancelled'); }
+function acceptBid(id){
+  S.chosenBid = S.bids.find(b=>b.id===id);
+  S.pin = String(Math.floor(1000+Math.random()*9000));
+  S.phase='matched'; S.driverBusy = true;
+  const line = (S.options.find(o=>o.rec===1)||S.options[0]).line;
+  S.driverPos = [line[0][0]+0.008, line[0][1]+0.008];
+  startTracking(line);
+  renderCustomer(); renderDriver(); renderAdmin();
+  toast('Bid accepted — driver notified with PIN');
+}
+function startTracking(line){
+  /* driver starts offset, drives to pickup (line start), then along the route to the destination */
+  const path = [[S.driverPos[0], S.driverPos[1]], ...line];
+  let i = 1;
+  clearInterval(S.trackTimer);
+  const step = Math.max(1, Math.floor(path.length/16)) || 1;
+  S.trackTimer = setInterval(()=>{
+    if (i >= path.length){
+      clearInterval(S.trackTimer);
+      S.phase='done'; S.driverBusy=false;
+      S.trips.push({from:S.from.name,to:S.to.name,fare:S.chosenBid.amount,driver:S.chosenBid.name,km:S.est.km});
+      renderCustomer(); renderDriver(); renderAdmin();
+      toast('Trip completed 🎉 — rate your driver');
+      return;
+    }
+    S.driverPos = path[i];
+    if (i > path.length*0.15 && S.phase==='matched') S.phase='tracking';
+    i += step;
+    drawCust(); drawDrv();
+  }, 1300);
+}
+function rate(n){ S.rating=n; document.querySelectorAll('#stars span').forEach((s,idx)=>s.classList.toggle('on', idx<n)); toast('Thanks for rating!'); }
+function resetRide(){
+  clearInterval(S.trackTimer);
+  Object.assign(S,{from:null,to:null,est:null,options:[],offer:0,phase:'search',bids:[],chosenBid:null,pin:null,driverPos:null,route:null,driverBusy:false,selRoute:0,rating:0});
+  window._myBid = undefined; window._drvBid = undefined;
+}
+function newRide(){ resetRide(); renderCustomer(); renderDriver(); renderAdmin(); }
+
+/* ================= DRIVER APP UI ================= */
+const DRIVER = {name:'Kebede Wolde', car:'Toyota Vitz · Silver', plate:'3 AA 24680', rating:'4.9', trips:214};
+function renderDriver(){
+  const b = $('drvBody');
+  b.innerHTML = `
+  <div class="pad">
+    <div class="card"><div class="row">
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--drv);color:#3A2B07;display:flex;align-items:center;justify-content:center;font-weight:700">KW</div>
+      <div class="grow"><b>${DRIVER.name}</b><div class="muted">★ ${DRIVER.rating} · ${DRIVER.trips} trips · ${DRIVER.car}</div></div>
+      <span class="pill ${S.driverOnline?'ok':'warn'}">${S.driverOnline?'ONLINE':'OFFLINE'}</span>
+    </div></div>
+
+    <div class="card"><h4>Status</h4>
+      <div class="row" style="margin-bottom:5px"><span>✅ Verified (admin approved) · Fayda ✓</span></div>
+      <div class="row" style="margin-bottom:5px"><span>💳 Subscription: 3 months · active until Mar 2027</span></div>
+      <div class="row"><span>💰 Commission: <b>0 ETB</b> — you keep 100% of every fare</span></div>
+    </div>
+
+    ${S.driverBusy?`
+      ${renderDriverRide()}
+    ` : S.driverOnline ? `
+      <div class="card"><h4>Incoming ride requests</h4>
+        ${S.phase==='bidding' && S.from ? `
+          <b style="font-size:.9rem">${esc(S.from.name)} → ${esc(S.to.name)}</b>
+          <div class="muted">Customer offers <b>${S.offer} ETB</b> · est. ${S.est.estimate} ETB · ${S.est.km} km</div>
+          <div class="muted">Pickup ~1.2 km from you · ${isPeak()?'⚠️ peak traffic now':'normal traffic'}</div>
+          <div class="row" style="margin-top:8px">
+            <input class="slider grow" type="range" style="accent-color:var(--drv)" min="${Math.max(50,Math.round(S.offer*0.6))}" max="${Math.round(S.est.estimate*1.3)}" value="${window._drvBid??S.offer}" oninput="window._drvBid=+this.value;this.nextElementSibling.textContent=this.value+' ETB'">
+            <b id="dbid">${window._drvBid??S.offer} ETB</b>
+          </div>
+          <button class="btn d" onclick="placeBid()">Place my bid</button>
+          ${window._myBid?`<div class="note">Your current bid: ${window._myBid} ETB — customer sees it live.</div>`:''}
+        ` : `<div class="muted" style="padding:10px 0">Waiting for ride requests around Addis… (send an offer from the customer app 👈)</div>`}
+      </div>
+      <div id="dmapEl" class="map"></div>
+    ` : `
+      <div class="card" style="text-align:center"><div class="muted" style="padding:8px 0">You are offline</div>
+      <button class="btn d" onclick="S.driverOnline=true;renderDriver()">Go online</button></div>
+    `}
+  </div>`;
+  drawDrv();  // ensureDrvMap inside handles init/rebuild
+}
+function renderDriverRide(){
+  return `
+  <div class="card" style="background:#FFF7E6"><h4>Ride assigned — won the bid 🎉</h4>
+    <b>${S.chosenBid.amount} ETB</b> · customer PIN <b>${S.pin}</b>
+    <div class="muted">${esc(S.from.name)} → ${esc(S.to.name)} · ${S.est.km} km</div>
   </div>
-  ${DB.drivers.filter(d=>d.verified).length?`<div class="card"><h3>Verified drivers</h3>
-    <table class="grid">${DB.drivers.filter(d=>d.verified).map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.plate)}</td><td>★${d.rating.toFixed(1)}</td><td>${d.online?'<span class="pill ok">online</span>':'<span class="pill info">offline</span>'}</td></tr>`).join('')}</table></div>`:''}`;
-}
-function admVerify(id,ok){
-  const d=DB.drivers.find(x=>x.id===id); if(!d)return;
-  if(ok){d.verified=true}else{DB.drivers=DB.drivers.filter(x=>x.id!==id)}
-  saveDB();render();
-}
-function viewAdmSubs(){
-  return `
-  <div class="card"><h3>Driver subscriptions</h3>
-    ${DB.drivers.length===0?'<div class="tiny muted">No drivers yet.</div>':''}
-    ${DB.drivers.map(d=>`
-      <table class="grid" style="margin-bottom:12px">
-        <tr><td colspan="2"><b>${esc(d.name)}</b> ${d.verified?'<span class="pill ok">verified</span>':'<span class="pill pend">pending</span>'}</td></tr>
-        <tr><td>Plan</td><td>${d.sub.plan} month(s) · ${fmt(d.sub.price)} ETB</td></tr>
-        <tr><td>Started</td><td>${dt(d.sub.started)}</td></tr>
-        <tr><td>Expires</td><td>${dt(d.sub.expires)}</td></tr>
-        <tr><td>Status</td><td>${new Date(d.sub.expires)>new Date()?'<span class="pill ok">active</span>':'<span class="pill bad">expired</span>'}</td></tr>
-      </table>`).join('')}
+  <div id="dmapEl" class="map"></div>
+  <div class="card"><h4>Route options — pick considering traffic</h4>
+    ${S.options.map((o,i)=>`
+    <div class="routeopt ${i===S.selRoute?'sel':''}" onclick="S.selRoute=${i};renderDriver()">
+      <span>${o.rec===1?'⭐':'🛣'}</span>
+      <div class="rt"><b>${esc(o.label)}</b> · ${o.km} km · ${o.minutes} min
+        ${o.rec===1?'<span class="rec">recommended</span>':''}
+        ${o.cong>0.3?`<div class="cong">congested — consider another route</div>`:''}
+      </div>
+    </div>`).join('')}
+    <button class="btn d" onclick="completeRide()">Complete ride · back online</button>
   </div>`;
 }
-function viewAdmRequests(){
-  return `
-  <div class="card"><h3>Ride requests monitor</h3>
-    ${DB.requests.length===0?'<div class="tiny muted">No requests yet. Create one from the Customer tab.</div>':''}
-    <table class="grid">
-      <tr><th>ID</th><th>Route</th><th>Offer</th><th>Bids</th><th>Status</th></tr>
-      ${DB.requests.map(r=>`<tr><td>${r.id}</td><td>${byId(r.from).n.split(' ')[0]}→${byId(r.to).n.split(' ')[0]}<div class="tiny muted">${esc(r.pay)}</div></td>
-        <td>${fmt(r.offer)}<div class="tiny muted">est ${fmt(r.estimate)}</div></td>
-        <td>${r.bids.length}${r.bids.length?`<div class="tiny muted">min ${fmt(Math.min(...r.bids.map(b=>b.amount)))}</div>`:''}</td>
-        <td>${r.accepted?'<span class="pill ok">matched</span>':r.stage==='searching'?'<span class="pill info">open</span>':'<span class="pill info">'+r.stage+'</span>'}</td></tr>`).join('')}
-    </table>
-  </div>`;
+function placeBid(){
+  const amt = window._drvBid ?? S.offer;
+  window._myBid = amt;
+  S.bids.push({id:Date.now(), name:DRIVER.name, rating:DRIVER.rating, car:'Toyota Vitz', plate:DRIVER.plate, amount:amt, kmAway:1.2});
+  renderCustomer(); renderDriver(); renderAdmin();
+  toast('Bid placed — customer sees it live');
 }
-function viewAdmTrips(){
-  return `
-  <div class="card"><h3>Completed &amp; active trips</h3>
-    ${DB.trips.length===0?'<div class="tiny muted">No trips yet.</div>':''}
-    ${DB.trips.map(t=>`
-      <table class="grid" style="margin-bottom:12px">
-        <tr><td colspan="2"><b>${t.id}</b> <span class="pill ${t.stage==='completed'?'ok':'info'}">${t.stage}</span></td></tr>
-        <tr><td>Route</td><td>${byId(t.from).n} → ${byId(t.to).n}</td></tr>
-        <tr><td>Driver</td><td>${esc(t.driverName)} · ${esc(t.plate)}</td></tr>
-        <tr><td>Fare</td><td>${fmt(t.amount)} ETB (${esc(t.pay)})</td></tr>
-        <tr><td>Created</td><td>${dt(t.created)}</td></tr>
-      </table>`).join('')}
-  </div>`;
-}
-/* ---- support tickets ---- */
-let TIC={id:null,msg:''};
-function viewAdmTickets(){
-  return `
-  <div class="card"><h3>Support inbox</h3>
-    ${DB.tickets.length===0?`<div class="tiny muted">No tickets yet. Customers can raise one from the Customer tab → Support (any logged-in customer).</div>`:''}
-    ${DB.tickets.map(t=>`
-      <div class="card" style="box-shadow:none;border:1.5px solid var(--line);margin-bottom:10px;padding:12px">
-        <div class="spread"><b>${esc(t.subject)}</b><span class="pill ${t.status==='open'?'pend':'ok'}">${t.status}</span></div>
-        <div class="tiny muted">From: ${esc(t.from)} · ${dt(t.created)}</div>
-        <div style="margin:8px 0;font-size:13px">${esc(t.body)}</div>
-        ${t.reply?`<div class="ok-note">Our reply: ${esc(t.reply)}</div>`:
-          `<div class="field" style="margin:8px 0"><label>Reply</label><textarea id="rep${t.id}" rows="2" placeholder="Type your reply…"></textarea></div>
-           <button class="btn btn-primary" style="padding:10px" onclick="admReply('${t.id}')">Send reply</button>`}
-      </div>`).join('')}
-  </div>`;
-}
-function admReply(id){
-  const t=DB.tickets.find(x=>x.id===id);const val=$('rep'+id).value.trim();
-  if(!val){alert('Write a reply first');return}
-  t.reply=val;t.status='resolved';saveDB();render();
-}
-function viewAdmSettings(){
-  return `
-  <div class="card"><h3>Subscription plan prices</h3>
-    <p class="tiny muted">Change prices anytime; applies to new subscriptions immediately.</p>
-    ${Object.entries(DB.plans).map(([k,p])=>`
-      <div class="field"><label>${p.label} (ETB)</label>
-        <input type="number" id="plan${k}" value="${p.price}" min="0" step="50"></div>`).join('')}
-    <button class="btn btn-primary" onclick="admSavePlans()">Save prices</button>
-    <div class="tiny muted" style="margin-top:10px">Fare estimate: base <input type="number" id="estBase" value="${DB.settings.estimateBase}" style="width:70px;padding:4px"> + per-km <input type="number" id="estKm" value="${DB.settings.estimatePerKm}" style="width:70px;padding:4px"> ETB
-    <button class="chip" onclick="admSaveEstimate()">Save</button></div>
-  </div>`;
-}
-function admSavePlans(){
-  Object.keys(DB.plans).forEach(k=>{const v=+$('plan'+k).value;if(v>=0)DB.plans[k].price=v});
-  saveDB();alert('Plan prices saved');render();
-}
-function admSaveEstimate(){
-  DB.settings.estimateBase=+$('estBase').value||130;DB.settings.estimatePerKm=+$('estKm').value||72;
-  saveDB();alert('Estimate settings saved');render();
+function completeRide(){
+  clearInterval(S.trackTimer);
+  S.trips.push({from:S.from.name,to:S.to.name,fare:S.chosenBid.amount,driver:DRIVER.name,km:S.est.km});
+  S.phase='done'; S.driverBusy=false;
+  renderCustomer(); renderDriver(); renderAdmin();
+  toast('Ride completed — customer can rate you');
 }
 
-/* ---- customer support form ---- */
-function viewCSupport(){
-  const c=DB.customers.find(x=>x.id===S.custId);
-  return `
-  <div class="card"><h3>Contact support</h3>
-    <button class="link" onclick="cBackToRides()">← Back to rides</button>
-    <div class="field" style="margin-top:8px"><label>Subject</label>
-      <select id="ticSubj">${PREFIXES.map(p=>`<option>${p}</option>`).join('')}</select></div>
-    <div class="field"><label>Message</label><textarea id="ticBody" rows="3" placeholder="Tell us what happened…"></textarea></div>
-    <button class="btn btn-primary" onclick="cSendTicket()">Send</button>
-    <div class="tiny muted" style="margin-top:8px">Reply appears in the Admin tab → Support.</div>
-    ${DB.tickets.filter(t=>t.custId===c.id).map(t=>`
-      <div class="card" style="box-shadow:none;border:1.5px solid var(--line);margin-top:10px;padding:12px">
-        <div class="spread"><b>${esc(t.subject)}</b><span class="pill ${t.status==='open'?'pend':'ok'}">${t.status}</span></div>
-        <div style="font-size:13px;margin-top:4px">${esc(t.body)}</div>
-        ${t.reply?`<div class="ok-note" style="margin-top:8px">Reply: ${esc(t.reply)}</div>`:'<div class="tiny muted" style="margin-top:6px">Awaiting reply…</div>'}
-      </div>`).join('')}
-  </div>`;
-}
-function cSendTicket(){
-  const c=DB.customers.find(x=>x.id===S.custId);
-  const body=$('ticBody').value.trim();if(!body){alert('Write your message');return}
-  DB.tickets.push({id:'k'+(++DB.counters.ticket),custId:c.id,from:c.name,subject:$('ticSubj').value,body,status:'open',reply:null,created:nowISO()});
-  saveDB();render();
+/* ================= ADMIN SYSTEM UI ================= */
+let admTab='verify';
+document.querySelectorAll('#admTabs button').forEach(btn=>btn.onclick=()=>{
+  admTab=btn.dataset.t;
+  document.querySelectorAll('#admTabs button').forEach(x=>x.classList.toggle('on',x===btn));
+  renderAdmin();
+});
+const ADMIN_REQS = [
+  {name:'Abebe T. (Toyota Corolla · 2 AA 33456)', status:'AI pass 96% — approve?', ai:'pass'},
+  {name:'Sara M. (Suzuki Dzire · 1 AA 90210)', status:'AI review — plate unclear', ai:'review'},
+  {name:'Dawit K. (Hyundai Accent · 3 AA 11876)', status:'AI pass 94% — approve?', ai:'pass'},
+];
+let admDecided = {};
+const ADMIN_SUBS = [
+  {d:'Kebede Wolde', m:'3 months', amt:'900 ETB', method:'telebirr', exp:'active'},
+  {d:'Abebe T.', m:'6 months', amt:'1,500 ETB', method:'CBE Birr', exp:'active'},
+  {d:'Tesfaye G.', m:'1 month', amt:'350 ETB', method:'cash', exp:'active'},
+];
+function renderAdmin(){
+  const b = $('admBody');
+  let html='';
+  if (admTab==='verify'){
+    html = `<div class="card"><h4>Driver verification queue</h4>
+      ${ADMIN_REQS.map((r,i)=>admDecided[i]?`<div class="row" style="margin-bottom:7px"><span>${esc(r.name)}</span><div class="grow"></div>
+        <span class="pill ${admDecided[i]==='ok'?'ok':'bad'}">${admDecided[i]==='ok'?'APPROVED':'REJECTED'}</span></div>`
+      :`<div class="row" style="margin-bottom:7px"><span>${esc(r.name)}</span><div class="grow"></div>
+        <span class="pill ${r.ai==='pass'?'info':'warn'}">${esc(r.status)}</span>
+        <button class="btn" style="width:auto;padding:4px 10px;background:#07754F;color:#fff" onclick="admDecided[${i}]='ok';renderAdmin()">✓</button>
+        <button class="btn" style="width:auto;padding:4px 10px;background:#B3261E;color:#fff" onclick="admDecided[${i}]='no';renderAdmin()">✕</button></div>`).join('')}
+    </div>`;
+  } else if (admTab==='subs'){
+    html = `<div class="card"><h4>Active subscriptions — drivers keep 100% of fares</h4>
+      <table><tr><th>Driver</th><th>Plan</th><th>Paid</th><th>Method</th><th>Status</th></tr>
+      ${ADMIN_SUBS.map(s=>`<tr><td>${esc(s.d)}</td><td>${s.m}</td><td>${s.amt}</td><td>${s.method}</td><td><span class="pill ok">${s.exp}</span></td></tr>`).join('')}
+      </table></div>`;
+  } else if (admTab==='req'){
+    html = `<div class="card"><h4>Live ride requests (map-based)</h4>
+      <table><tr><th>From → To</th><th>Offer</th><th>Bids</th><th>Status</th></tr>
+      <tr><td>${S.from?esc(S.from.name):'—'} → ${S.to?esc(S.to.name):'—'}</td><td>${S.offer||'—'} ETB</td><td>${S.bids.length}</td>
+      <td><span class="pill ${S.phase==='bidding'?'info':(S.phase==='done'?'ok':'warn')}">${S.phase==='bidding'?'searching':S.phase}</span></td></tr>
+      </table><div class="note">Requests are free-form map coordinates — customers search any place, not a fixed list.</div></div>`;
+  } else if (admTab==='trips'){
+    html = `<div class="card"><h4>Completed trips</h4>
+      ${S.trips.length?`<table><tr><th>Route</th><th>Driver</th><th>Fare</th><th></th></tr>
+      ${S.trips.map(t=>`<tr><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.driver)}</td><td>${t.fare} ETB</td><td>${t.km} km</td></tr>`).join('')}</table>`
+      :`<div class="muted">No trips yet — complete a ride in the customer + driver apps 👈</div>`}
+    </div>`;
+  }
+  b.innerHTML = html + `<div class="card"><h4>KPIs</h4>
+    <table><tr><th>Requests</th><th>Bids</th><th>Trips</th><th>Online drivers</th></tr>
+    <tr><td>${S.requests}</td><td>${S.bids.length}</td><td>${S.trips.length}</td><td>${S.driverOnline?1:0}</td></tr></table></div>`;
 }
 
-/* =============== customer view root =============== */
-function viewCustomer(){
-  /* re-link ACTIVE to the live stored request (page may have reloaded) */
-  if(ACTIVE){const live=DB.requests.find(r=>r.id===ACTIVE.id);if(live){ACTIVE=live}else{ACTIVE=null}}
-  if(cUI==='support')return viewCSupport();
-  const c=DB.customers.find(x=>x.id===S.custId);
-  if(!c)return authView();
-  if(!c.faydaVerified&&!c.rideTipShown){c.rideTipShown=true}
-  return viewCRideHome(c);
-}
-function authView(){
-  if(reg.stage==='otp')return viewCOtp();
-  if(reg.stage==='name')return viewCName();
-  return viewCLogin();
-}
-let cUI='rides';
-function setMode(m){S.mode=m;cUI='rides';render()}
-function render(){
-  $('tabC').className=S.mode==='customer'?'on':'';
-  $('tabD').className=S.mode==='driver'?'on':'';
-  $('tabA').className=S.mode==='admin'?'on':'';
-  $('view').innerHTML=S.mode==='customer'?viewCustomer():S.mode==='driver'?driverHome():viewAdmin();
-  hookStars();
-}
-function hookStars(){
-  document.querySelectorAll('#stars span').forEach(s=>{
-    s.onclick=()=>{
-      const r=+s.dataset.i;let rat=0;
-      document.querySelectorAll('#stars span').forEach(x=>{x.className=(+x.dataset.i<=r)?'on':''});
-      $('rateMsg').textContent=r>=4?'Thanks! Your rating helps other riders.':'Thanks for the feedback.';
-    };
-  });
-}
-render();
+renderCustomer(); renderDriver(); renderAdmin();
+window.addEventListener('resize', ()=>{ if(cmap) cmap.invalidateSize(); if(dmap) dmap.invalidateSize(); });
 </script>
 </body>
 </html>
