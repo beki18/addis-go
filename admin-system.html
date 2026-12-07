@@ -10,39 +10,37 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
-  --nav:#1E293B; --nav2:#334155; --accent:#3B82F6; --accent2:#60A5FA;
-  --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --bg:#F1F5F9; --card:#fff;
-  --ok:#00A884; --warn:#F5A623; --red:#E5484D;
-  --shadow-sm:0 2px 8px rgba(15,23,42,.05);
+  --nav:#1E293B;--nav2:#334155;--accent:#3B82F6;--accent2:#60A5FA;
+  --ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--bg:#F1F5F9;--card:#fff;
+  --ok:#00A884;--warn:#F5A623;--red:#E5484D;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh}
-
-/* ============ LOGIN ============ */
-#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 80% -10%, #2C4A6E 0%, #1E293B 55%);padding:20px}
+svg.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* login */
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 80% -10%,#2C4A6E 0%,#1E293B 55%);padding:20px}
 #loginView .box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:34px 30px;box-shadow:0 40px 90px -20px rgba(0,0,0,.5)}
-#loginView .lg{width:64px;height:64px;border-radius:20px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:20px;box-shadow:0 14px 30px -6px rgba(59,130,246,.5)}
+#loginView .lg{width:64px;height:64px;border-radius:20px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 14px 30px -6px rgba(59,130,246,.5);color:#fff}
 #loginView h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
 #loginView .sub{color:var(--muted);font-size:13.5px;margin:4px 0 22px}
 #loginView label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
 #loginView .fw{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:13px;padding:0 14px;margin-bottom:14px;transition:.2s}
 #loginView .fw:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.12)}
 #loginView .fw input{flex:1;border:0;outline:0;padding:13px 0;font-family:inherit;font-size:14.5px;min-width:0}
-#loginView .fw .eye{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:6px}
+#loginView .eye{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:6px;display:flex}
 #loginView .ferr{font-size:12px;color:var(--red);font-weight:600;margin:-6px 2px 12px;display:none}
 #loginView .ferr.on{display:block}
 #loginView .btn{width:100%;border:0;border-radius:13px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 14px 28px -8px rgba(59,130,246,.5)}
 #loginView .btn:active{transform:scale(.98)}
 #loginView .hint{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted);background:#F8FAFC;border:1px dashed var(--line);border-radius:11px;padding:9px}
-
-/* ============ APP ============ */
+/* app */
 #appView{display:none}
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 @media(max-width:900px){.app{grid-template-columns:1fr}}
 nav{background:var(--nav);color:#CBD5E1;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
 @media(max-width:900px){nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}}
 nav .logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-nav .logo .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:19px}
+nav .logo .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff}
 nav .logo b{color:#fff;font-size:15px;display:block}
 nav .logo small{font-size:10px;color:#7C8DA5}
 @media(max-width:900px){nav .logo{margin:0 10px 0 0}}
@@ -50,10 +48,10 @@ nav .sect{font-size:10px;font-weight:700;letter-spacing:1.2px;color:#64748B;text
 nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;font-weight:600;font-size:13px;color:#B6C2D4;transition:.15s;border:0;background:none;width:100%;text-align:left;font-family:inherit}
 nav a:hover{background:var(--nav2);color:#fff}
 nav a.on{background:var(--accent);color:#fff;box-shadow:0 8px 20px -6px rgba(59,130,246,.5)}
+nav a .cnt{margin-left:auto;background:var(--red);color:#fff;border-radius:7px;font-size:10px;font-weight:800;padding:1px 7px}
 nav .foot{margin-top:auto;font-size:11px;color:#64748B;padding:10px;display:flex;flex-direction:column;gap:6px}
 @media(max-width:900px){nav .sect,nav .foot{display:none}nav a{width:auto;padding:8px 13px}}
 nav .foot .out{color:#F87171;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:7px}
-
 main{padding:22px 26px;max-width:1200px;width:100%;margin:0 auto}
 header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 header h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
@@ -63,31 +61,24 @@ header .right{margin-left:auto;display:flex;gap:10px;align-items:center}
 .live{display:flex;align-items:center;gap:6px;background:#ECFDF5;color:var(--ok);font-weight:700;font-size:11px;border-radius:8px;padding:5px 11px}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.3}}
-.backbtn{display:none;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid var(--line);align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+.backbtn{display:none;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid var(--line);align-items:center;justify-content:center;cursor:pointer}
 @media(max-width:900px){.backbtn{display:flex}}
-
-/* KPIs */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm);transition:transform .2s}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:transform .2s}
 .kpi:hover{transform:translateY(-2px)}
 .kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .kpi .v{font-size:26px;font-weight:800;letter-spacing:-.8px;margin:6px 0 2px}
-.kpi .d{font-size:11.5px;font-weight:700}
-.kpi .d.up{color:var(--ok)}.kpi .d.dn{color:var(--red)}.kpi .d.n{color:var(--warn)}
-.kpi .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-left:auto}
+.kpi .d{font-size:11.5px;font-weight:700;color:var(--ok)}
+.kpi .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-left:auto}
 .ic.b{background:#DBEAFE;color:#1D4ED8}.ic.g{background:#D1FAE5;color:var(--ok)}.ic.y{background:#FEF3C7;color:#B45309}.ic.r{background:#FEE2E2;color:var(--red)}
-
-/* panels */
 .grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow-sm)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .panel h3{font-size:14px;font-weight:800;margin-bottom:3px}
 .panel .psub{font-size:12px;color:var(--muted);margin-bottom:14px}
 #map{height:300px;border-radius:12px;border:1px solid var(--line);z-index:0}
 .leaflet-container{font-family:'Inter',sans-serif}
 .leaflet-control-attribution{font-size:8px !important;background:rgba(255,255,255,.7) !important}
-
-/* tables */
 .tblwrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 th{text-align:left;color:var(--muted);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
@@ -99,35 +90,51 @@ tr:hover td{background:#F8FAFC}
 .btn{border:0;border-radius:10px;padding:7px 14px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;transition:.15s}
 .btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--red);color:#fff}
 .btn:hover{filter:brightness(1.08)}
-
-/* verification */
-.vq{display:flex;flex-direction:column;gap:10px}
-.vitem{display:flex;align-items:center;gap:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:13px;padding:12px;flex-wrap:wrap}
-.vitem .ic{width:42px;height:42px;border-radius:12px;background:#E2E8F0;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
-.vitem .t{flex:1;min-width:200px}
-.vitem .t b{font-size:13px;display:block}
-.vitem .t small{color:var(--muted);font-size:11px;display:block}
+/* verification queue with documents */
+.vq{display:flex;flex-direction:column;gap:12px}
+.vitem{border:1.5px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+.vitem .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vitem .av{width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,#F5A623,#FFC95C);color:#4A3205;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.vitem .t{flex:1;min-width:220px}
+.vitem .t b{font-size:14px;display:block}
+.vitem .t small{color:var(--muted);font-size:11.5px;display:block}
 .vitem .act{display:flex;gap:6px;flex:none}
-.vitem.decided .t b{text-decoration:line-through;color:var(--muted)}
-.aibadge{font-size:9.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}
-.aibadge.pass{background:#D1FAE5;color:#047857}.aibadge.review{background:#FEF3C7;color:#B45309}
-
-/* charts */
+.vitem.decided{opacity:.55}
+.vitem.decided .t b{text-decoration:line-through}
+.vdocs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.vdoc{width:110px;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative;background:#F8FAFC}
+.vdoc img{width:110px;height:80px;object-fit:cover;display:block;background:#E2E8F0}
+.vdoc span{display:block;font-size:9.5px;font-weight:700;color:var(--muted);text-align:center;padding:4px 2px;background:#fff}
+.vmeta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.vmeta span{font-size:11px;background:#F1F5F9;border-radius:8px;padding:4px 9px;font-weight:600;color:var(--muted)}
+.vmeta span.pay{background:#FFF6E3;color:#9A6B0F}
+/* image lightbox */
+#lightbox{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.85);display:none;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
+#lightbox.on{display:flex}
+#lightbox img{max-width:92%;max-height:92%;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .bars{display:flex;align-items:flex-end;gap:7px;height:140px;padding-top:8px}
 .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
 .bars .b i{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(to top,var(--accent),var(--accent2));min-height:6px;transition:height .6s}
 .bars .b span{font-size:10px;color:var(--muted);font-weight:600}
-.bars .b em{font-size:10px;font-weight:700;color:var(--ink);font-style:normal}
+.bars .b em{font-size:10px;font-weight:700;font-style:normal}
 .split{display:flex;flex-direction:column;gap:9px}
 .srow{display:flex;align-items:center;gap:10px;font-size:12px}
 .srow .nm{width:90px;font-weight:600;color:var(--muted);flex:none}
 .srow .bar{flex:1;height:22px;background:#F1F5F9;border-radius:6px;overflow:hidden}
 .srow .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .srow .v{width:70px;text-align:right;font-weight:700;font-size:12px;flex:none}
-
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);font-family:inherit}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rqcard{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:#fff}
+.rqcard .route{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.rqcard .route .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.rqcard .route .dot.a{background:var(--ok)}.rqcard .route .dot.b{background:var(--red)}
+.rqcard .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.rqcard .meta span{font-size:11px;background:#F1F5F9;border-radius:8px;padding:4px 9px;font-weight:600;color:var(--muted)}
+.bids-mini{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.bids-mini .bm{display:flex;justify-content:space-between;font-size:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.bids-mini .bm b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -135,219 +142,308 @@ tr:hover td{background:#F8FAFC}
 <!-- ============ LOGIN ============ -->
 <div id="loginView">
   <div class="box">
-    <div class="lg">🛡</div>
+    <div class="lg"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
     <h1>Addis Go Admin</h1>
-    <div class="sub">Sign in to the operations system</div>
+    <div class="sub">Operations system — Addis Ababa</div>
     <form id="admLogin" novalidate>
       <label>Email</label>
-      <div class="fw"><input id="adEmail" type="email" placeholder="admin@addisgo.et" autocomplete="username"></div>
+      <div class="fw"><input id="adEmail" type="email" placeholder="admin@addisgo.et" autocomplete="username" value=""></div>
       <div class="ferr" id="adEmailErr">Enter a valid email</div>
       <label>Password</label>
-      <div class="fw"><input id="adPass" type="password" placeholder="Your password" autocomplete="current-password"><button type="button" class="eye" onclick="togglePw('adPass')">👁</button></div>
+      <div class="fw"><input id="adPass" type="password" placeholder="Your password" autocomplete="current-password"><button type="button" class="eye" onclick="togglePw('adPass')"><svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div class="ferr" id="adPassErr">Enter your password</div>
+      <div class="ferr" id="adCredErr">Invalid credentials</div>
       <button class="btn" type="submit">Sign in to dashboard</button>
     </form>
-    <div class="hint">Demo access: any email + password ≥ 4 chars. In production this is your real admin account with 2FA.</div>
+    <div class="hint"><b>Admin credentials</b><br>admin@addisgo.et · addis2026</div>
   </div>
 </div>
 
 <!-- ============ APP ============ -->
 <div id="appView"><div class="app">
 <nav>
-  <div class="logo"><div class="lg">🛡</div><div><b>Addis Go</b><small>Admin System</small></div></div>
-  <div class="sect">Overview</div>
-  <a class="on" data-v="dash" onclick="go('dash')">📊 Dashboard</a>
-  <a data-v="verify" onclick="go('verify')">✅ Verification</a>
-  <a data-v="subs" onclick="go('subs')">💳 Subscriptions</a>
-  <a data-v="req" onclick="go('req')">🔔 Live Requests</a>
-  <a data-v="trips" onclick="go('trips')">🧾 Trips</a>
-  <a data-v="drivers" onclick="go('drivers')">👥 Drivers</a>
+  <div class="logo"><div class="lg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><b>Addis Go</b><small>Admin System</small></div></div>
+  <div class="sect">Operations</div>
+  <a data-v="dash" onclick="go('dash')"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>Dashboard</a>
+  <a data-v="verify" onclick="go('verify')"><svg class="ic" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>Verification<span class="cnt" id="navCnt" style="display:none">0</span></a>
+  <a data-v="req" onclick="go('req')"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Live Requests</a>
+  <a data-v="trips" onclick="go('trips')"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>Trips</a>
+  <a data-v="drivers" onclick="go('drivers')"><svg class="ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Drivers</a>
+  <a data-v="subs" onclick="go('subs')"><svg class="ic" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>Subscriptions</a>
   <div class="foot">
-    <span>v2.2 · Addis Ababa<br>© 2026 Addis Go</span>
-    <span class="out" onclick="adminLogout()">⏻ Log out</span>
+    <span>v3.0 · Addis Ababa<br>© 2026 Addis Go</span>
+    <span class="out" onclick="adminLogout()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</span>
   </div>
 </nav>
 <main>
   <header>
-    <div class="backbtn" id="backNav">☰</div>
-    <div><h1 id="pgTitle">Dashboard</h1><div class="sub" id="pgSub">Real-time overview of the Addis Go platform</div></div>
+    <div class="backbtn" id="backNav"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 12h18M3 6h18M3 18h18"/></svg></div>
+    <div><h1 id="pgTitle">Dashboard</h1><div class="sub" id="pgSub">Real-time overview — data from the live apps</div></div>
     <div class="right"><div class="live"><i></i>LIVE</div><div class="ava">AD</div></div>
   </header>
   <div id="view"></div>
 </main>
 </div></div>
 
+<div id="lightbox" onclick="this.classList.remove('on')"><img id="lbImg" src="" alt="document"></div>
+
 <script>
+/* ============ shared system core ============ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DB={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v));try{bus.postMessage({db:k})}catch(e){}}
+};
+const bus=('BroadcastChannel'in window)?new BroadcastChannel('addisgo'):null;
+function onBus(fn){
+  if(bus)bus.onmessage=e=>fn(e.data);
+  window.addEventListener('storage',e=>{if(e.key&&e.key.indexOf('ag_')===0)fn({db:e.key})});
+}
+/* FIXED admin credentials */
+const ADMIN={email:'admin@addisgo.et',pass:'addis2026'};
 
 /* ============ login ============ */
 function togglePw(id){const i=$(id);i.type=i.type==='password'?'text':'password'}
 $('admLogin').onsubmit=e=>{
   e.preventDefault();
-  const em=$('adEmail').value.trim(),pw=$('adPass').value;
-  const okEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em),okPw=pw.length>=4;
-  $('adEmailErr').classList.toggle('on',!okEm);
-  $('adPassErr').classList.toggle('on',!okPw);
-  if(!okEm||!okPw)return;
-  sessionStorage.setItem('addisgo_admin',em);
+  const em=$('adEmail').value.trim().toLowerCase(),pw=$('adPass').value;
+  $('adEmailErr').classList.toggle('on',!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em));
+  $('adPassErr').classList.toggle('on',!pw);
+  $('adCredErr').classList.remove('on');
+  if(!em||!pw)return;
+  if(em!==ADMIN.email||pw!==ADMIN.pass){$('adCredErr').classList.add('on');return}
+  sessionStorage.setItem('ag_admin',em);
   $('loginView').style.display='none';
   $('appView').style.display='block';
   render();
 };
 function adminLogout(){
-  sessionStorage.removeItem('addisgo_admin');
+  sessionStorage.removeItem('ag_admin');
   $('appView').style.display='none';
   $('loginView').style.display='flex';
 }
-if(sessionStorage.getItem('addisgo_admin')){
-  $('loginView').style.display='none';$('appView').style.display='block';
-}
-/* mobile nav toggle */
-$('backNav').onclick=()=>{const n=document.querySelector('nav');n.style.position=n.style.position==='static'||!n.style.position?'fixed':'static';n.style.top='0';n.style.left='0';n.style.zIndex='50';n.style.width='232px';n.style.height='100vh';n.style.flexDirection='column'};
+$('backNav').onclick=()=>{const n=document.querySelector('nav');n.style.position=n.style.position==='fixed'?'static':'fixed';n.style.position==='fixed'?(n.style.top='0',n.style.left='0',n.style.zIndex='50',n.style.width='232px',n.style.height='100vh',n.style.flexDirection='column'):0};
 
-/* ============ data (backend API in production) ============ */
-const DATA={
-  kpis:{requests:128,trips:112,drivers:87,online:34},
-  drivers:[
-    {name:'Kebede Wolde',car:'Toyota Vitz',plate:'3 AA 24-680',rating:4.9,trips:214,sub:'3 months',status:'online',verified:1},
-    {name:'Abebe Tsegaye',car:'Toyota Corolla',plate:'2 AA 33-456',rating:4.8,trips:187,sub:'6 months',status:'online',verified:1},
-    {name:'Mulugeta A.',car:'Suzuki Dzire',plate:'1 AA 90-210',rating:4.7,trips:96,sub:'1 month',status:'offline',verified:1},
-    {name:'Sara M.',car:'Suzuki Dzire',plate:'1 AA 90-210',rating:null,trips:0,sub:'—',status:'pending',verified:0},
-    {name:'Dawit K.',car:'Hyundai Accent',plate:'3 AA 11-876',rating:null,trips:0,sub:'—',status:'pending',verified:0},
-  ],
-  vqueue:[
-    {name:'Abebe T.',doc:'Toyota Corolla · plate + licence uploaded',ai:'pass',score:96},
-    {name:'Sara M.',doc:'Suzuki Dzire · plate photo unclear',ai:'review',score:61},
-    {name:'Dawit K.',doc:'Hyundai Accent · all documents complete',ai:'pass',score:94},
-  ],
-  subs:[
-    {d:'Kebede Wolde',plan:'3 months',amt:900,method:'telebirr',exp:'Mar 2027'},
-    {d:'Abebe Tsegaye',plan:'6 months',amt:1500,method:'CBE Birr',exp:'Jun 2027'},
-    {d:'Tesfaye G.',plan:'1 month',amt:350,method:'cash',exp:'Jan 2027'},
-    {d:'Mulugeta A.',plan:'1 month',amt:350,method:'telebirr',exp:'Jan 2027'},
-  ],
-  trips:[
-    {from:'Noah Green Park',to:'Skylight Hotel',fare:520,d:'Kebede Wolde',km:5.8,when:'09:12'},
-    {from:'Bole Medhanialem',to:'Merkato',fare:410,d:'Abebe Tsegaye',km:6.6,when:'08:47'},
-    {from:'Megenagna',to:'Piassa',fare:330,d:'Mulugeta A.',km:5.1,when:'08:31'},
-    {from:'Edna Mall',to:'Friendship Center',fare:210,d:'Kebede Wolde',km:3.4,when:'07:58'},
-  ],
-  weekTrips:[{d:'Mon',v:71},{d:'Tue',v:68},{d:'Wed',v:84},{d:'Thu',v:79},{d:'Fri',v:103},{d:'Sat',v:118},{d:'Sun',v:92}],
-};
-let decided={},cur='dash',map=null;
+/* ============ live data ============ */
+let decided={},cur='dash',map=null,tabTrips='all';
+function drivers(){return DB.get('ag_drivers',[])}
+function pending(){return drivers().filter(d=>!d.approved&&!d.rejected)}
+function request(){return DB.get('ag_request',null)}
+function rides(){return DB.get('ag_rides',[])}
+function onlineCount(){return drivers().filter(d=>d.approved&&d.online).length}
 
 function go(v){
   cur=v;
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  const titles={dash:['Dashboard','Real-time overview of the Addis Go platform'],
-    verify:['Driver Verification','Fayda ID + vehicle documents — AI-reviewed queue'],
-    subs:['Subscriptions','Driver plans — drivers keep 100% of every fare'],
-    req:['Live Requests','Ride requests happening right now'],
-    trips:['Trips','Completed trips today'],
-    drivers:['Drivers','All registered drivers']};
+  const titles={dash:['Dashboard','Real-time overview — data from the live apps'],
+    verify:['Driver Verification','Documents + payment proofs submitted by drivers'],
+    req:['Live Requests','Ride requests happening right now — real data'],
+    trips:['Trips','Completed trips across the platform'],
+    drivers:['Drivers','All registered drivers'],
+    subs:['Subscriptions','Driver plans and payments collected']};
   $('pgTitle').textContent=titles[v][0];$('pgSub').textContent=titles[v][1];
   render();
 }
-function kpi(l,v,d,ic,cl,dn){return `<div class="kpi"><div class="l">${l}<div class="ic ${cl}">${ic}</div></div>
-  <div class="v">${v}</div><div class="d ${dn?'dn':d===''?'n':'up'}">${d||'—'}</div></div>`}
+function kpi(l,v,sub,ic,cl){
+  return `<div class="kpi"><div class="l">${l}<div class="ic ${cl}">${ic}</div></div>
+  <div class="v">${v}</div><div class="d">${sub}</div></div>`;
+}
+function icons(name){
+  const map={
+    bell:'<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
+    car:'<path d="M5 17h14M3 17v-5l2-6h14l2 6v5"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/>',
+    users:'<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    wallet:'<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>'
+  };
+  return `<svg class="ic" viewBox="0 0 24 24">${map[name]||''}</svg>`;
+}
 
 function render(){
   if(map){map.remove();map=null}
   const v=$('view');
+  const rq=request(),pend=pending(),all=drivers(),rd=rides();
+  const cnt=$('navCnt');
+  cnt.style.display=pend.length?'inline-block':'none';cnt.textContent=pend.length;
+
   if(cur==='dash'){
+    const todayStr=new Date().toISOString().slice(0,10);
+    const todayRides=rd.filter(r=>r.when.startsWith(todayStr)).length;
     v.innerHTML=`
     <div class="kpis">
-      ${kpi('Requests today',DATA.kpis.requests,'+18%','🔔','b')}
-      ${kpi('Trips today',DATA.kpis.trips,'+12%','🚕','g')}
-      ${kpi('Drivers online',DATA.kpis.online,'+9%','👥','y')}
-      ${kpi('Pending verification',DATA.vqueue.length,'awaiting review','⏳','r')}
+      ${kpi('Drivers online',onlineCount(),drivers().filter(d=>d.approved).length+' registered',icons('users'),'g')}
+      ${kpi('Live request',rq?esc(rq.from.name+' → '+rq.to.name):'none',rq?'status: '+rq.status.replace('searching','collecting bids'):'no active request',icons('car'),'b')}
+      ${kpi('Trips completed',rd.length,todayRides+' today',icons('car'),'g')}
+      ${kpi('Pending verification',pend.length,pend.length?'needs your review':'queue clear',icons('clock'),'r')}
     </div>
     <div class="grid">
-      <div class="panel"><h3>Live operations map</h3><div class="psub">Active pickups & drop-offs across Addis Ababa · CARTO Voyager</div>
+      <div class="panel"><h3>Live operations map</h3><div class="psub">Active request &amp; driver positions · Esri tiles</div>
         <div id="map"></div></div>
-      <div class="panel"><h3>Trips this week</h3><div class="psub">Completed rides per day</div>
-        <div class="bars">${DATA.weekTrips.map(w=>`<div class="b"><em>${w.v}</em><i style="height:${w.v/1.4}px"></i><span>${w.d}</span></div>`).join('')}</div>
+      <div class="panel"><h3>Latest trips</h3><div class="psub">Most recent completed rides</div>
+        <div class="tblwrap">${tripsTable(5)}</div>
+        ${rd.length===0?'<div class="psub" style="margin-top:10px">No trips yet — complete a ride in the apps and it appears here instantly.</div>':''}
         <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-          <h3 style="margin-bottom:10px">Revenue split</h3>
+          <h3 style="margin-bottom:10px">Revenue model</h3>
           <div class="split">
             <div class="srow"><div class="nm">Drivers</div><div class="bar"><i style="width:100%"></i></div><div class="v">100%</div></div>
             <div class="srow"><div class="nm">Platform</div><div class="bar"><i style="width:0%"></i></div><div class="v">0%</div></div>
           </div>
-          <div class="psub" style="margin-top:8px">Business model: driver subscriptions only — zero commission.</div>
+          <div class="psub" style="margin-top:8px">Business model: driver subscriptions only — zero commission on fares.</div>
         </div></div>
     </div>
-    <div class="panel"><h3>Recent trips</h3><div class="psub">Latest completed rides</div><div class="tblwrap">${tripsTable(4)}</div></div>`;
+    ${pend.length?`<div class="panel" style="margin-bottom:14px"><h3>Awaiting your approval</h3><div class="psub">${pend.length} driver registration${pend.length>1?'s':''} with payment proof</div>
+      <div class="tblwrap"><table><tr><th>Driver</th><th>Vehicle</th><th>Plan</th><th>Payment</th><th>Action</th></tr>
+      ${pend.map(d=>`<tr><td><b>${esc(d.name)}</b><br><small style="color:var(--muted)">+251 ${d.phone}</small></td>
+        <td>${esc(d.vehicle.make)} ${esc(d.vehicle.model)}<br><small style="color:var(--muted)">${esc(d.vehicle.plate)}</small></td>
+        <td>${esc(d.plan.split('·')[0].trim())}</td>
+        <td><img src="${d.payProof}" style="width:54px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer" onclick="showImg('${d.phone}','pay')"></td>
+        <td><button class="btn ok" onclick="approve('${d.phone}')">Approve</button>
+        <button class="btn bad" onclick="reject('${d.phone}')">Reject</button></td></tr>`).join('')}
+      </table></div></div>`:''}`;
     setTimeout(()=>initMap(),60);
   }
   else if(cur==='verify'){
     v.innerHTML=`<div class="panel">
-      <h3>Verification queue</h3><div class="psub">Fayda national ID + driving licence + vehicle photos — AI pre-check, human approve</div>
-      <div class="vq">${DATA.vqueue.map((r,i)=>item(r,i)).join('')}</div></div>`;
-  }
-  else if(cur==='subs'){
-    const total=DATA.subs.reduce((a,s)=>a+s.amt,0);
-    v.innerHTML=`<div class="panel"><h3>Active subscriptions</h3>
-      <div class="psub">${DATA.subs.length} active · ${total.toLocaleString()} ETB collected this cycle</div>
-      <div class="tblwrap"><table><tr><th>Driver</th><th>Plan</th><th>Amount</th><th>Method</th><th>Expires</th><th>Status</th></tr>
-      ${DATA.subs.map(s=>`<tr><td><b>${esc(s.d)}</b></td><td>${s.plan}</td><td><b>${s.amt} ETB</b></td><td>${s.method}</td><td>${s.exp}</td>
-        <td><span class="st ok">ACTIVE</span></td></tr>`).join('')}</table></div></div>`;
+      <h3>Verification queue</h3><div class="psub">Fayda ID, licence, vehicle &amp; payment proof — review and approve</div>
+      ${pend.length?`<div class="vq">${pend.map(d=>vitemHTML(d)).join('')}</div>`
+      :'<div style="text-align:center;color:var(--muted);padding:36px 0;font-size:13px">Queue is clear — every driver is reviewed. New registrations from the driver app appear here instantly.</div>'}
+      ${all.filter(d=>d.approved).length?`<h3 style="margin-top:20px">Approved drivers</h3><div class="tblwrap"><table>
+        <tr><th>Driver</th><th>Vehicle</th><th>Plan</th><th>Trips</th><th>Status</th></tr>
+        ${all.filter(d=>d.approved).map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.vehicle.make)} ${esc(d.vehicle.model)} · ${esc(d.vehicle.plate)}</td>
+        <td>${esc(d.plan.split('·')[0].trim())}</td><td>${d.trips||0}</td>
+        <td><span class="st ${d.online?'ok':'info'}">${d.online?'ONLINE':'OFFLINE'}</span></td></tr>`).join('')}
+      </table></div>`:''}
+    </div>`;
   }
   else if(cur==='req'){
-    v.innerHTML=`<div class="panel"><h3>Live requests right now</h3>
-      <div class="psub">Requests are map coordinates — customers search any place in Addis, not a fixed list</div>
-      <div class="tblwrap"><table><tr><th>From → To</th><th>Distance</th><th>Est. fare</th><th>Bids</th><th>Status</th></tr>
-      <tr><td><b>Noah Green Park → Skylight Hotel</b></td><td>5.8 km</td><td>~540 ETB</td><td>3 drivers bidding</td><td><span class="st info">SEARCHING</span></td></tr>
-      <tr><td><b>Megenagna → Piassa</b></td><td>5.1 km</td><td>~490 ETB</td><td>2 drivers</td><td><span class="st info">SEARCHING</span></td></tr>
-      <tr><td><b>Edna Mall → Friendship Center</b></td><td>3.4 km</td><td>~370 ETB</td><td>accepted 210 ETB</td><td><span class="st ok">MATCHED</span></td></tr>
-      </table></div></div>`;
+    if(rq&&rq.status!=='done'&&rq.status!=='rated'){
+      v.innerHTML=`<div class="panel"><h3>Active request</h3><div class="psub">Live data from the customer app</div>
+      <div class="rqcard">
+        <div class="route"><div class="dot a"></div>${esc(rq.from.name)} <span style="color:var(--muted)">→</span> <div class="dot b"></div> ${esc(rq.to.name)}</div>
+        <div class="meta"><span>${esc(rq.customer.name)}</span><span>${rq.est.km} km</span><span>~${rq.est.minutes} min</span>
+        <span>offer ${rq.offer} ETB</span><span class="st ${rq.status==='searching'?'info':rq.status==='ongoing'?'warn':'ok'}">${rq.status.toUpperCase()}</span></div>
+        ${rq.bids&&rq.bids.length?`<div class="bids-mini">${[...rq.bids].sort((a,b)=>a.amount-b.amount).map(b=>`<div class="bm"><span>${esc(b.name)} · ${esc(b.plate)}</span><b>${b.amount} ETB</b></div>`).join('')}</div>`:'<div class="psub" style="margin-top:8px">No bids yet — drivers haven\'t responded.</div>'}
+        ${rq.driver?`<div class="meta" style="margin-top:8px"><span>matched: ${esc(rq.driver.name)} · ${rq.fare} ETB</span><span>PIN ${rq.pin}</span></div>`:''}
+      </div>
+      ${rq.chat&&rq.chat.length?`<h3 style="margin-top:16px">Chat log</h3><div class="psub">Messages between customer and driver</div><div class="tblwrap"><table><tr><th>From</th><th>Message</th><th>Time</th></tr>${rq.chat.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.text)}</td><td>${m.tsS}</td></tr>`).join('')}</table></div>`:''}
+      </div>`;
+    }else{
+      v.innerHTML=`<div class="panel"><h3>No active request</h3><div class="psub">When a customer sends a request from their app, it appears here in real time.</div></div>`;
+    }
   }
   else if(cur==='trips'){
-    const total=DATA.trips.reduce((a,t)=>a+t.fare,0);
     v.innerHTML=`<div class="panel"><h3>Completed trips</h3>
-      <div class="psub">${DATA.trips.length} trips today · ${total} ETB total fares (100% to drivers)</div>
-      <div class="tblwrap">${tripsTable(99)}</div></div>`;
+      <div class="psub">${rd.length} total · ${rd.reduce((a,t)=>a+t.fare,0)} ETB paid to drivers (100% of fares)</div>
+      ${rd.length?`<div class="tblwrap"><table><tr><th>Date</th><th>Route</th><th>Customer</th><th>Driver</th><th>Fare</th><th>Rating</th></tr>
+      ${rd.map(t=>`<tr><td>${t.when}</td><td><b>${esc(t.from)} → ${esc(t.to)}</b><br><small style="color:var(--muted)">${t.km} km</small></td>
+      <td>${esc(t.customer.name)}</td><td>${esc(t.driver? t.driver.name:'—')}</td><td><b>${t.fare} ETB</b></td>
+      <td>${t.rating?'★ '+t.rating:'<span class="st warn">PENDING</span>'}</td></tr>`).join('')}
+      </table></div>`:'<div style="text-align:center;color:var(--muted);padding:36px 0;font-size:13px">No completed trips yet.</div>'}
+    </div>`;
   }
   else if(cur==='drivers'){
-    v.innerHTML=`<div class="panel"><h3>All drivers</h3><div class="psub">${DATA.drivers.length} registered</div>
-      <div class="tblwrap"><table><tr><th>Driver</th><th>Vehicle</th><th>Rating</th><th>Trips</th><th>Subscription</th><th>Status</th></tr>
-      ${DATA.drivers.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.car)} · ${esc(d.plate)}</td>
-        <td>${d.rating?'★ '+d.rating:'—'}</td><td>${d.trips}</td><td>${d.sub}</td>
-        <td><span class="st ${d.status==='online'?'ok':d.status==='pending'?'warn':'info'}">${d.status.toUpperCase()}</span></td></tr>`).join('')}
-      </table></div></div>`;
+    v.innerHTML=`<div class="panel"><h3>All drivers</h3><div class="psub">${all.length} registered · ${onlineCount()} online now</div>
+      ${all.length?`<div class="tblwrap"><table><tr><th>Driver</th><th>Vehicle</th><th>Fayda ID</th><th>Rating</th><th>Trips</th><th>Plan</th><th>Status</th></tr>
+      ${all.map(d=>{const avg=d.ratings&&d.ratings.length?(d.ratings.reduce((a,b)=>a+b,0)/d.ratings.length).toFixed(1):null;
+      return `<tr><td><b>${esc(d.name)}</b><br><small style="color:var(--muted)">+251 ${d.phone}</small></td>
+      <td>${esc(d.vehicle.make)} ${esc(d.vehicle.model)}<br><small style="color:var(--muted)">${esc(d.vehicle.plate)} · ${esc(d.vehicle.color)}</small></td>
+      <td>${esc(d.fayda)}</td><td>${avg?'★ '+avg:'—'}</td><td>${d.trips||0}</td><td>${esc(d.plan.split('·')[0].trim())}</td>
+      <td><span class="st ${d.rejected?'bad':d.approved?(d.online?'ok':'info'):'warn'}">${d.rejected?'REJECTED':d.approved?(d.online?'ONLINE':'OFFLINE'):'PENDING'}</span></td></tr>`}).join('')}
+      </table></div>`:'<div style="text-align:center;color:var(--muted);padding:36px 0;font-size:13px">No drivers registered yet.</div>'}
+    </div>`;
+  }
+  else if(cur==='subs'){
+    const subs=all.filter(d=>d.approved);
+    v.innerHTML=`<div class="panel"><h3>Active subscriptions</h3>
+      <div class="psub">${subs.length} active · ${subs.reduce((a,s)=>a+parseInt((s.plan.match(/([\d,]+) ETB/)||['0'])[0].replace(/,/g,'')),0).toLocaleString()} ETB collected</div>
+      <div class="tblwrap"><table><tr><th>Driver</th><th>Plan</th><th>Amount</th><th>Payment proof</th><th>Status</th></tr>
+      ${subs.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.plan.split('·')[0].trim())}</td>
+      <td><b>${esc(s.plan.split('·')[1].trim())}</b></td>
+      <td><img src="${s.payProof}" style="width:54px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer" onclick="showImg('${s.phone}','pay')"></td>
+      <td><span class="st ok">ACTIVE</span></td></tr>`).join('')}
+      </table></div>
+      <div class="psub" style="margin-top:10px">Drivers keep 100% of every fare — the platform earns only from these subscriptions.</div></div>`;
   }
 }
+function vitemHTML(d){
+  return `<div class="vitem" id="vi-${d.phone}">
+    <div class="hd">
+      <div class="av">${esc(d.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>
+      <div class="t"><b>${esc(d.name)}</b><small>+251 ${d.phone} · Fayda ${esc(d.fayda)}</small></div>
+      <div class="act">
+        <button class="btn ok" onclick="approve('${d.phone}')">Approve</button>
+        <button class="btn bad" onclick="reject('${d.phone}')">Reject</button>
+      </div>
+    </div>
+    <div class="vmeta"><span>${esc(d.vehicle.make)} ${esc(d.vehicle.model)}</span><span>${esc(d.vehicle.plate)} · ${esc(d.vehicle.color)}</span><span class="pay">Plan: ${esc(d.plan)}</span></div>
+    <div class="vdocs">
+      <div class="vdoc" onclick="showImg('${d.phone}','pay')"><img src="${d.payProof}"><span>Payment proof</span></div>
+      <div class="vdoc" onclick="showImg('${d.phone}','licence')"><img src="${d.docs.licence}"><span>Driving licence</span></div>
+      <div class="vdoc" onclick="showImg('${d.phone}','car')"><img src="${d.docs.car}"><span>Vehicle photo</span></div>
+      <div class="vdoc" onclick="showImg('${d.phone}','plate')"><img src="${d.docs.plate}"><span>Plate photo</span></div>
+    </div>
+  </div>`;
+}
+function showImg(phone,which){
+  const d=drivers().find(x=>x.phone===phone);if(!d)return;
+  const src=which==='pay'?d.payProof:d.docs[which];
+  if(!src)return;
+  $('lbImg').src=src;$('lightbox').classList.add('on');
+}
+function approve(phone){
+  const drs=drivers();
+  const d=drs.find(x=>x.phone===phone);
+  if(!d||d.approved)return;
+  d.approved=true;d.notified=true;d.online=true;
+  DB.set('ag_drivers',drs);
+  toast('Approved');
+  render();
+}
+function reject(phone){
+  const drs=drivers();
+  const d=drs.find(x=>x.phone===phone);
+  if(!d)return;
+  d.rejected=true;
+  DB.set('ag_drivers',drs);
+  render();
+}
 function tripsTable(n){
-  return `<table><tr><th>Time</th><th>Route</th><th>Driver</th><th>Distance</th><th>Fare</th></tr>
-  ${DATA.trips.slice(0,n).map(t=>`<tr><td>${t.when}</td><td><b>${esc(t.from)} → ${esc(t.to)}</b></td>
-    <td>${esc(t.d)}</td><td>${t.km} km</td><td><b>${t.fare} ETB</b></td></tr>`).join('')}</table>`;
+  const rd=rides();
+  if(!rd.length)return '<div class="psub">No trips yet — data appears here the moment a ride completes in the apps.</div>';
+  return `<table><tr><th>Date</th><th>Route</th><th>Driver</th><th>Fare</th></tr>
+  ${rd.slice(0,n).map(t=>`<tr><td>${t.when}</td><td><b>${esc(t.from)} → ${esc(t.to)}</b></td>
+  <td>${esc(t.driver?t.driver.name:'—')}</td><td><b>${t.fare} ETB</b></td></tr>`).join('')}</table>`;
 }
-function item(r,i){
-  if(decided[i])return `<div class="vitem decided"><div class="ic">✅</div>
-    <div class="t"><b>${esc(r.name)}</b><small>Decision: ${decided[i]==='ok'?'approved':'rejected'}</small></div>
-    <span class="st ${decided[i]==='ok'?'ok':'bad'}">${decided[i]==='ok'?'APPROVED':'REJECTED'}</span></div>`;
-  return `<div class="vitem"><div class="ic">📄</div>
-    <div class="t"><b>${esc(r.name)}<span class="aibadge ${r.ai}">AI ${r.ai.toUpperCase()} ${r.score}%</span></b>
-    <small>${esc(r.doc)}</small></div>
-    <div class="act"><button class="btn ok" onclick="dec(${i},'ok')">Approve</button>
-    <button class="btn bad" onclick="dec(${i},'no')">Reject</button></div></div>`;
-}
-function dec(i,v2){decided[i]=v2;render()}
+function toast(m){console.log('[admin]',m)}
 
-/* live map — CARTO Voyager */
+/* live map — Esri keyless */
 function initMap(){
   map=L.map('map',{zoomControl:true,attributionControl:true}).setView([9.02,38.78],12);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
-    maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'
-  }).addTo(map);
-  const pts=[[9.033,38.804,'A'],[9.0214,38.7648,'B'],[9.019,38.8245,'A'],[9.035,38.7495,'B'],[9.006,38.792,'A'],[9.033,38.7365,'B']];
-  pts.forEach(([la,ln,t])=>L.marker([la,ln],{icon:L.divIcon({className:'',html:
-    `<div style="width:22px;height:22px;border-radius:50%;background:${t==='A'?'#00A884':'#E5484D'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">${t}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map));
-  L.polyline([[9.033,38.804],[9.0214,38.7648]],{color:'#3B82F6',weight:3}).addTo(map);
-  L.polyline([[9.019,38.8245],[9.035,38.7495]],{color:'#3B82F6',weight:3}).addTo(map);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, HERE, Garmin, USGS, NGA'}).addTo(map);
+  const rq=request();
+  const online=drivers().filter(d=>d.approved&&d.online);
+  online.forEach(d=>L.marker([9.032+((parseInt(d.phone)%20)-10)*.004,38.801+((parseInt(d.phone)%17)-8)*.004],{icon:L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:9px;background:#F5A623;color:#4A3205;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.3)">D</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map));
+  if(rq&&rq.from&&rq.to){
+    L.marker([rq.from.lat,rq.from.lng],{icon:L.divIcon({className:'',html:'<div style="width:22px;height:22px;border-radius:50%;background:#00A884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">A</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
+    L.marker([rq.to.lat,rq.to.lng],{icon:L.divIcon({className:'',html:'<div style="width:22px;height:22px;border-radius:50%;background:#E5484D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">B</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
+    L.polyline([[rq.from.lat,rq.from.lng],[rq.to.lat,rq.to.lng]],{color:'#3B82F6',weight:3}).addTo(map);
+    if(rq.track&&rq.track.lat)L.marker([rq.track.lat,rq.track.lng],{icon:L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:9px;background:#0F172A;color:#60A5FA;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.3)">D</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map);
+  }
   window.addEventListener('resize',()=>map&&map.invalidateSize());
 }
-if($('appView').style.display==='block')render();
+
+/* live refresh */
+onBus(m=>{
+  if(cur==='dash'||cur==='req')render();
+  if(m.db==='ag_drivers')render();
+});
+setInterval(()=>{if(cur==='dash'||cur==='req')render()},4000);
+
+/* boot */
+if(sessionStorage.getItem('ag_admin')){
+  $('loginView').style.display='none';$('appView').style.display='block';render();
+}
 </script>
 </body>
 </html>
