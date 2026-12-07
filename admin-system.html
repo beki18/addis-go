@@ -8,22 +8,41 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
-  --nav:#1E293B; --nav2:#334155; --accent:#3B82F6;
+  --nav:#1E293B; --nav2:#334155; --accent:#3B82F6; --accent2:#60A5FA;
   --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --bg:#F1F5F9; --card:#fff;
   --ok:#00A884; --warn:#F5A623; --red:#E5484D;
+  --shadow-sm:0 2px 8px rgba(15,23,42,.05);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh}
 
-/* layout */
-.app{display:grid;grid-template-columns:228px 1fr;min-height:100vh}
+/* ============ LOGIN ============ */
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 80% -10%, #2C4A6E 0%, #1E293B 55%);padding:20px}
+#loginView .box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:34px 30px;box-shadow:0 40px 90px -20px rgba(0,0,0,.5)}
+#loginView .lg{width:64px;height:64px;border-radius:20px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:20px;box-shadow:0 14px 30px -6px rgba(59,130,246,.5)}
+#loginView h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+#loginView .sub{color:var(--muted);font-size:13.5px;margin:4px 0 22px}
+#loginView label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+#loginView .fw{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:13px;padding:0 14px;margin-bottom:14px;transition:.2s}
+#loginView .fw:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.12)}
+#loginView .fw input{flex:1;border:0;outline:0;padding:13px 0;font-family:inherit;font-size:14.5px;min-width:0}
+#loginView .fw .eye{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:6px}
+#loginView .ferr{font-size:12px;color:var(--red);font-weight:600;margin:-6px 2px 12px;display:none}
+#loginView .ferr.on{display:block}
+#loginView .btn{width:100%;border:0;border-radius:13px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 14px 28px -8px rgba(59,130,246,.5)}
+#loginView .btn:active{transform:scale(.98)}
+#loginView .hint{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted);background:#F8FAFC;border:1px dashed var(--line);border-radius:11px;padding:9px}
+
+/* ============ APP ============ */
+#appView{display:none}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
 @media(max-width:900px){.app{grid-template-columns:1fr}}
 nav{background:var(--nav);color:#CBD5E1;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
 @media(max-width:900px){nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}}
 nav .logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-nav .logo .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--accent),#60A5FA);display:flex;align-items:center;justify-content:center;font-size:19px}
+nav .logo .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:19px}
 nav .logo b{color:#fff;font-size:15px;display:block}
 nav .logo small{font-size:10px;color:#7C8DA5}
 @media(max-width:900px){nav .logo{margin:0 10px 0 0}}
@@ -31,40 +50,46 @@ nav .sect{font-size:10px;font-weight:700;letter-spacing:1.2px;color:#64748B;text
 nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;font-weight:600;font-size:13px;color:#B6C2D4;transition:.15s;border:0;background:none;width:100%;text-align:left;font-family:inherit}
 nav a:hover{background:var(--nav2);color:#fff}
 nav a.on{background:var(--accent);color:#fff;box-shadow:0 8px 20px -6px rgba(59,130,246,.5)}
-nav .foot{margin-top:auto;font-size:11px;color:#64748B;padding:10px}
+nav .foot{margin-top:auto;font-size:11px;color:#64748B;padding:10px;display:flex;flex-direction:column;gap:6px}
 @media(max-width:900px){nav .sect,nav .foot{display:none}nav a{width:auto;padding:8px 13px}}
+nav .foot .out{color:#F87171;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:7px}
 
 main{padding:22px 26px;max-width:1200px;width:100%;margin:0 auto}
 header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 header h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
 header .sub{color:var(--muted);font-size:13px}
 header .right{margin-left:auto;display:flex;gap:10px;align-items:center}
-.ava{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,var(--accent),#60A5FA);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.ava{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
 .live{display:flex;align-items:center;gap:6px;background:#ECFDF5;color:var(--ok);font-weight:700;font-size:11px;border-radius:8px;padding:5px 11px}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.3}}
+.backbtn{display:none;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid var(--line);align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+@media(max-width:900px){.backbtn{display:flex}}
 
-/* KPI cards */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm);transition:transform .2s}
+.kpi:hover{transform:translateY(-2px)}
 .kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.8px;margin:5px 0 2px}
+.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.8px;margin:6px 0 2px}
 .kpi .d{font-size:11.5px;font-weight:700}
-.kpi .d.up{color:var(--ok)}.kpi .d.dn{color:var(--red)}
+.kpi .d.up{color:var(--ok)}.kpi .d.dn{color:var(--red)}.kpi .d.n{color:var(--warn)}
 .kpi .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-left:auto}
 .ic.b{background:#DBEAFE;color:#1D4ED8}.ic.g{background:#D1FAE5;color:var(--ok)}.ic.y{background:#FEF3C7;color:#B45309}.ic.r{background:#FEE2E2;color:var(--red)}
 
 /* panels */
 .grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow-sm)}
 .panel h3{font-size:14px;font-weight:800;margin-bottom:3px}
 .panel .psub{font-size:12px;color:var(--muted);margin-bottom:14px}
-#map{height:280px;border-radius:12px;border:1px solid var(--line);z-index:0}
-.leaflet-control-attribution{font-size:8px !important}
+#map{height:300px;border-radius:12px;border:1px solid var(--line);z-index:0}
+.leaflet-container{font-family:'Inter',sans-serif}
+.leaflet-control-attribution{font-size:8px !important;background:rgba(255,255,255,.7) !important}
 
-/* table */
-table{width:100%;border-collapse:collapse;font-size:12.5px}
+/* tables */
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
 th{text-align:left;color:var(--muted);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
 td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:hover td{background:#F8FAFC}
@@ -73,14 +98,13 @@ tr:hover td{background:#F8FAFC}
 .st.bad{background:#FEE2E2;color:#B91C1C}.st.info{background:#DBEAFE;color:#1D4ED8}
 .btn{border:0;border-radius:10px;padding:7px 14px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;transition:.15s}
 .btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--red);color:#fff}
-.btn.ghost{background:#F1F5F9;color:var(--ink)}
 .btn:hover{filter:brightness(1.08)}
 
-/* verification queue */
+/* verification */
 .vq{display:flex;flex-direction:column;gap:10px}
-.vitem{display:flex;align-items:center;gap:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:13px;padding:12px}
+.vitem{display:flex;align-items:center;gap:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:13px;padding:12px;flex-wrap:wrap}
 .vitem .ic{width:42px;height:42px;border-radius:12px;background:#E2E8F0;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
-.vitem .t{flex:1;min-width:0}
+.vitem .t{flex:1;min-width:200px}
 .vitem .t b{font-size:13px;display:block}
 .vitem .t small{color:var(--muted);font-size:11px;display:block}
 .vitem .act{display:flex;gap:6px;flex:none}
@@ -89,27 +113,46 @@ tr:hover td{background:#F8FAFC}
 .aibadge.pass{background:#D1FAE5;color:#047857}.aibadge.review{background:#FEF3C7;color:#B45309}
 
 /* charts */
-.bars{display:flex;align-items:flex-end;gap:7px;height:130px;padding-top:8px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:140px;padding-top:8px}
 .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
-.bars .b i{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(to top,var(--accent),#60A5FA);min-height:6px;transition:height .6s}
-.bars .b.alt i{background:linear-gradient(to top,#0EA5E9,#7DD3FC)}
+.bars .b i{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(to top,var(--accent),var(--accent2));min-height:6px;transition:height .6s}
 .bars .b span{font-size:10px;color:var(--muted);font-weight:600}
 .bars .b em{font-size:10px;font-weight:700;color:var(--ink);font-style:normal}
+.split{display:flex;flex-direction:column;gap:9px}
+.srow{display:flex;align-items:center;gap:10px;font-size:12px}
+.srow .nm{width:90px;font-weight:600;color:var(--muted);flex:none}
+.srow .bar{flex:1;height:22px;background:#F1F5F9;border-radius:6px;overflow:hidden}
+.srow .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.srow .v{width:70px;text-align:right;font-weight:700;font-size:12px;flex:none}
 
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);font-family:inherit}
 .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-
-.subs-chart{display:flex;flex-direction:column;gap:9px}
-.srow{display:flex;align-items:center;gap:10px;font-size:12px}
-.srow .nm{width:90px;font-weight:600;color:var(--muted);flex:none}
-.srow .bar{flex:1;height:22px;background:#F1F5F9;border-radius:6px;overflow:hidden}
-.srow .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),#60A5FA)}
-.srow .v{width:70px;text-align:right;font-weight:700;font-size:12px;flex:none}
 </style>
 </head>
 <body>
-<div class="app">
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView">
+  <div class="box">
+    <div class="lg">🛡</div>
+    <h1>Addis Go Admin</h1>
+    <div class="sub">Sign in to the operations system</div>
+    <form id="admLogin" novalidate>
+      <label>Email</label>
+      <div class="fw"><input id="adEmail" type="email" placeholder="admin@addisgo.et" autocomplete="username"></div>
+      <div class="ferr" id="adEmailErr">Enter a valid email</div>
+      <label>Password</label>
+      <div class="fw"><input id="adPass" type="password" placeholder="Your password" autocomplete="current-password"><button type="button" class="eye" onclick="togglePw('adPass')">👁</button></div>
+      <div class="ferr" id="adPassErr">Enter your password</div>
+      <button class="btn" type="submit">Sign in to dashboard</button>
+    </form>
+    <div class="hint">Demo access: any email + password ≥ 4 chars. In production this is your real admin account with 2FA.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView"><div class="app">
 <nav>
   <div class="logo"><div class="lg">🛡</div><div><b>Addis Go</b><small>Admin System</small></div></div>
   <div class="sect">Overview</div>
@@ -119,30 +162,59 @@ tr:hover td{background:#F8FAFC}
   <a data-v="req" onclick="go('req')">🔔 Live Requests</a>
   <a data-v="trips" onclick="go('trips')">🧾 Trips</a>
   <a data-v="drivers" onclick="go('drivers')">👥 Drivers</a>
-  <div class="foot">v2.1 · Addis Ababa<br>© 2026 Addis Go</div>
+  <div class="foot">
+    <span>v2.2 · Addis Ababa<br>© 2026 Addis Go</span>
+    <span class="out" onclick="adminLogout()">⏻ Log out</span>
+  </div>
 </nav>
 <main>
   <header>
+    <div class="backbtn" id="backNav">☰</div>
     <div><h1 id="pgTitle">Dashboard</h1><div class="sub" id="pgSub">Real-time overview of the Addis Go platform</div></div>
-    <div class="right"><div class="live"><i></i> LIVE</div><div class="ava">AD</div></div>
+    <div class="right"><div class="live"><i></i>LIVE</div><div class="ava">AD</div></div>
   </header>
   <div id="view"></div>
 </main>
-</div>
+</div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ================== mock platform data (in production these come from the backend API) ================== */
+/* ============ login ============ */
+function togglePw(id){const i=$(id);i.type=i.type==='password'?'text':'password'}
+$('admLogin').onsubmit=e=>{
+  e.preventDefault();
+  const em=$('adEmail').value.trim(),pw=$('adPass').value;
+  const okEm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em),okPw=pw.length>=4;
+  $('adEmailErr').classList.toggle('on',!okEm);
+  $('adPassErr').classList.toggle('on',!okPw);
+  if(!okEm||!okPw)return;
+  sessionStorage.setItem('addisgo_admin',em);
+  $('loginView').style.display='none';
+  $('appView').style.display='block';
+  render();
+};
+function adminLogout(){
+  sessionStorage.removeItem('addisgo_admin');
+  $('appView').style.display='none';
+  $('loginView').style.display='flex';
+}
+if(sessionStorage.getItem('addisgo_admin')){
+  $('loginView').style.display='none';$('appView').style.display='block';
+}
+/* mobile nav toggle */
+$('backNav').onclick=()=>{const n=document.querySelector('nav');n.style.position=n.style.position==='static'||!n.style.position?'fixed':'static';n.style.top='0';n.style.left='0';n.style.zIndex='50';n.style.width='232px';n.style.height='100vh';n.style.flexDirection='column'};
+
+/* ============ data (backend API in production) ============ */
 const DATA={
-  kpis:{requests:128,trips:112,drivers:87,online:34,verif:3,subs:64},
+  kpis:{requests:128,trips:112,drivers:87,online:34},
   drivers:[
     {name:'Kebede Wolde',car:'Toyota Vitz',plate:'3 AA 24-680',rating:4.9,trips:214,sub:'3 months',status:'online',verified:1},
     {name:'Abebe Tsegaye',car:'Toyota Corolla',plate:'2 AA 33-456',rating:4.8,trips:187,sub:'6 months',status:'online',verified:1},
     {name:'Mulugeta A.',car:'Suzuki Dzire',plate:'1 AA 90-210',rating:4.7,trips:96,sub:'1 month',status:'offline',verified:1},
-    {name:'Sara M.',car:'Suzuki Dzire',plate:'1 AA 90-210',rating:0,trips:0,sub:'—',status:'pending',verified:0},
-    {name:'Dawit K.',car:'Hyundai Accent',plate:'3 AA 11-876',rating:0,trips:0,sub:'—',status:'pending',verified:0},
+    {name:'Sara M.',car:'Suzuki Dzire',plate:'1 AA 90-210',rating:null,trips:0,sub:'—',status:'pending',verified:0},
+    {name:'Dawit K.',car:'Hyundai Accent',plate:'3 AA 11-876',rating:null,trips:0,sub:'—',status:'pending',verified:0},
   ],
   vqueue:[
     {name:'Abebe T.',doc:'Toyota Corolla · plate + licence uploaded',ai:'pass',score:96},
@@ -163,8 +235,7 @@ const DATA={
   ],
   weekTrips:[{d:'Mon',v:71},{d:'Tue',v:68},{d:'Wed',v:84},{d:'Thu',v:79},{d:'Fri',v:103},{d:'Sat',v:118},{d:'Sun',v:92}],
 };
-let decided={};
-let cur='dash',map,layers;
+let decided={},cur='dash',map=null;
 
 function go(v){
   cur=v;
@@ -178,12 +249,11 @@ function go(v){
   $('pgTitle').textContent=titles[v][0];$('pgSub').textContent=titles[v][1];
   render();
 }
-
-function kpi(l,v,d,ic,cl){return `<div class="kpi"><div class="l">${l}<div class="ic ${cl}">${ic}</div></div>
-  <div class="v">${v}</div><div class="d ${d.startsWith('-')?'dn':'up'}">${d}</div></div>`}
+function kpi(l,v,d,ic,cl,dn){return `<div class="kpi"><div class="l">${l}<div class="ic ${cl}">${ic}</div></div>
+  <div class="v">${v}</div><div class="d ${dn?'dn':d===''?'n':'up'}">${d||'—'}</div></div>`}
 
 function render(){
-  map=null; // detach old
+  if(map){map.remove();map=null}
   const v=$('view');
   if(cur==='dash'){
     v.innerHTML=`
@@ -191,23 +261,23 @@ function render(){
       ${kpi('Requests today',DATA.kpis.requests,'+18%','🔔','b')}
       ${kpi('Trips today',DATA.kpis.trips,'+12%','🚕','g')}
       ${kpi('Drivers online',DATA.kpis.online,'+9%','👥','y')}
-      ${kpi('Pending verification',DATA.kpis.verif,DATA.kpis.verif+' waiting','⏳','r')}
+      ${kpi('Pending verification',DATA.vqueue.length,'awaiting review','⏳','r')}
     </div>
     <div class="grid">
-      <div class="panel"><h3>Live operations map</h3><div class="psub">Active pickups & drop-offs across Addis Ababa</div>
+      <div class="panel"><h3>Live operations map</h3><div class="psub">Active pickups & drop-offs across Addis Ababa · CARTO Voyager</div>
         <div id="map"></div></div>
       <div class="panel"><h3>Trips this week</h3><div class="psub">Completed rides per day</div>
         <div class="bars">${DATA.weekTrips.map(w=>`<div class="b"><em>${w.v}</em><i style="height:${w.v/1.4}px"></i><span>${w.d}</span></div>`).join('')}</div>
         <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
           <h3 style="margin-bottom:10px">Revenue split</h3>
-          <div class="subs-chart">
+          <div class="split">
             <div class="srow"><div class="nm">Drivers</div><div class="bar"><i style="width:100%"></i></div><div class="v">100%</div></div>
             <div class="srow"><div class="nm">Platform</div><div class="bar"><i style="width:0%"></i></div><div class="v">0%</div></div>
           </div>
           <div class="psub" style="margin-top:8px">Business model: driver subscriptions only — zero commission.</div>
         </div></div>
     </div>
-    <div class="panel"><h3>Recent trips</h3><div class="psub">Latest completed rides</div>${tripsTable(4)}</div>`;
+    <div class="panel"><h3>Recent trips</h3><div class="psub">Latest completed rides</div><div class="tblwrap">${tripsTable(4)}</div></div>`;
     setTimeout(()=>initMap(),60);
   }
   else if(cur==='verify'){
@@ -216,33 +286,35 @@ function render(){
       <div class="vq">${DATA.vqueue.map((r,i)=>item(r,i)).join('')}</div></div>`;
   }
   else if(cur==='subs'){
+    const total=DATA.subs.reduce((a,s)=>a+s.amt,0);
     v.innerHTML=`<div class="panel"><h3>Active subscriptions</h3>
-      <div class="psub">${DATA.subs.length} active · ${DATA.subs.reduce((a,s)=>a+s.amt,0).toLocaleString()} ETB collected this cycle</div>
-      <table><tr><th>Driver</th><th>Plan</th><th>Amount</th><th>Method</th><th>Expires</th><th>Status</th></tr>
+      <div class="psub">${DATA.subs.length} active · ${total.toLocaleString()} ETB collected this cycle</div>
+      <div class="tblwrap"><table><tr><th>Driver</th><th>Plan</th><th>Amount</th><th>Method</th><th>Expires</th><th>Status</th></tr>
       ${DATA.subs.map(s=>`<tr><td><b>${esc(s.d)}</b></td><td>${s.plan}</td><td><b>${s.amt} ETB</b></td><td>${s.method}</td><td>${s.exp}</td>
-        <td><span class="st ok">ACTIVE</span></td></tr>`).join('')}</table></div>`;
+        <td><span class="st ok">ACTIVE</span></td></tr>`).join('')}</table></div></div>`;
   }
   else if(cur==='req'){
     v.innerHTML=`<div class="panel"><h3>Live requests right now</h3>
       <div class="psub">Requests are map coordinates — customers search any place in Addis, not a fixed list</div>
-      <table><tr><th>From → To</th><th>Distance</th><th>Est. fare</th><th>Bids</th><th>Status</th></tr>
+      <div class="tblwrap"><table><tr><th>From → To</th><th>Distance</th><th>Est. fare</th><th>Bids</th><th>Status</th></tr>
       <tr><td><b>Noah Green Park → Skylight Hotel</b></td><td>5.8 km</td><td>~540 ETB</td><td>3 drivers bidding</td><td><span class="st info">SEARCHING</span></td></tr>
       <tr><td><b>Megenagna → Piassa</b></td><td>5.1 km</td><td>~490 ETB</td><td>2 drivers</td><td><span class="st info">SEARCHING</span></td></tr>
       <tr><td><b>Edna Mall → Friendship Center</b></td><td>3.4 km</td><td>~370 ETB</td><td>accepted 210 ETB</td><td><span class="st ok">MATCHED</span></td></tr>
-      </table></div>`;
+      </table></div></div>`;
   }
   else if(cur==='trips'){
+    const total=DATA.trips.reduce((a,t)=>a+t.fare,0);
     v.innerHTML=`<div class="panel"><h3>Completed trips</h3>
-      <div class="psub">${DATA.trips.length} trips today · ${DATA.trips.reduce((a,t)=>a+t.fare,0)} ETB total fares (100% to drivers)</div>
-      ${tripsTable(99)}</div>`;
+      <div class="psub">${DATA.trips.length} trips today · ${total} ETB total fares (100% to drivers)</div>
+      <div class="tblwrap">${tripsTable(99)}</div></div>`;
   }
   else if(cur==='drivers'){
     v.innerHTML=`<div class="panel"><h3>All drivers</h3><div class="psub">${DATA.drivers.length} registered</div>
-      <table><tr><th>Driver</th><th>Vehicle</th><th>Rating</th><th>Trips</th><th>Subscription</th><th>Status</th></tr>
+      <div class="tblwrap"><table><tr><th>Driver</th><th>Vehicle</th><th>Rating</th><th>Trips</th><th>Subscription</th><th>Status</th></tr>
       ${DATA.drivers.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.car)} · ${esc(d.plate)}</td>
         <td>${d.rating?'★ '+d.rating:'—'}</td><td>${d.trips}</td><td>${d.sub}</td>
         <td><span class="st ${d.status==='online'?'ok':d.status==='pending'?'warn':'info'}">${d.status.toUpperCase()}</span></td></tr>`).join('')}
-      </table></div>`;
+      </table></div></div>`;
   }
 }
 function tripsTable(n){
@@ -260,21 +332,22 @@ function item(r,i){
     <div class="act"><button class="btn ok" onclick="dec(${i},'ok')">Approve</button>
     <button class="btn bad" onclick="dec(${i},'no')">Reject</button></div></div>`;
 }
-function dec(i,v){decided[i]=v;render();}
+function dec(i,v2){decided[i]=v2;render()}
 
-/* live map with active points */
+/* live map — CARTO Voyager */
 function initMap(){
-  map=L.map('map',{zoomControl:false,attributionControl:false}).setView([9.02,38.78],12);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'©OSM'}).addTo(map);
-  if(layers)layers.remove();layers=L.layerGroup().addTo(map);
+  map=L.map('map',{zoomControl:true,attributionControl:true}).setView([9.02,38.78],12);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+    maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'
+  }).addTo(map);
   const pts=[[9.033,38.804,'A'],[9.0214,38.7648,'B'],[9.019,38.8245,'A'],[9.035,38.7495,'B'],[9.006,38.792,'A'],[9.033,38.7365,'B']];
   pts.forEach(([la,ln,t])=>L.marker([la,ln],{icon:L.divIcon({className:'',html:
-    `<div style="width:22px;height:22px;border-radius:50%;background:${t==='A'?'#00A884':'#E5484D'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">${t}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(layers));
-  L.polyline([[9.033,38.804],[9.0214,38.7648]],{color:'#3B82F6',weight:3}).addTo(layers);
-  L.polyline([[9.019,38.8245],[9.035,38.7495]],{color:'#3B82F6',weight:3}).addTo(layers);
+    `<div style="width:22px;height:22px;border-radius:50%;background:${t==='A'?'#00A884':'#E5484D'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">${t}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map));
+  L.polyline([[9.033,38.804],[9.0214,38.7648]],{color:'#3B82F6',weight:3}).addTo(map);
+  L.polyline([[9.019,38.8245],[9.035,38.7495]],{color:'#3B82F6',weight:3}).addTo(map);
   window.addEventListener('resize',()=>map&&map.invalidateSize());
 }
-go('dash');
+if($('appView').style.display==='block')render();
 </script>
 </body>
 </html>
