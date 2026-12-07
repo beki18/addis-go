@@ -3,52 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#046B52">
+<meta name="theme-color" content="#0B6E4F">
 <title>Addis Go — Ride</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
-  --brand:#00A884; --brand2:#00C39A; --deep:#046B52; --deep2:#053D2F;
-  --ink:#0E1B16; --muted:#66756F; --line:#E6EDEA; --bg:#F5F8F7; --card:#FFFFFF;
-  --amber:#F5A623; --red:#E5484D; --blue:#2F80ED;
-  --shadow-sm:0 2px 10px rgba(6,50,38,.06);
+  --brand:#00A884;--brand2:#00C39A;--deep:#046B52;--ink:#0E1B16;--muted:#66756F;
+  --line:#E6EDEA;--bg:#F5F8F7;--card:#FFF;--amber:#F5A623;--red:#E5484D;--blue:#2F80ED;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#08211A;color:var(--ink);font-size:15px;line-height:1.5;overflow:hidden}
-
-/* ===== phone shell ===== */
-#shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1100px 700px at 25% -10%, #10402F 0%, #08211A 60%)}
-#phone{position:relative;width:100%;max-width:414px;height:100%;max-height:896px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;border-radius:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#08211A;color:var(--ink);font-size:15px;line-height:1.5;overflow:hidden}
+#shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1100px 700px at 25% -10%,#10402F 0%,#08211A 60%)}
+#phone{position:relative;width:100%;max-width:414px;height:100%;max-height:896px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
 @media(min-width:481px){#phone{border-radius:40px;box-shadow:0 50px 120px -25px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}}
 @media(max-width:480px){#shell{background:var(--bg)}#phone{max-width:100%;height:100%}}
-
-/* ===== screens & router ===== */
 .screen{position:absolute;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;overflow:hidden}
-.screen.on{display:flex}
-.screen.white{background:#fff}
-.rtl{animation:slideR .28s cubic-bezier(.3,.8,.4,1)}
-.ltr{animation:slideL .28s cubic-bezier(.3,.8,.4,1)}
-@keyframes slideR{from{transform:translateX(26px);opacity:.4}to{transform:none;opacity:1}}
-@keyframes slideL{from{transform:translateX(-26px);opacity:.4}to{transform:none;opacity:1}}
-
-/* ===== splash ===== */
+.screen.on{display:flex}.screen.white{background:#fff}
+.rtl{animation:sR .28s cubic-bezier(.3,.8,.4,1)}.ltr{animation:sL .28s cubic-bezier(.3,.8,.4,1)}
+@keyframes sR{from{transform:translateX(26px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes sL{from{transform:translateX(-26px);opacity:.4}to{transform:none;opacity:1}}
 #splash{position:absolute;inset:0;z-index:200;background:linear-gradient(165deg,#046B52,#00A884 60%,#00C39A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s,visibility .5s}
 #splash.hide{opacity:0;visibility:hidden}
-#splash .logo{width:96px;height:96px;border-radius:30px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+#splash .logo{width:96px;height:96px;border-radius:30px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
 #splash h1{color:#fff;font-weight:800;font-size:32px;letter-spacing:-.8px}
 #splash p{color:rgba(255,255,255,.78);font-size:12px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase}
 #splash .bar{width:120px;height:4px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:12px}
 #splash .bar i{display:block;height:100%;width:40%;background:#fff;border-radius:3px;animation:load 1.2s ease forwards}
-@keyframes load{to{width:100%}}
-@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
-
-/* ===== onboarding ===== */
-#scOnboard{background:#fff}
+@keyframes load{to{width:100%}}@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 .ob-slide{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 34px;text-align:center}
-.ob-art{width:130px;height:130px;margin:0 auto 26px;border-radius:36px;background:linear-gradient(150deg,#E7F6F0,#D2EEE5);display:flex;align-items:center;justify-content:center;font-size:60px}
+.ob-art{width:130px;height:130px;margin:0 auto 26px;border-radius:36px;background:linear-gradient(150deg,#E7F6F0,#D2EEE5);display:flex;align-items:center;justify-content:center}
 .ob-slide h2{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px}
 .ob-slide p{color:var(--muted);font-size:14.5px;max-width:300px;margin:0 auto}
 .ob-dots{display:flex;gap:7px;justify-content:center;margin:26px 0 18px}
@@ -56,21 +42,17 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#08211A;c
 .ob-dots i.on{width:22px;background:var(--brand)}
 .ob-foot{padding:0 24px calc(20px + env(safe-area-inset-bottom))}
 .ob-skip{position:absolute;top:16px;right:20px;color:var(--muted);font-size:13px;font-weight:600;padding:6px 10px;cursor:pointer;z-index:5}
-
-/* ===== top bar with BACK ===== */
 .tb{display:flex;align-items:center;gap:12px;padding:14px 16px 12px;background:#fff;box-shadow:0 1px 0 var(--line);z-index:5;flex:none}
-.tb .back{width:38px;height:38px;border-radius:13px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex:none;transition:.15s;color:var(--ink)}
-.tb .back:active{transform:scale(.92);background:#E7F6F0}
+.tb .back,.back{width:38px;height:38px;border-radius:13px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:.15s;color:var(--ink)}
+.tb .back:active,.back:active{transform:scale(.92);background:#E7F6F0}
 .tb .tt{flex:1;min-width:0}
 .tb .tt b{font-size:16.5px;font-weight:700;display:block;letter-spacing:-.3px}
 .tb .tt small{color:var(--muted);font-size:11.5px;display:block;font-weight:500}
-
-/* ===== auth ===== */
 .auth{flex:1;overflow-y:auto;display:flex;flex-direction:column}
 .auth .hero{padding:34px 28px 22px;background:linear-gradient(160deg,#046B52,#00A884 75%);color:#fff;border-radius:0 0 34px 34px;flex:none}
 .auth .hero h1{font-size:26px;font-weight:800;letter-spacing:-.6px;margin-top:14px}
 .auth .hero p{color:rgba(255,255,255,.82);font-size:13.5px;margin-top:4px}
-.auth .hero .mini{width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:27px}
+.auth .hero .mini{width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
 .auth form{padding:22px 22px 30px}
 .flabel{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:0 0 7px 4px}
 .fgroup{margin-bottom:15px}
@@ -78,7 +60,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#08211A;c
 .fwrap:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px rgba(0,168,132,.12)}
 .fwrap .pre{color:var(--muted);font-weight:600;font-size:14px;padding-right:10px;border-right:1px solid var(--line);margin-right:10px}
 .fwrap input{flex:1;border:0;outline:0;padding:13px 0;font-family:inherit;font-size:15px;min-width:0;background:transparent;color:var(--ink)}
-.fwrap .eye{padding:6px;cursor:pointer;color:var(--muted);font-size:15px;flex:none;background:none;border:0}
+.fwrap .eye{padding:6px;cursor:pointer;color:var(--muted);flex:none;background:none;border:0;display:flex}
 .ferr{font-size:12px;color:var(--red);margin:7px 4px 0;display:none;font-weight:600}
 .ferr.on{display:block}
 .auth .swap{margin:6px 0 0;text-align:center;font-size:13.5px;color:var(--muted)}
@@ -86,40 +68,32 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#08211A;c
 .terms{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:6px 0 4px}
 .terms .cb{width:20px;height:20px;border-radius:7px;border:2px solid #C4D4CE;flex:none;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;transition:.15s;background:#fff}
 .terms .cb.on{background:var(--brand);border-color:var(--brand)}
-
-/* ===== buttons ===== */
-.btn{width:100%;border:0;border-radius:15px;padding:16px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;letter-spacing:-.2px;transition:transform .15s,filter .2s}
+.btn{width:100%;border:0;border-radius:15px;padding:16px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;letter-spacing:-.2px;transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .btn.pri{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 16px 32px -10px rgba(0,168,132,.55)}
 .btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
 .btn.dark{background:linear-gradient(135deg,#0E1B16,#22332C);color:#fff}
 .btn.red{background:linear-gradient(135deg,#E5484D,#F0666A);color:#fff}
-
-/* ===== home map ===== */
 #map{position:absolute;inset:0;z-index:1;background:#E8EFEA}
 .leaflet-container{font-family:'Inter',sans-serif}
 .leaflet-control-attribution{font-size:8px !important;background:rgba(255,255,255,.7) !important}
-.mapbtn{position:absolute;right:14px;z-index:9;width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(6,50,38,.18);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer}
-#locBtn{bottom:calc(30% + 16px)}
+.mapctl{position:absolute;right:14px;z-index:9;display:flex;flex-direction:column;gap:8px}
+.mapctl .mb{width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(6,50,38,.18);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.mapctl .mb:active{transform:scale(.93)}
+#satBtn{bottom:calc(30% + 70px)}#locBtn{bottom:calc(30% + 16px)}
 .pin{width:32px;height:32px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.32)}
 .pin>span{transform:rotate(45deg);color:#fff;font-size:13px;font-weight:800}
 .pin.a{background:var(--brand)}.pin.b{background:var(--red)}
-.car-ic{font-size:23px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45))}
-.route-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:dashin 1.2s ease forwards,flow 55s linear 1.2s infinite}
+.car-ic{width:30px;height:30px;border-radius:11px;background:#0E1B16;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.car-ic svg{width:16px;height:16px;stroke:#00C39A}
+.route-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:dashin 1.2s ease forwards}
 @keyframes dashin{to{stroke-dashoffset:0}}
-@keyframes flow{to{stroke-dashoffset:-2000}}
-
-/* home header */
 .homehdr{position:relative;z-index:9;display:flex;align-items:center;gap:11px;padding:14px 18px 10px;background:linear-gradient(to bottom,rgba(255,255,255,.97) 60%,rgba(255,255,255,.88));backdrop-filter:blur(12px)}
-.homehdr .avbtn{width:40px;height:40px;border-radius:14px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 8px 18px rgba(0,168,132,.35);cursor:pointer}
+.homehdr .avbtn{width:40px;height:40px;border-radius:14px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;cursor:pointer}
 .homehdr .hmid{flex:1;min-width:0}
-.homehdr .hmid b{font-size:15.5px;display:block;letter-spacing:-.2px}
+.homehdr .hmid b{font-size:15.5px;display:block}
 .homehdr .hmid small{font-size:11px;color:var(--muted);font-weight:500}
-.homehdr .bell{width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;position:relative}
-.homehdr .bell i{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.3}}
-
-/* ===== bottom sheets ===== */
+.homehdr .bell{width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--ink)}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:12;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -14px 44px rgba(6,50,38,.2);padding:8px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .45s cubic-bezier(.3,1.15,.4,1);max-height:86%;overflow-y:auto}
 .sheet.on{transform:translateY(0)}
 .grab{width:44px;height:5px;border-radius:3px;background:#D9E5DF;margin:6px auto 14px}
@@ -127,11 +101,9 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#08211A;c
 .sheet .sub{color:var(--muted);font-size:13px;margin:4px 0 15px}
 .sheet .sh-top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
 .sheet .sh-top h2{flex:1;margin:0}
-.sh-back{width:36px;height:36px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex:none}
-.sh-close{width:36px;height:36px;border-radius:12px;background:#FDECEC;border:1px solid #F6D5D5;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--red);cursor:pointer;flex:none}
-
-/* destination fields */
-.destfield{display:flex;align-items:center;gap:12px;background:#F4F8F6;border:1.5px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,transform .15s}
+.sh-back,.sh-close{width:36px;height:36px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;color:var(--ink)}
+.sh-close{background:#FDECEC;border-color:#F6D5D5;color:var(--red)}
+.destfield{display:flex;align-items:center;gap:12px;background:#F4F8F6;border:1.5px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:.15s}
 .destfield:active{border-color:var(--brand);transform:scale(.99)}
 .destfield .cdot{width:11px;height:11px;border-radius:50%;flex:none}
 .destfield .cdot.a{background:var(--brand);box-shadow:0 0 0 4px rgba(0,168,132,.16)}
@@ -140,34 +112,27 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#08211A;c
 .destfield .ctxt small{display:block;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
 .destfield .ctxt b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .destfield .ctxt b.dim{color:#9AAEA6;font-weight:500}
+.destfield .go{color:var(--muted);flex:none}
 .qchips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
 .qchips::-webkit-scrollbar{display:none}
-.qchip{flex:none;display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
-.qchip:active{border-color:var(--brand);background:#F0FAF7}
-
-/* fare box */
+.qchip{flex:none;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
 .farebox{background:linear-gradient(140deg,#053D2F,#046B52);border-radius:20px;padding:18px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
 .farebox::after{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(0,195,154,.35),transparent 65%);top:-120px;right:-60px}
 .farebox .flbl{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#9ED8C7}
 .farebox .famt{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin:2px 0 0}
-.farebox .famt small{font-size:15px;font-weight:600;color:#9ED8C7;letter-spacing:0}
+.farebox .famt small{font-size:15px;font-weight:600;color:#9ED8C7}
 .farebox .fmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 14px;font-size:12.5px;color:#BFE6DA;font-weight:500}
 .farebox .fmeta b{color:#fff}
-.fbox input[type=range]{position:relative;z-index:2}
-input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,.25);outline:0}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,.25);outline:0;position:relative;z-index:2}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:5px solid var(--brand2);box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:grab}
 .fhint{display:flex;justify-content:space-between;font-size:10.5px;color:#9ED8C7;margin-top:7px;font-weight:600;position:relative;z-index:2}
 .fine{text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px}
-
-/* bids */
 .searching{display:flex;align-items:center;gap:14px;background:linear-gradient(140deg,#053D2F,#046B52);border-radius:16px;padding:14px;color:#fff;margin-bottom:14px}
 .spin{width:26px;height:26px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite;flex:none}
 @keyframes rot{to{transform:rotate(360deg)}}
 .searching b{font-size:14px}
-.searching .prog{height:5px;border-radius:4px;background:rgba(255,255,255,.22);margin:7px 0 5px;overflow:hidden}
-.searching .prog i{display:block;height:100%;background:var(--brand2);border-radius:4px;transition:width .5s}
-.searching small{font-size:10.5px;color:#9ED8C7}
-.bidcard{background:#fff;border:1.5px solid var(--line);border-radius:17px;padding:13px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);animation:slideIn .45s cubic-bezier(.2,1.2,.4,1)}
+.searching small{font-size:10.5px;color:#9ED8C7;display:block;margin-top:3px}
+.bidcard{background:#fff;border:1.5px solid var(--line);border-radius:17px;padding:13px;margin-bottom:10px;display:flex;align-items:center;gap:12px;animation:slideIn .45s cubic-bezier(.2,1.2,.4,1)}
 @keyframes slideIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 .bidcard .av{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
 .bidcard .nm{flex:1;min-width:0}
@@ -175,13 +140,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 .bidcard .nm .rt{font-size:11px;color:var(--amber);font-weight:700;margin-left:5px}
 .bidcard .nm p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bidcard .pr{text-align:right;flex:none}
-.bidcard .pr b{font-size:19px;font-weight:800;letter-spacing:-.5px}
-.bidcard .pr small{display:block;font-size:10.5px;font-weight:700;margin-bottom:5px}
-.bidcard .pr small.up{color:var(--red)}.bidcard .pr small.dn{color:var(--deep)}
+.bidcard .pr b{font-size:19px;font-weight:800}
+.bidcard .pr small{display:block;font-size:10.5px;font-weight:700;margin-bottom:5px;color:var(--muted)}
 .bidcard .acc{border:0;border-radius:10px;padding:7px 15px;background:var(--brand);color:#fff;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
 .bempty{text-align:center;color:var(--muted);font-size:13px;padding:16px 0}
-
-/* tracking */
 .trk-top{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
 .trk-top .tav{width:52px;height:52px;border-radius:17px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
 .trk-top .tmid{flex:1;min-width:0}
@@ -199,50 +161,45 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 .tpin small{display:block;color:#9A6B0F;font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
 .tpin b{font-size:17px;font-weight:800;letter-spacing:4px;color:#7A5307}
 .sosrow{display:flex;gap:9px;margin-bottom:12px}
-.miniact{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 8px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.miniact{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 8px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
 .miniact.danger{background:#FDECEC;border-color:#F6D5D5;color:var(--red)}
-
-/* rating */
+.chatbox{background:#F1F6F4;border-radius:14px;padding:12px;min-height:140px;max-height:220px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:8px 12px;border-radius:14px;font-size:13px}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg small{display:block;font-size:9px;opacity:.7;margin-top:2px}
+.chatin{display:flex;gap:8px}
+.chatin input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-family:inherit;font-size:14px;outline:0}
+.chatin button{border:0;border-radius:12px;padding:0 16px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
 .ratewrap{text-align:center;padding:6px 0}
-.ratewrap .rbig{font-size:46px;margin-bottom:6px}
-.ratewrap h2{font-size:20px;font-weight:800}
-.ratewrap p{color:var(--muted);font-size:13px;margin:6px auto 14px;max-width:280px}
+.ratewrap .rbig{font-size:42px;margin-bottom:6px}
 .stars{font-size:34px;letter-spacing:7px;cursor:pointer;user-select:none}
-.stars span{color:#DCE5E1;transition:transform .15s,color .15s;display:inline-block}
+.stars span{color:#DCE5E1;transition:.15s;display:inline-block}
 .stars span.on{color:var(--amber)}
-.stars span:active{transform:scale(1.25)}
 .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0}
 .chip{border:1.5px solid var(--line);border-radius:20px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
 .chip.on{background:#E2F5EF;border-color:var(--brand);color:var(--deep)}
-
-/* search screen */
 .sres{flex:1;overflow-y:auto;padding:14px 18px 20px}
 .sres .res{display:flex;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
 .sres .res:active{background:#EDF5F1}
-.sres .res .ric{width:38px;height:38px;border-radius:12px;background:#EDF5F1;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.sres .res .ric{width:38px;height:38px;border-radius:12px;background:#EDF5F1;display:flex;align-items:center;justify-content:center;flex:none;color:var(--brand)}
 .sres .res b{font-size:14.5px;display:block}
 .sres .res p{font-size:12px;color:var(--muted)}
 .sres .sect{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;padding:12px 4px 6px}
-
-/* history */
 .histlist{flex:1;overflow-y:auto;padding:14px 18px}
 .hcard{border:1.5px solid var(--line);border-radius:17px;padding:14px;margin-bottom:11px;background:#fff;display:flex;gap:12px;align-items:center}
-.hcard .hic{width:44px;height:44px;border-radius:14px;background:#E7F6F0;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.hcard .hic{width:44px;height:44px;border-radius:14px;background:#E7F6F0;display:flex;align-items:center;justify-content:center;flex:none;color:var(--brand)}
 .hcard .ht{flex:1;min-width:0}
 .hcard .ht b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hcard .ht small{font-size:11.5px;color:var(--muted);display:block}
 .hcard .hp{text-align:right;flex:none}
 .hcard .hp b{font-size:15px;font-weight:800}
 .hcard .hp small{display:block;font-size:10px;color:var(--brand);font-weight:700}
-
-/* profile */
 .pflarge{width:86px;height:86px;border-radius:28px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;margin:14px auto 10px}
 .pfstats{display:flex;gap:10px;padding:0 22px}
 .pfs{flex:1;border:1.5px solid var(--line);border-radius:15px;padding:12px;text-align:center;background:#fff}
 .pfs small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .pfs b{font-size:17px;font-weight:800}
-
-/* drawer */
 #drawerV{position:absolute;inset:0;z-index:40;background:rgba(6,40,28,.45);opacity:0;visibility:hidden;transition:.3s}
 #drawerV.on{opacity:1;visibility:visible}
 #drawer{position:absolute;top:0;bottom:0;left:0;z-index:41;width:78%;max-width:300px;background:#fff;transform:translateX(-104%);transition:transform .35s cubic-bezier(.3,1,.4,1);display:flex;flex-direction:column}
@@ -251,24 +208,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 .dr-av{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;margin-bottom:10px}
 .dr-head b{font-size:17px;display:block}
 .dr-head small{font-size:12.5px;color:rgba(255,255,255,.8)}
-.dr-menu{flex:1;overflow-y:auto;padding:12px 12px}
+.dr-menu{flex:1;overflow-y:auto;padding:12px}
 .dr-item{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:13px;font-size:14.5px;font-weight:600;cursor:pointer}
 .dr-item:active{background:#EDF5F1}
-.dr-item span{font-size:18px;width:24px;text-align:center}
-.dr-item.out{color:var(--red)}
+.dr-item svg{width:20px;height:20px;stroke:var(--ink);flex:none}
+.dr-item.out{color:var(--red)}.dr-item.out svg{stroke:var(--red)}
 .dr-foot{padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
-
-/* toast */
 #toast{position:absolute;bottom:110px;left:50%;transform:translate(-50%,10px);background:#0E1B16;color:#fff;border-radius:14px;padding:10px 18px;font-size:13px;font-weight:600;z-index:120;opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:85%;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <div id="shell"><div id="phone">
 
-<div id="splash"><div class="logo">🚕</div><h1>Addis Go</h1><p>Ride the city your way</p><div class="bar"><i></i></div></div>
+<div id="splash"><div class="logo"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-6h14l2 6v5M3 12h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div><h1>Addis Go</h1><p>Ride the city your way</p><div class="bar"><i></i></div></div>
 
-<!-- ================= ONBOARDING ================= -->
 <section class="screen white" id="scOnboard">
   <div class="ob-skip" id="obSkip">Skip</div>
   <div class="ob-slide" id="obSlide"></div>
@@ -276,50 +231,41 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   <div class="ob-foot"><button class="btn pri" id="obNext">Continue</button></div>
 </section>
 
-<!-- ================= LOGIN ================= -->
 <section class="screen white" id="scLogin">
   <div class="auth">
-    <div class="hero"><div class="mini">🚕</div><h1>Welcome back 👋</h1><p>Sign in to keep riding Addis Ababa your way.</p></div>
+    <div class="hero"><div class="mini"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-6h14l2 6v5M3 12h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div><h1>Welcome back</h1><p>Sign in to keep riding Addis Ababa your way.</p></div>
     <form id="loginForm" novalidate>
       <div class="fgroup"><label class="flabel">Phone number</label>
         <div class="fwrap"><span class="pre">+251</span><input id="lgPhone" inputmode="numeric" placeholder="9xx xxx xxx" autocomplete="tel"></div>
-        <div class="ferr" id="lgPhoneErr">Enter your phone number</div>
-      </div>
+        <div class="ferr" id="lgPhoneErr">Enter your phone number</div></div>
       <div class="fgroup"><label class="flabel">Password</label>
-        <div class="fwrap"><input id="lgPass" type="password" placeholder="Your password"><button type="button" class="eye" onclick="togglePw('lgPass',this)">👁</button></div>
-        <div class="ferr" id="lgPassErr">Enter your password</div>
-      </div>
-      <div style="text-align:right;margin:2px 4px 14px"><span style="font-size:12.5px;color:var(--muted)">Forgot password?</span></div>
+        <div class="fwrap"><input id="lgPass" type="password" placeholder="Your password"><button type="button" class="eye" onclick="togglePw('lgPass')"><svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="ferr" id="lgPassErr">Enter your password</div></div>
       <button class="btn pri" type="submit">Sign in</button>
       <p class="swap">New to Addis Go? <b onclick="go('scRegister',{anim:'rtl'})">Create account</b></p>
-      <p class="swap" style="margin-top:10px"><b onclick="go('scOnboard',{anim:'ltr'})" style="font-weight:600;color:var(--muted)">← Back to intro</b></p>
+      <p class="swap" style="margin-top:10px"><b onclick="go('scOnboard',{anim:'ltr'})" style="font-weight:600;color:var(--muted)">Back to intro</b></p>
     </form>
   </div>
 </section>
 
-<!-- ================= REGISTER ================= -->
 <section class="screen white" id="scRegister">
-  <div class="tb"><div class="back" onclick="go('scLogin',{anim:'ltr'})">‹</div>
+  <div class="tb"><div class="back" onclick="go('scLogin',{anim:'ltr'})"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div>
     <div class="tt"><b>Create account</b><small>Join Addis Go as a rider</small></div></div>
   <div class="auth">
     <form id="regForm" novalidate>
       <div class="fgroup"><label class="flabel">Full name</label>
         <div class="fwrap"><input id="rgName" placeholder="e.g. Samuel Bekele" autocomplete="name"></div>
-        <div class="ferr" id="rgNameErr">Enter your full name</div>
-      </div>
+        <div class="ferr" id="rgNameErr">Enter your full name</div></div>
       <div class="fgroup"><label class="flabel">Phone number</label>
         <div class="fwrap"><span class="pre">+251</span><input id="rgPhone" inputmode="numeric" placeholder="9xx xxx xxx" autocomplete="tel"></div>
-        <div class="ferr" id="rgPhoneErr">Enter a valid 9-digit phone number</div>
-      </div>
+        <div class="ferr" id="rgPhoneErr">Enter a valid 9-digit phone number</div></div>
       <div class="fgroup"><label class="flabel">Create password</label>
-        <div class="fwrap"><input id="rgPass" type="password" placeholder="Minimum 4 characters"><button type="button" class="eye" onclick="togglePw('rgPass',this)">👁</button></div>
-        <div class="ferr" id="rgPassErr">Password must be at least 4 characters</div>
-      </div>
+        <div class="fwrap"><input id="rgPass" type="password" placeholder="Minimum 4 characters"><button type="button" class="eye" onclick="togglePw('rgPass')"><svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="ferr" id="rgPassErr">Password must be at least 4 characters</div></div>
       <div class="fgroup"><label class="flabel">Confirm password</label>
         <div class="fwrap"><input id="rgPass2" type="password" placeholder="Repeat your password"></div>
-        <div class="ferr" id="rgPass2Err">Passwords do not match</div>
-      </div>
-      <div class="terms"><div class="cb" id="rgTerms" onclick="this.classList.toggle('on')">✓</div>
+        <div class="ferr" id="rgPass2Err">Passwords do not match</div></div>
+      <div class="terms"><div class="cb" id="rgTerms" onclick="this.classList.toggle('on')"><svg class="ic" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M20 6L9 17l-5-5"/></svg></div>
         <span>I agree to the <b style="color:var(--brand)">Terms of Service</b> and <b style="color:var(--brand)">Privacy Policy</b> of Addis Go.</span></div>
       <div class="ferr" id="rgTermsErr" style="margin-bottom:8px">Please accept the terms to continue</div>
       <button class="btn pri" type="submit" style="margin-top:6px">Create my account</button>
@@ -328,30 +274,32 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   </div>
 </section>
 
-<!-- ================= HOME (map) ================= -->
 <section class="screen" id="scHome">
   <div id="map"></div>
-  <div class="mapbtn" id="locBtn" onclick="locateMe()">◎</div>
+  <div class="mapctl">
+    <div class="mb" id="satBtn" onclick="toggleTiles()" title="Satellite"><svg class="ic" viewBox="0 0 24 24" style="width:19px;height:19px"><circle cx="12" cy="12" r="4"/><path d="M2 17s2-2 4-2 4 2 4 2 2-2 4-2 4 2 4 2M2 11s2-2 4-2 4 2 4 2 2-2 4-2 4 2 4 2"/></svg></div>
+    <div class="mb" id="locBtn" onclick="locateMe()" title="My location"><svg class="ic" viewBox="0 0 24 24" style="width:19px;height:19px"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div>
+  </div>
   <div class="homehdr">
     <div class="avbtn" id="hdrAv" onclick="openDrawer()">S</div>
-    <div class="hmid"><b id="hdrHello">Good day 👋</b><small id="hdrSub">Where are you going?</small></div>
-    <div class="bell" onclick="toast('No new notifications')"><i></i>🔔</div>
+    <div class="hmid"><b id="hdrHello">Good day</b><small id="hdrSub">Where are you going?</small></div>
+    <div class="bell" onclick="toast('No new notifications')"><svg class="ic" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg></div>
   </div>
 
   <div class="sheet on" id="shHome">
     <div class="grab"></div>
     <h2>Where are you going?</h2>
-    <div class="sub">Search any place in Addis Ababa — hotels, parks, malls, streets.</div>
+    <div class="sub" id="driversOnline"></div>
     <div class="destfield" onclick="openSearch('from')"><div class="cdot a"></div>
-      <div class="ctxt"><small>Pick-up</small><b id="lblFrom" class="dim">Current location — tap to set</b></div><div class="go">›</div></div>
+      <div class="ctxt"><small>Pick-up</small><b id="lblFrom" class="dim">Current location — tap to set</b></div><svg class="ic go" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
     <div class="destfield" onclick="openSearch('to')"><div class="cdot b"></div>
-      <div class="ctxt"><small>Destination</small><b id="lblTo" class="dim">Search any place</b></div><div class="go">›</div></div>
+      <div class="ctxt"><small>Destination</small><b id="lblTo" class="dim">Search any place</b></div><svg class="ic go" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
     <div class="qchips" id="qchips"></div>
   </div>
 
   <div class="sheet" id="shFare">
     <div class="grab"></div>
-    <div class="sh-top"><div class="sh-back" onclick="backToHomeSheet()">‹</div><h2>Set your fare</h2></div>
+    <div class="sh-top"><div class="sh-back" onclick="backToHomeSheet()"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div><h2>Set your fare</h2></div>
     <div class="farebox">
       <div class="flbl">Your offer</div>
       <div class="famt" id="fareAmt">— <small>ETB</small></div>
@@ -359,47 +307,50 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
       <input type="range" id="fareSlider" oninput="onFare(this.value)">
       <div class="fhint"><span id="fareLo"></span><span>typical range</span><span id="fareHi"></span></div>
     </div>
-    <button class="btn pri" onclick="sendOffer()">Find my driver →</button>
+    <button class="btn pri" onclick="sendRequest()">Send to drivers</button>
     <div class="fine">Your fare, your choice — nearby drivers bid around it.</div>
   </div>
 
   <div class="sheet" id="shBids">
     <div class="grab"></div>
-    <div class="sh-top"><div class="sh-close" onclick="cancelOffer()">✕</div><h2>Drivers bidding</h2></div>
-    <div class="searching">
-      <div class="spin"></div>
-      <div style="flex:1"><b id="bidStat">Searching for drivers…</b>
-        <div class="prog"><i id="bidProg" style="width:40%"></i></div>
-        <small id="bidHint">Your offer is being sent to nearby drivers</small></div>
-    </div>
+    <div class="sh-top"><div class="sh-close" onclick="cancelRequest()"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M18 6L6 18M6 6l12 12"/></svg></div><h2>Drivers bidding</h2></div>
+    <div class="searching"><div class="spin"></div>
+      <div style="flex:1"><b id="bidStat">Waiting for bids</b><small id="bidHint">Your offer was sent to online drivers</small></div></div>
     <div id="bidList"></div>
-    <div id="bidEmpty" class="bempty">Nearby drivers are reviewing your offer…</div>
+    <div id="bidEmpty" class="bempty">Online drivers are reviewing your offer.<br>Keep this open — bids appear here instantly.</div>
   </div>
 
   <div class="sheet" id="shTrk">
     <div class="grab"></div>
     <div class="trk-top">
       <div class="tav" id="trkAv">—</div>
-      <div class="tmid"><b id="trkName">—</b><div class="tstars">★ <span id="trkRate">4.9</span></div><small id="trkCar">—</small></div>
+      <div class="tmid"><b id="trkName">—</b><div class="tstars" id="trkRate">★ 4.9</div><small id="trkCar">—</small></div>
       <div class="tfare"><b id="trkFare">—</b><small>agreed fare</small></div>
     </div>
     <div class="trk-eta">
-      <div class="teta"><small id="etaLbl">Arriving in</small><b id="etaVal">—</b></div>
+      <div class="teta"><small id="etaLbl">Status</small><b id="etaVal">—</b></div>
       <div class="teta"><small>Trip</small><b id="trkKm">—</b></div>
       <div class="tpin"><small>PIN</small><b id="trkPin">—</b></div>
     </div>
     <div class="sosrow">
-      <button class="miniact" onclick="toast('Calling driver… (demo)')">📞 Call</button>
-      <button class="miniact" onclick="toast('Chat opened (demo)')">💬 Chat</button>
-      <button class="miniact danger" onclick="toast('🆘 Emergency shared with Addis Go support')">🆘 SOS</button>
+      <button class="miniact" onclick="callDriver()"><svg class="ic" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 012.08 10.8 19.79 19.79 0 010 2.18 2 2 0 012 0h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L5.79 7.79a16 16 0 006.42 6.42l1.15-1.46a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>Call</button>
+      <button class="miniact" onclick="openChat()"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Chat</button>
+      <a class="miniact danger" href="tel:991" style="text-decoration:none"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2z"/><path d="M12 9v5M12 17h.01"/></svg>SOS</a>
     </div>
-    <button class="btn dark" onclick="finishRideNow()">⚡ Complete demo ride</button>
+    <button class="btn dark" onclick="finishEarly()" id="finBtn" style="display:none">Complete trip</button>
+  </div>
+
+  <div class="sheet" id="shChat">
+    <div class="grab"></div>
+    <div class="sh-top"><div class="sh-back" onclick="closeChat()"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div><h2>Chat with driver</h2></div>
+    <div class="chatbox" id="chatBox"></div>
+    <div class="chatin"><input id="chatInp" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">Send</button></div>
   </div>
 
   <div class="sheet" id="shRate">
     <div class="grab"></div>
     <div class="ratewrap">
-      <div class="rbig">🎉</div><h2>Trip completed!</h2>
+      <div class="rbig"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#00A884" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><h2>Trip completed</h2>
       <p id="rateRoute"></p>
       <div class="stars" id="starRow"></div>
       <div class="chips" id="rateChips"></div>
@@ -408,9 +359,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   </div>
 </section>
 
-<!-- ================= SEARCH ================= -->
 <section class="screen white" id="scSearch">
-  <div class="tb"><div class="back" onclick="closeSearchUI()">‹</div>
+  <div class="tb"><div class="back" onclick="closeSearchUI()"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div>
     <div class="tt"><b id="searchTitle">Search destination</b><small id="searchSub">Any place in Addis Ababa</small></div></div>
   <div style="padding:14px 16px 0">
     <div class="fwrap"><input id="searchInp" placeholder="Where in Addis? e.g. Skylight Hotel" autocomplete="off" style="padding:13px 0"></div>
@@ -418,16 +368,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   <div class="sres" id="searchRes"></div>
 </section>
 
-<!-- ================= HISTORY ================= -->
 <section class="screen white" id="scHistory">
-  <div class="tb"><div class="back" onclick="go('scHome',{anim:'ltr'})">‹</div>
+  <div class="tb"><div class="back" onclick="go('scHome',{anim:'ltr'})"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div>
     <div class="tt"><b>My rides</b><small id="histSub">Your trip history</small></div></div>
   <div class="histlist" id="histList"></div>
 </section>
 
-<!-- ================= PROFILE ================= -->
 <section class="screen white" id="scProfile">
-  <div class="tb"><div class="back" onclick="go('scHome',{anim:'ltr'})">‹</div>
+  <div class="tb"><div class="back" onclick="go('scHome',{anim:'ltr'})"><svg class="ic" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div>
     <div class="tt"><b>My profile</b><small>Account information</small></div></div>
   <div class="auth">
     <div class="pflarge" id="pfAv">S</div>
@@ -437,12 +385,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
       <div class="pfs"><small>Total rides</small><b id="pfRides">0</b></div>
       <div class="pfs"><small>Member since</small><b id="pfSince">—</b></div>
     </div>
-    <button class="btn sec" onclick="toast('Edit profile (demo)')" style="margin:16px 22px 8px;width:calc(100% - 44px)">✏️ Edit profile</button>
+    <button class="btn sec" onclick="toast('Profile editing coming in the next release')" style="margin:16px 22px 8px;width:calc(100% - 44px)">Edit profile</button>
     <button class="btn red" onclick="logout()" style="margin:0 22px 30px;width:calc(100% - 44px)">Log out</button>
   </div>
 </section>
 
-<!-- ================= DRAWER ================= -->
 <div id="drawerV" onclick="closeDrawer()"></div>
 <aside id="drawer">
   <div class="dr-head">
@@ -450,38 +397,36 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
     <b id="drName">—</b><small id="drPhone">—</small>
   </div>
   <div class="dr-menu">
-    <div class="dr-item" onclick="drawerGo('scHome')"><span>🏠</span>Home</div>
-    <div class="dr-item" onclick="drawerGo('scHistory')"><span>🧾</span>My rides</div>
-    <div class="dr-item" onclick="toast('Wallet (demo)')"><span>👛</span>Wallet</div>
-    <div class="dr-item" onclick="drawerGo('scProfile')"><span>👤</span>Profile</div>
-    <div class="dr-item" onclick="toast('Support: 8800 (demo)')"><span>🎧</span>Support</div>
-    <div class="dr-item out" onclick="logout()"><span>⏻</span>Log out</div>
+    <div class="dr-item" onclick="drawerGo('scHome')"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>Home</div>
+    <div class="dr-item" onclick="drawerGo('scHistory')"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>My rides</div>
+    <div class="dr-item" onclick="toast('Wallet — coming soon')"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 010-4h14v4M3 5v14a2 2 0 002 2h16v-5M18 12a2 2 0 000 4h4v-4z"/></svg>Wallet</div>
+    <div class="dr-item" onclick="drawerGo('scProfile')"><svg class="ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div>
+    <div class="dr-item" onclick="toast('Support: 8800')"><svg class="ic" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0118 0v6"/><path d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>Support</div>
+    <div class="dr-item out" onclick="logout()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</div>
   </div>
-  <div class="dr-foot">Addis Go v2.2 · Addis Ababa</div>
+  <div class="dr-foot">Addis Go v3.0 · Addis Ababa</div>
 </aside>
 
 <div id="toast"></div>
 </div></div>
 
 <script>
-/* =============================================================
-   Addis Go — Customer app (standalone demo build)
-   Structure: router → auth → home/map → search → fare → bids →
-   tracking → rating → history/profile/drawer.
-   Live data: CARTO Voyager map tiles, Nominatim place search,
-   OSRM real road routes.
-   ============================================================= */
+/* ============ shared system core (identical across the 3 apps) ============ */
 const $=id=>document.getElementById(id);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DB={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v));try{bus.postMessage({db:k})}catch(e){}}
+};
+const bus=('BroadcastChannel'in window)?new BroadcastChannel('addisgo'):null;
+function onBus(fn){
+  if(bus)bus.onmessage=e=>fn(e.data);
+  window.addEventListener('storage',e=>{if(e.key&&e.key.indexOf('ag_')===0)fn({db:e.key})});
+}
+/* data keys: ag_customers, ag_drivers, ag_request, ag_rides */
 
-/* ---------- persistent account (localStorage) ---------- */
-const USER_KEY='addisgo_customer';
-function loadUser(){try{return JSON.parse(localStorage.getItem(USER_KEY))}catch(e){return null}}
-function saveUser(u){localStorage.setItem(USER_KEY,JSON.stringify(u))}
-function currentUser(){return loadUser()}
-
-/* ---------- router ---------- */
+/* ============ router ============ */
 let CUR='scOnboard';
 function go(id,opts){
   const el=$(id);if(!el)return;
@@ -490,42 +435,41 @@ function go(id,opts){
   const anim=(opts&&opts.anim)||'rtl';
   el.classList.remove('rtl','ltr');void el.offsetWidth;el.classList.add(anim);
   CUR=id;
-  if(id==='scHome'){setTimeout(()=>map.invalidateSize(),80)}
+  if(id==='scHome')setTimeout(()=>map.invalidateSize(),80);
   if(id==='scHistory')renderHistory();
   if(id==='scProfile')renderProfile();
 }
 
-/* ---------- onboarding ---------- */
+/* ============ onboarding ============ */
 const OBS=[
- {ic:'🗺',t:'Anywhere in Addis',p:'Search any place on a live map — hotels, parks, malls, streets. Not a fixed list.'},
- {ic:'💰',t:'You set the fare',p:'Offer what you think the ride is worth. Nearby drivers bid and you choose the best one.'},
- {ic:'🚗',t:'Track every ride',p:'Watch your driver approach on the live map, with a PIN to start the trip safely.'},
+ {t:'Anywhere in Addis',p:'Search any place on a live map — hotels, parks, malls, streets. Not a fixed list.'},
+ {t:'You set the fare',p:'Offer what you think the ride is worth. Nearby drivers bid and you choose the best one.'},
+ {t:'Track every ride',p:'Watch your driver approach on the live map, with a PIN to start the trip safely.'},
 ];
 let obI=0;
 function renderOb(){
   const o=OBS[obI];
-  $('obSlide').innerHTML=`<div class="ob-art">${o.ic}</div><h2>${o.t}</h2><p>${o.p}</p>`;
+  $('obSlide').innerHTML=`<div class="ob-art"><svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#046B52" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${['<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>','<path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>','<path d="M5 17h14M3 17v-5l2-6h14l2 6v5M3 12h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/>'][obI]}</svg></div><h2>${o.t}</h2><p>${o.p}</p>`;
   $('obDots').innerHTML=OBS.map((_,i)=>`<i class="${i===obI?'on':''}"></i>`).join('');
   $('obNext').textContent=obI===OBS.length-1?'Get started':'Continue';
 }
-$('obNext').onclick=()=>{if(obI<OBS.length-1){obI++;renderOb()}else{go('scLogin',{anim:'rtl'})}};
+$('obNext').onclick=()=>{if(obI<OBS.length-1){obI++;renderOb()}else go('scLogin',{anim:'rtl'})};
 $('obSkip').onclick=()=>go('scLogin',{anim:'rtl'});
 
-/* ---------- auth ---------- */
-function togglePw(inp,btn){const i=$(inp);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈'}
+/* ============ auth ============ */
+const UKEY='ag_customer';
+function me(){try{return JSON.parse(localStorage.getItem(UKEY))}catch(e){return null}}
+function togglePw(inp){const i=$(inp);i.type=i.type==='password'?'text':'password'}
 function err(id,on){$(id).classList.toggle('on',on)}
 $('loginForm').onsubmit=e=>{
   e.preventDefault();
-  const u=loadUser();
-  const ph=$('lgPhone').value.replace(/\D/g,'');
-  const pw=$('lgPass').value;
-  const okPh=ph.length>=9, okPw=pw.length>=4;
+  const u=me(),ph=$('lgPhone').value.replace(/\D/g,''),pw=$('lgPass').value;
+  const okPh=ph.length>=9,okPw=pw.length>=4;
   err('lgPhoneErr',!okPh);err('lgPassErr',!okPw);
   if(!okPh||!okPw)return;
-  if(u&&u.phone===ph&&u.pass===pw){enterApp(u)}
-  else if(u&&u.phone===ph){toast('Wrong password — try again');err('lgPassErr',true)}
-  else if(!u){toast('No account found — create one first');setTimeout(()=>go('scRegister',{anim:'rtl'}),600)}
-  else{toast('No account for +251 '+ph+' — register first')}
+  if(u&&u.phone===ph&&u.pass===pw)enterApp(u);
+  else if(u&&u.phone===ph){toast('Wrong password');err('lgPassErr',true)}
+  else{toast('No account for this number — create one');setTimeout(()=>go('scRegister',{anim:'rtl'}),600)}
 };
 $('regForm').onsubmit=e=>{
   e.preventDefault();
@@ -535,70 +479,66 @@ $('regForm').onsubmit=e=>{
   err('rgPass2Err',p1!==p2||!p2);err('rgTermsErr',!tc);
   if(!name||ph.length<9||p1.length<4||p1!==p2||!tc)return;
   const u={name,phone:ph,pass:p1,since:new Date().toISOString().slice(0,10),rides:0};
-  saveUser(u);toast('Account created — welcome '+name.split(' ')[0]+'! 🎉');
+  localStorage.setItem(UKEY,JSON.stringify(u));
+  toast('Account created — welcome '+name.split(' ')[0]+'!');
   setTimeout(()=>enterApp(u),500);
 };
-function enterApp(u){
-  toast('Welcome back, '+u.name.split(' ')[0]+' 👋');
-  go('scHome',{anim:'rtl'});
-  setTimeout(()=>initHome(),120);
-}
-function logout(){
-  closeDrawer();
-  toast('Logged out');
-  resetRide();
-  setTimeout(()=>go('scLogin',{anim:'ltr'}),350);
-}
+function enterApp(u){go('scHome',{anim:'rtl'});setTimeout(initHome,120)}
+function logout(){closeDrawer();toast('Logged out');setTimeout(()=>go('scLogin',{anim:'ltr'}),350)}
 
-/* ---------- home ---------- */
+/* ============ home ============ */
 function initHome(){
-  const u=currentUser();if(!u)return;
+  const u=me();if(!u)return;
   const ini=u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
   $('hdrAv').textContent=ini;$('drAv').textContent=ini;$('pfAv').textContent=ini;
   $('drName').textContent=u.name;$('drPhone').textContent='+251 '+u.phone;
-  $('pfName').textContent=u.name;$('pfPhone').textContent='+251 '+u.phone;
-  $('pfRides').textContent=u.rides;$('pfSince').textContent=u.since;
   const h=new Date().getHours();
-  $('hdrHello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' 👋';
-  $('qchips').innerHTML=QUICK.slice(0,5).map(q=>`<div class="qchip" onclick="quickPick('${q.n}')"><span>${q.e}</span>${q.n}</div>`).join('');
+  $('hdrHello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening');
+  $('qchips').innerHTML=QUICK.slice(0,5).map(q=>`<div class="qchip" onclick="quickPick('${q.n}')">${q.n}</div>`).join('');
+  refreshOnlineCount();
 }
-const QUICK=[{n:'Skylight Hotel',e:'🏨'},{n:'Noah Green Park',e:'🌳'},{n:'Megenagna',e:'🛣'},{n:'Bole Medhanialem',e:'⛪'},{n:'Merkato',e:'🛒'},{n:'Piassa',e:'🏛'}];
+function refreshOnlineCount(){
+  const n=DB.get('ag_drivers',[]).filter(d=>d.approved&&d.online).length;
+  $('driversOnline').textContent=n>0?n+' driver'+(n>1?'s':'')+' online right now':'Searching any place in Addis Ababa';
+  $('hdrSub').textContent=n>0?n+' drivers online — where are you going?':'Where are you going?';
+}
+setInterval(refreshOnlineCount,5000);
+const QUICK=[{n:'Skylight Hotel'},{n:'Noah Green Park'},{n:'Megenagna'},{n:'Bole Medhanialem'},{n:'Merkato'},{n:'Piassa'}];
 function quickPick(n){S._pick='to';searchAndPick(n)}
-
-/* ---------- drawer ---------- */
 function openDrawer(){$('drawer').classList.add('on');$('drawerV').classList.add('on')}
 function closeDrawer(){$('drawer').classList.remove('on');$('drawerV').classList.remove('on')}
 function drawerGo(id){closeDrawer();go(id,{anim:'rtl'})}
 
-/* =============================================================
-   LIVE MAP + ROUTES
-   ============================================================= */
-let map,layers;
-map=L.map('map',{zoomControl:false,attributionControl:true}).setView([9.025,38.79],13);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
-  maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'
-}).addTo(map);
-map.on('click',e=>{if(CUR==='scHome'&&!S.from)pick('from',{name:'📍 Map pin '+e.latlng.lat.toFixed(3)+', '+e.latlng.lng.toFixed(3),addr:'Dropped pin',lat:e.latlng.lat,lng:e.latlng.lng})});
+/* ============ map (Esri professional tiles — keyless) ============ */
+let map,layers,tileL,sat=false;
+map=L.map('map',{zoomControl:true,attributionControl:true}).setView([9.025,38.79],13);
+tileL=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, HERE, Garmin, USGS, NGA'}).addTo(map);
+function toggleTiles(){
+  sat=!sat;
+  map.removeLayer(tileL);
+  tileL=L.tileLayer(sat?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, Maxar, Earthstar Geographics'}).addTo(map);
+  toast(sat?'Satellite view':'Street view');
+}
+map.on('click',e=>{if(CUR==='scHome'&&!S.from)pickPlace('from',{name:'Map pin',addr:'Dropped location',lat:e.latlng.lat,lng:e.latlng.lng})});
 function draw(){
   if(layers)layers.remove();layers=L.layerGroup().addTo(map);
   if(S.from)L.marker([S.from.lat,S.from.lng],{icon:mkIcon('A','a')}).addTo(layers);
   if(S.to)L.marker([S.to.lat,S.to.lng],{icon:mkIcon('B','b')}).addTo(layers);
-  (S.options||[]).forEach(o=>L.polyline(o.line,{color:o.rec?'#00A884':'#B7C4CB',weight:o.rec?6:3,opacity:o.rec?1:.65,className:o.rec?'route-line':''}).addTo(layers));
-  if(S.driverPos)L.marker(S.driverPos,{icon:carIcon}).addTo(layers);
+  (S.routes||[]).forEach((o,i)=>L.polyline(o.line,{color:i===S.recIdx?'#00A884':'#B7C4CB',weight:i===S.recIdx?6:3,opacity:i===S.recIdx?1:.65,className:i===S.recIdx?'route-line':''}).addTo(layers));
+  const rq=DB.get('ag_request',null);
+  if(rq&&rq.track&&rq.track.lat)L.marker([rq.track.lat,rq.track.lng],{icon:carIc}).addTo(layers);
   if(S.from&&S.to)map.fitBounds(L.latLngBounds([[S.from.lat,S.from.lng],[S.to.lat,S.to.lng]]).pad(.25));
 }
 function mkIcon(t,c){return L.divIcon({className:'',html:`<div class="pin ${c}"><span>${t}</span></div>`,iconSize:[32,32],iconAnchor:[16,28]})}
-const carIcon=L.divIcon({className:'',html:'<div class="car-ic">🚗</div>',iconSize:[24,24],iconAnchor:[12,12]});
-function locateMe(){map.setView([9.025,38.79],14);toast('Centered on your location')}
+const carIc=L.divIcon({className:'',html:'<div class="car-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-6h14l2 6v5"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div>',iconSize:[30,30],iconAnchor:[15,15]});
+function locateMe(){map.setView([9.025,38.79],14);toast('Centered on Addis Ababa')}
 window.addEventListener('resize',()=>map.invalidateSize());
 
-/* =============================================================
-   PLACE SEARCH (live Nominatim + known)
-   ============================================================= */
+/* ============ place search (live Nominatim + known places) ============ */
 const KNOWN=[
  {name:'Noah Green Park',addr:'Yeka Sub-city',lat:9.033,lng:38.804},
  {name:'Skylight Hotel',addr:'Zewditu St · Kazanchis',lat:9.0214,lng:38.7648},
- {name:'Ethiopian Skylight Hotel',addr:'Ring Rd · Bole',lat:8.9870,lng:38.7891},
+ {name:'Ethiopian Skylight Hotel',addr:'Ring Rd · Bole',lat:8.987,lng:38.7891},
  {name:'Megenagna Square',addr:'Yeka',lat:9.019,lng:38.8245},
  {name:'Meskel Square',addr:'Kirkos',lat:9.010,lng:38.758},
  {name:'Bole Medhanialem',addr:'Bole Rd',lat:9.006,lng:38.792},
@@ -614,13 +554,14 @@ async function searchPlaces(q){
   let remote=[];
   try{
     const c=new AbortController();setTimeout(()=>c.abort(),6000);
-    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=et&viewbox=38.39,9.28,39.09,8.78&bounded=0&format=json&limit=6`,{signal:c.signal,headers:{'Accept':'application/json'}});
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=et&viewbox=38.39,9.28,39.09,8.78&bounded=0&format=json&limit=6`,{signal:c.signal});
     remote=(await r.json()).map(x=>({name:x.name||x.display_name.split(',')[0],addr:x.display_name.split(',').slice(1,3).join(',').trim(),lat:+x.lat,lng:+x.lon}));
   }catch(e){}
-  const seen=new Set(local.map(p=>p.name.toLowerCase().replace(/[^a-z0-9]/g,'')));
-  remote.forEach(p=>{const k=p.name.toLowerCase().replace(/[^a-z0-9]/g,'');if(!seen.has(k)){seen.add(k);local.push(p)}});
+  const seen=new Set(local.map(p=>p.name.toLowerCase()));
+  remote.forEach(p=>{const k=p.name.toLowerCase();if(!seen.has(k)){seen.add(k);local.push(p)}});
   return local.slice(0,8);
 }
+let _resList=[];
 function openSearch(kind){
   S._pick=kind;
   $('searchTitle').textContent=kind==='from'?'Search pick-up':'Search destination';
@@ -631,53 +572,43 @@ function openSearch(kind){
 function closeSearchUI(){go('scHome',{anim:'ltr'})}
 function renderSearchList(places){
   let html='';
-  if(places===null){
-    html=`<div class="sect">Popular in Addis</div>`+KNOWN.slice(0,8).map((p,i)=>resRow(p,i)).join('');
-  }else if(places.length){
-    html=places.map((p,i)=>resRow(p,i)).join('');
-  }else{
-    html='<div class="bempty" style="padding:30px 0">No places found. Try another name.</div>';
-  }
+  if(places===null)html=`<div class="sect">Popular in Addis</div>`+KNOWN.slice(0,8).map((p,i)=>resRow(p,i)).join('');
+  else if(places.length)html=places.map((p,i)=>resRow(p,i)).join('');
+  else html='<div class="bempty" style="padding:30px 0">No places found. Try another name.</div>';
   $('searchRes').innerHTML=html;
 }
-function resRow(p,i){return `<div class="res" onclick="pick(${i})"><div class="ric">📍</div>
+function resRow(p,i){return `<div class="res" onclick="pickPlace(${i})"><div class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
   <div style="flex:1;min-width:0"><b>${esc(p.name)}</b><p>${esc(p.addr)}</p></div></div>`}
-let _resList=[];
 $('searchInp').oninput=async()=>{
   const q=$('searchInp').value.trim();
   if(!q){renderSearchList(null);return}
   $('searchRes').innerHTML='<div style="display:flex;justify-content:center;padding:26px 0"><div class="spin" style="border-color:#E6EDEA;border-top-color:var(--brand)"></div></div>';
-  const places=await searchPlaces(q);
-  _resList=places;renderSearchList(places);
+  _resList=await searchPlaces(q);renderSearchList(_resList);
 };
-function pick(i){
+function pickPlace(i){
   const p=_resList[i]||KNOWN[i];
-  pick2(S._pick,p);
+  if(S._pick==='from'){S.from=p;$('lblFrom').textContent=p.name;$('lblFrom').classList.remove('dim')}
+  else{S.to=p;$('lblTo').textContent=p.name;$('lblTo').classList.remove('dim')}
+  draw();
+  go('scHome',{anim:'ltr'});
+  if(S.from&&S.to)estimate();
 }
 async function searchAndPick(name){
   const places=await searchPlaces(name);
-  const p=places[0];if(!p){toast('Place not found');return}
-  pick2('to',p);
-}
-function pick2(kind,p){
-  if(kind==='from'){S.from=p;$('lblFrom').textContent=p.name;$('lblFrom').classList.remove('dim')}
-  else{S.to=p;$('lblTo').textContent=p.name;$('lblTo').classList.remove('dim')}
-  draw();
-  if(S.from&&S.to){go('scHome',{anim:'ltr'});estimate()}
-  else{go('scHome',{anim:'ltr'})}
+  if(!places[0]){toast('Place not found');return}
+  S.to=places[0];$('lblTo').textContent=places[0].name;$('lblTo').classList.remove('dim');
+  draw();if(S.from&&S.to)estimate();
 }
 
-/* =============================================================
-   FARE / ROUTES (live OSRM)
-   ============================================================= */
-const S={from:null,to:null,est:null,offer:0,options:[],phase:'home',bids:[],chosen:null,pin:null,driverPos:null,timer:null,rating:0};
+/* ============ routes / fare (live OSRM) ============ */
+const S={from:null,to:null,est:null,offer:0,routes:[],recIdx:0,_pick:'to'};
 const fare=km=>Math.round((130+72*km)/10)*10;
 const hv=(a,b)=>{const dy=(a.lat-b.lat)*111,dx=(a.lng-b.lng)*109.6;return Math.sqrt(dy*dy+dx*dx)*1.35};
 const isPeak=()=>{const h=(new Date().getHours()+3)%24;return(h>=7&&h<=9)||(h>=17&&h<=19)};
 async function osrm(coords){
   const c=new AbortController();setTimeout(()=>c.abort(),7000);
-  const url=`https://router.project-osrm.org/route/v1/driving/${coords.map(p=>`${p[1]},${p[0]}`).join(';')}?overview=full&geometries=geojson`;
-  const r=await fetch(url,{signal:c.signal});const j=await r.json();
+  const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${coords.map(p=>`${p[1]},${p[0]}`).join(';')}?overview=full&geometries=geojson`,{signal:c.signal});
+  const j=await r.json();
   if(j.code!=='Ok')throw 0;
   const rt=j.routes[0];
   return{km:rt.distance/1000,minutes:rt.duration/60,line:rt.geometry.coordinates.map(x=>[x[1],x[0]])};
@@ -687,160 +618,212 @@ async function routeOptions(from,to){
   const peak=isPeak();let direct;
   try{direct=await osrm([[from.lat,from.lng],[to.lat,to.lng]])}
   catch(e){const km=hv(from,to);direct={km,minutes:km/22*60,line:[[from.lat,from.lng],[to.lat,to.lng]]}}
-  const opts=[{label:'Direct road',km:direct.km,minutes:direct.minutes*(peak?1.35:1.02),cong:peak?.4:.05,line:direct.line,rec:0}];
+  const opts=[{label:'Direct road',km:direct.km,minutes:direct.minutes*(peak?1.35:1.02),cong:peak?.4:.05,line:direct.line}];
   for(const[label,anc,cong]of[['Ring Road',RING,peak?.25:.03],['Via city center',CENTER,peak?.55:.10]]){
     try{const r=await osrm([[from.lat,from.lng],anc,[to.lat,to.lng]]);
-      opts.push({label,km:r.km,minutes:r.minutes*(1+cong*.8),cong,line:r.line,rec:0})}catch(e){}
+      opts.push({label,km:r.km,minutes:r.minutes*(1+cong*.8),cong,line:r.line})}catch(e){}
   }
   let best=0,bs=1e9;
   opts.forEach((o,i)=>{const sc=o.minutes+o.cong*10+(i?2:0);if(sc<bs){bs=sc;best=i}});
-  opts[best].rec=1;
-  return opts.map(o=>({label:o.label,km:+o.km.toFixed(1),minutes:Math.round(o.minutes),cong:o.cong,line:o.line,rec:o.rec}));
+  return opts.map((o,i)=>({label:o.label,km:+o.km.toFixed(1),minutes:Math.round(o.minutes),cong:o.cong,line:o.line,rec:i===best}));
 }
 async function estimate(){
   toast('Computing real routes…');
-  S.options=await routeOptions(S.from,S.to);
-  const best=S.options.find(o=>o.rec);
-  S.est={km:best.km,minutes:best.minutes,estimate:fare(best.km)};
-  S.offer=S.est.estimate;
+  S.routes=await routeOptions(S.from,S.to);
+  S.recIdx=S.routes.findIndex(o=>o.rec);
+  const best=S.routes[S.recIdx>=0?S.recIdx:0];
+  S.est={km:best.km,minutes:best.minutes};
+  S.offer=fare(best.km);
   $('fareAmt').innerHTML=S.offer+' <small>ETB</small>';
-  $('fareMeta').innerHTML=`<span>${esc(S.from.name)} → ${esc(S.to.name)}</span>
-    <span><b>${S.est.km} km</b> · <b>${S.est.minutes} min</b>${isPeak()?' · <b>peak traffic</b>':''}</span>`;
-  const lo=Math.round(S.est.estimate*.6),hi=Math.round(S.est.estimate*1.4);
+  $('fareMeta').innerHTML=`<span>${esc(S.from.name)} → ${esc(S.to.name)}</span><span><b>${S.est.km} km</b> · <b>${S.est.minutes} min</b>${isPeak()?' · <b>peak traffic</b>':''}</span>`;
+  const lo=Math.round(S.offer*.6),hi=Math.round(S.offer*1.4);
   const sl=$('fareSlider');sl.min=lo;sl.max=hi;sl.value=S.offer;
   $('fareLo').textContent=lo+' ETB';$('fareHi').textContent=hi+' ETB';
-  draw();
-  openSheet('shFare');
+  draw();openSheet('shFare');
 }
 function onFare(v){S.offer=+v;$('fareAmt').innerHTML=v+' <small>ETB</small>'}
-
-/* sheets */
-function openSheet(id){['shHome','shFare','shBids','shTrk','shRate'].forEach(s=>$(s).classList.toggle('on',s===id))}
+function openSheet(id){['shHome','shFare','shBids','shTrk','shChat','shRate'].forEach(s=>$(s).classList.toggle('on',s===id))}
 function backToHomeSheet(){openSheet('shHome')}
 
-/* =============================================================
-   BIDDING
-   ============================================================= */
-const DRIVERS=[
- {name:'Kebede Wolde',car:'Toyota Vitz · Silver',plate:'3 AA 24-680',rating:4.9},
- {name:'Abebe Tsegaye',car:'Toyota Corolla · White',plate:'2 AA 33-456',rating:4.8},
- {name:'Mulugeta A.',car:'Suzuki Dzire · Blue',plate:'1 AA 90-210',rating:4.7},
-];
-function sendOffer(){
+/* ============ REAL request lifecycle (shared DB, live across apps) ============ */
+function sendRequest(){
+  const u=me();if(!u){toast('Please sign in first');return}
   if(!S.from||!S.to){toast('Set pick-up and destination first');return}
-  S.phase='bidding';S.bids=[];openSheet('shBids');
-  $('bidStat').textContent='Your offer: '+S.offer+' ETB';
-  $('bidList').innerHTML='';$('bidEmpty').style.display='block';
-  $('bidProg').style.width='45%';$('bidHint').textContent='Your offer is being sent to nearby drivers';
-  toast('Offer sent — drivers notified');
-  DRIVERS.forEach((d,i)=>{
-    setTimeout(()=>{
-      if(S.phase!=='bidding')return;
-      const amt=Math.max(S.offer-30,S.offer-30+Math.round(Math.random()*70));
-      S.bids.push({...d,id:Date.now()+i,amount:amt,kmAway:(0.4+Math.random()*1.8).toFixed(1)});
-      renderBids();
-      $('bidProg').style.width=(55+S.bids.length*15)+'%';
-      $('bidHint').textContent=S.bids.length+' driver'+(S.bids.length>1?'s':'')+' responded';
-    },1300*(i+1));
-  });
+  const req={
+    id:'r'+Date.now(),ts:Date.now(),status:'searching',
+    customer:{name:u.name,phone:u.phone},
+    from:S.from,to:S.to,offer:S.offer,
+    est:{km:S.est.km,minutes:S.est.minutes},
+    routes:S.routes,recIdx:S.recIdx,
+    bids:[],chat:[]
+  };
+  DB.set('ag_request',req);
+  openSheet('shBids');
+  $('bidStat').textContent='Offer sent: '+S.offer+' ETB';
+  $('bidHint').textContent='Live — bids appear as drivers respond';
+  toast('Request sent to online drivers');
 }
-function renderBids(){
-  $('bidEmpty').style.display=S.bids.length?'none':'block';
-  const sorted=[...S.bids].sort((a,b)=>a.amount-b.amount);
-  $('bidList').innerHTML=sorted.map(x=>`
+function cancelRequest(){
+  const rq=DB.get('ag_request',null);
+  if(rq&&rq.status==='searching'){rq.status='cancelled';DB.set('ag_request',rq)}
+  toast('Request cancelled');resetRide();
+}
+function renderBids(bids){
+  $('bidEmpty').style.display=bids.length?'none':'block';
+  $('bidList').innerHTML=[...bids].sort((a,b)=>a.amount-b.amount).map(b=>`
     <div class="bidcard">
-      <div class="av">${esc(x.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>
-      <div class="nm"><b>${esc(x.name)}</b><span class="rt">★ ${x.rating}</span>
-        <p>${esc(x.car)} · ${esc(x.plate)} · ${x.kmAway} km away</p></div>
-      <div class="pr"><b>${x.amount} ETB</b>
-        <small class="${x.amount>S.offer?'up':'dn'}">${x.amount>S.offer?'+':''}${x.amount-S.offer} vs offer</small>
-        <button class="acc" onclick="accept(${x.id})">Accept</button></div>
+      <div class="av">${esc(b.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>
+      <div class="nm"><b>${esc(b.name)}</b><span class="rt">★ ${b.rating}</span>
+        <p>${esc(b.car)} · ${esc(b.plate)} · ${b.kmAway} km away</p></div>
+      <div class="pr"><b>${b.amount} ETB</b>
+        <small>${b.amount>S.offer?'+':''}${b.amount-S.offer} vs offer</small>
+        <button class="acc" onclick="acceptBid('${b.id}')">Accept</button></div>
     </div>`).join('');
+  if(bids.length)$('bidStat').textContent=bids.length+' bid'+(bids.length>1?'s':'')+' received';
 }
-function accept(id){
-  S.chosen=S.bids.find(b=>b.id===id);
-  S.pin=String(Math.floor(1000+Math.random()*9000));
-  S.phase='tracking';openSheet('shTrk');
-  const line=(S.options.find(o=>o.rec)||S.options[0]).line;
-  S.driverPos=[line[0][0]+.008,line[0][1]+.008];
-  $('trkAv').textContent=S.chosen.name.split(' ').map(w=>w[0]).slice(0,2).join('');
-  $('trkName').textContent=S.chosen.name;$('trkRate').textContent=S.chosen.rating;
-  $('trkCar').textContent=S.chosen.car+' · '+S.chosen.plate;
-  $('trkFare').textContent=S.chosen.amount+' ETB';
-  $('trkKm').textContent=S.est.km+' km';$('trkPin').textContent=S.pin;
-  $('etaLbl').textContent='Arriving in';$('etaVal').textContent=Math.max(2,Math.round(S.est.minutes*.25))+' min';
-  startTracking(line);draw();
-  toast(S.chosen.name.split(' ')[0]+' accepted — PIN '+S.pin);
+function acceptBid(bidId){
+  const rq=DB.get('ag_request',null);if(!rq)return;
+  const b=rq.bids.find(x=>x.id===bidId);if(!b)return;
+  rq.status='matched';rq.driverId=b.driverId;rq.driver={name:b.name,phone:b.phone,rating:b.rating,car:b.car,plate:b.plate};rq.fare=b.amount;
+  rq.pin=String(Math.floor(1000+Math.random()*9000));
+  rq.track={lat:b.lat,lng:b.lng,phase:'pickup',ts:Date.now()};
+  DB.set('ag_request',rq);
+  toast(b.name.split(' ')[0]+' accepted — PIN '+rq.pin);
 }
-function startTracking(line){
-  const path=[[S.driverPos[0],S.driverPos[1]],...line];
-  let i=1;clearInterval(S.timer);
-  const step=Math.max(1,Math.floor(path.length/16));
-  S.timer=setInterval(()=>{
-    if(i>=path.length){clearInterval(S.timer);S.phase='done';finishRideNow();return}
-    S.driverPos=path[i];
-    if(i>path.length*.18){$('etaLbl').textContent='On the way';$('etaVal').textContent=Math.max(1,Math.round(S.est.minutes*(1-i/path.length)))+' min'}
-    i+=step;draw();
-  },1300);
+function callDriver(){
+  const rq=DB.get('ag_request',null);
+  if(rq&&rq.driver&&rq.driver.phone){location.href='tel:+251'+rq.driver.phone}
+  else toast('Driver number unavailable');
 }
-function finishRideNow(){
-  clearInterval(S.timer);S.phase='done';
-  const line=(S.options.find(o=>o.rec)||S.options[0]).line;
-  S.driverPos=line[line.length-1];draw();
-  $('rateRoute').textContent=`${S.from.name} → ${S.to.name} · ${S.est.km} km · ${S.chosen.amount} ETB`;
-  S.rating=0;renderStars();
-  $('rateChips').innerHTML=['Great driver','Clean car','Safe trip','On time','Friendly'].map(c=>`<div class="chip" onclick="this.classList.toggle('on')">${c}</div>`).join('');
-  openSheet('shRate');toast('Ride completed 🎉');
+/* chat */
+function openChat(){openSheet('shChat');renderChat()}
+function closeChat(){openSheet('shTrk')}
+function renderChat(){
+  const rq=DB.get('ag_request',null);
+  const msgs=rq?rq.chat||[]:[];
+  $('chatBox').innerHTML=msgs.length?msgs.map(m=>`<div class="msg ${m.who==='c'?'me':'them'}">${esc(m.text)}<small>${m.name} · ${m.tsS}</small></div>`).join(''):'<div class="bempty">No messages yet. Say hello to your driver.</div>';
+  $('chatBox').scrollTop=9999;
 }
-function renderStars(){$('starRow').innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=S.rating?'on':''}" onclick="S.rating=${i};renderStars()">★</span>`).join('')}
-function doneRating(){
-  const u=loadUser();
-  if(u&&S.chosen){
-    u.rides=(u.rides||0)+1;saveUser(u);
-    HIST.unshift({from:S.from.name,to:S.to.name,fare:S.chosen.amount,d:S.chosen.name,km:S.est.km,when:new Date().toTimeString().slice(0,5)});
-    if(CUR==='scHome')initHome();
+function sendChat(){
+  const inp=$('chatInp'),txt=inp.value.trim();if(!txt)return;
+  const rq=DB.get('ag_request',null);if(!rq){toast('No active ride');return}
+  const u=me();
+  rq.chat=rq.chat||[];
+  rq.chat.push({who:'c',name:u.name.split(' ')[0],text:txt,tsS:new Date().toTimeString().slice(0,5)});
+  DB.set('ag_request',rq);inp.value='';renderChat();
+}
+
+/* ============ LIVE sync from driver app ============ */
+let lastPhase='';
+function syncRequest(){
+  const rq=DB.get('ag_request',null);
+  const u=me();
+  if(!rq||!u||rq.customer.phone!==u.phone){if(rq&&rq.status==='done'&&lastPhase==='done'){}else if(!rq&&lastPhase){/*cleared*/}
+    if(CUR==='scHome'&&!rq&&lastPhase==='rated'){openSheet('shHome')}
+    return;
   }
-  toast(S.rating?'Thanks for rating! 🙏':'Ride closed');
-  resetRide();
+  draw();
+  if(rq.status==='searching'){
+    if(lastPhase!=='searching'){openSheet('shBids');$('bidStat').textContent='Offer sent: '+rq.offer+' ETB'}
+    renderBids(rq.bids||[]);
+  }
+  else if(rq.status==='matched'){
+    if(lastPhase!=='matched'){openSheet('shTrk');fillTrk(rq)}
+    $('etaLbl').textContent='Arriving';$('etaVal').textContent='soon';
+  }
+  else if(rq.status==='ongoing'){
+    if(lastPhase!=='ongoing'){openSheet('shTrk');fillTrk(rq);toast('Trip started — PIN verified by driver')}
+    const prog=rq.track.prog||0;
+    $('etaLbl').textContent='On the way';
+    $('etaVal').textContent=Math.max(1,Math.round(rq.est.minutes*(1-prog)))+' min';
+    $('finBtn').style.display='none';
+  }
+  else if(rq.status==='done'){
+    if(lastPhase!=='done'){
+      fillTrk(rq);
+      $('rateRoute').textContent=`${rq.from.name} → ${rq.to.name} · ${rq.est.km} km · ${rq.fare} ETB`;
+      S.rating=0;renderStars();
+      $('rateChips').innerHTML=['Great driver','Clean car','Safe trip','On time','Friendly'].map(c=>`<div class="chip" onclick="this.classList.toggle('on')">${c}</div>`).join('');
+      openSheet('shRate');
+    }
+  }
+  else if(rq.status==='cancelled'&&lastPhase&&lastPhase!=='cancelled'){toast('Request cancelled');resetRide()}
+  lastPhase=rq.status;
 }
-function cancelOffer(){toast('Search cancelled');resetRide()}
+function fillTrk(rq){
+  const d=rq.driver||{};
+  $('trkAv').textContent=(d.name||'—').split(' ').map(w=>w[0]).slice(0,2).join('');
+  $('trkName').textContent=d.name||'—';
+  $('trkRate').textContent='★ '+(d.rating||'—');
+  $('trkCar').textContent=(d.car||'—')+(d.plate?' · '+d.plate:'');
+  $('trkFare').textContent=(rq.fare||'—')+(rq.fare?' ETB':'');
+  $('trkKm').textContent=rq.est?rq.est.km+' km':'—';
+  $('trkPin').textContent=rq.pin||'—';
+}
+onBus(m=>{
+  if(m.db==='ag_request'||m.db==='ag_drivers'){
+    if(m.db==='ag_drivers')refreshOnlineCount();
+    syncRequest();
+    if($('shChat').classList.contains('on'))renderChat();
+  }
+});
+setInterval(syncRequest,2000);
+
+/* rating */
+let sRating=0;
+function renderStars(){$('starRow').innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=sRating?'on':''}" onclick="sRating=${i};renderStars()">★</span>`).join('')}
+function finishEarly(){toast('The driver completes the trip from their app')}
+function doneRating(){
+  const rq=DB.get('ag_request',null);const u=me();
+  if(rq&&rq.status==='done'&&rq.customer.phone===u.phone){
+    const rides=DB.get('ag_rides',[]);
+    rides.unshift({id:rq.id,customer:rq.customer,driver:rq.driver,from:rq.from.name,to:rq.to.name,fare:rq.fare,km:rq.est.km,when:new Date().toISOString().slice(0,16).replace('T',' '),rating:sRating||null});
+    DB.set('ag_rides',rides);
+    if(sRating&&rq.driver){
+      const drs=DB.get('ag_drivers',[]);
+      const dr=drs.find(x=>x.phone===rq.driver.phone);
+      if(dr){dr.ratings=dr.ratings||[];dr.ratings.push(sRating);DB.set('ag_drivers',drs)}
+    }
+    u.rides=(u.rides||0)+1;localStorage.setItem(UKEY,JSON.stringify(u));
+    localStorage.removeItem('ag_request');
+    toast(sRating?'Thanks for rating!':'Ride closed');
+    resetRide();initHome();
+  }
+}
 function resetRide(){
-  clearInterval(S.timer);
-  Object.assign(S,{from:null,to:null,est:null,options:[],offer:0,phase:'home',bids:[],chosen:null,pin:null,driverPos:null,rating:0});
-  _resList=[];
+  Object.assign(S,{from:null,to:null,est:null,offer:0,routes:[],recIdx:0});
+  _resList=[];lastPhase='';
   $('lblFrom').textContent='Current location — tap to set';$('lblFrom').classList.add('dim');
   $('lblTo').textContent='Search any place';$('lblTo').classList.add('dim');
-  if(CUR==='scHome'||document.getElementById('scHome').classList.contains('on'))openSheet('shHome');
+  if($('scHome').classList.contains('on'))openSheet('shHome');
   draw();
 }
 
-/* ---------- history & profile ---------- */
-const HIST=[
- {from:'Bole Medhanialem',to:'Merkato',fare:410,d:'Kebede Wolde',km:6.6,when:'Yesterday'},
- {from:'Megenagna',to:'Piassa',fare:330,d:'Abebe Tsegaye',km:5.1,when:'Dec 4'},
- {from:'Edna Mall',to:'Friendship Center',fare:210,d:'Kebede Wolde',km:3.4,when:'Dec 2'},
-];
+/* ============ history & profile ============ */
 function renderHistory(){
-  const u=loadUser();
-  $('histSub').textContent=HIST.length+' trips';
-  $('histList').innerHTML=HIST.map(h=>`
-    <div class="hcard"><div class="hic">🚕</div>
-      <div class="ht"><b>${esc(h.from)} → ${esc(h.to)}</b><small>${h.km} km · ${h.d} · ${h.when}</small></div>
-      <div class="hp"><b>${h.fare} ETB</b><small>COMPLETED</small></div></div>`).join('');
+  const u=me();
+  const rides=DB.get('ag_rides',[]).filter(r=>r.customer.phone===u.phone);
+  $('histSub').textContent=rides.length+' trips';
+  $('histList').innerHTML=rides.length?rides.map(h=>`
+    <div class="hcard"><div class="hic"><svg class="ic" viewBox="0 0 24 24"><path d="M5 17h14M3 17v-5l2-6h14l2 6v5"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div>
+      <div class="ht"><b>${esc(h.from)} → ${esc(h.to)}</b><small>${h.km} km · ${esc(h.driver?h.driver.name:'—')} · ${h.when}</small></div>
+      <div class="hp"><b>${h.fare} ETB</b><small>${h.rating?'★ '+h.rating:'COMPLETED'}</small></div></div>`).join('')
+    :'<div class="bempty" style="padding:40px 0">No rides yet — book your first one from Home.</div>';
 }
 function renderProfile(){
-  const u=loadUser();if(!u)return;
+  const u=me();if(!u)return;
   $('pfAv').textContent=u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
   $('pfName').textContent=u.name;$('pfPhone').textContent='+251 '+u.phone;
-  $('pfRides').textContent=(u.rides||0)+HIST.length;$('pfSince').textContent=u.since;
+  $('pfRides').textContent=u.rides||0;$('pfSince').textContent=u.since;
 }
 
-/* ---------- boot ---------- */
+/* ============ boot ============ */
 renderOb();
 setTimeout(()=>{$('splash').classList.add('hide')},1500);
-const u0=loadUser();
+const u0=me();
 if(u0){go('scHome',{anim:'rtl'});setTimeout(initHome,200)}
 else go('scOnboard',{anim:'ltr'});
+syncRequest();
 </script>
 </body>
 </html>

@@ -5,48 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Addis Go — The 3 Apps</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
-:root{--brand:#00A884;--gold:#F5A623;--adm:#4A5A6A;--ink:#0B1F1A;--muted:#6B7A75;--line:#E7EFEB;--bg:#F4F8F6}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',system-ui,sans-serif;background:linear-gradient(160deg,#06251C 0%,#0B3B2E 40%,#00A884 130%);min-height:100vh;color:#fff;padding:24px 16px}
-.wrap{max-width:1000px;margin:0 auto}
-header{text-align:center;margin:30px 0 40px}
-header .lg{width:84px;height:84px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-header h1{font-size:clamp(28px,6vw,44px);font-weight:900;letter-spacing:-1px;margin:18px 0 8px}
-header p{color:rgba(255,255,255,.75);font-size:15px;max-width:560px;margin:0 auto}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-a.card{display:block;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:26px;color:#fff;text-decoration:none;transition:transform .25s, background .25s}
-a.card:hover{transform:translateY(-6px);background:rgba(255,255,255,.13)}
-a.card .ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:27px;margin-bottom:16px}
-.c1 .ic{background:linear-gradient(140deg,#00A884,#00C39A)}.c2 .ic{background:linear-gradient(140deg,#F5A623,#FFC95C)}.c3 .ic{background:linear-gradient(140deg,#4A5A6A,#6B7A8A)}
-a.card h2{font-size:21px;font-weight:800;letter-spacing:-.3px}
-a.card .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:8px;padding:3px 10px;margin:8px 0 12px}
-.c1 .tag{background:rgba(0,168,132,.3)}.c2 .tag{background:rgba(245,166,35,.3)}.c3 .tag{background:rgba(107,122,138,.4)}
-a.card p{color:rgba(255,255,255,.75);font-size:13.5px;line-height:1.6}
-a.card .go{margin-top:16px;font-weight:700;font-size:14px}
-footer{margin-top:44px;text-align:center;font-size:12px;color:rgba(255,255,255,.55)}
-@media(max-width:640px){body{padding:16px 10px}header{margin:14px 0 24px}}
+body{font-family:'Inter',system-ui,sans-serif;background:#06251C;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.logo{width:72px;height:72px;border-radius:22px;background:linear-gradient(140deg,#00A884,#00C39A);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+h1{font-size:clamp(26px,8vw,38px);font-weight:800;letter-spacing:-1px}
+.tag{color:#9ED8C7;font-size:14px;margin:8px 0 34px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:840px;width:100%}
+.card{display:block;background:#0B3D2F;border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:26px 22px;text-decoration:none;color:#fff;transition:transform .2s,border-color .2s;text-align:left}
+.card:hover{transform:translateY(-4px);border-color:#00C39A}
+.card .ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.card.c1 .ic{background:rgba(0,168,132,.22)}
+.card.c2 .ic{background:rgba(245,166,35,.22)}
+.card.c3 .ic{background:rgba(59,130,246,.22)}
+.card b{display:block;font-size:17px;margin-bottom:3px}
+.card small{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#9ED8C7;margin-bottom:8px}
+.card p{font-size:12.5px;color:#BFE6DA;line-height:1.55}
+.open{display:inline-block;margin-top:14px;font-size:13px;font-weight:700;color:#00C39A}
+.note{margin-top:30px;font-size:12px;color:#7FB8A5;max-width:560px;line-height:1.6}
 </style>
 </head>
-<body><div class="wrap">
-<header>
-  <div class="lg">🚕</div>
-  <h1>Addis Go</h1>
-  <p>Three separate apps, one platform. Each app is standalone — customers, drivers, and admins each get their own app.</p>
-</header>
+<body>
+<div class="logo"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-6h14l2 6v5M3 12h18"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div>
+<h1>Addis Go</h1>
+<div class="tag">Three apps, one real system — they talk to each other live</div>
 <div class="cards">
-  <a class="card c1" href="customer-app.html"><div class="ic">📱</div>
-    <h2>Customer App</h2><span class="tag">For riders</span>
-    <p>Search any place in Addis on a live map, offer your fare, watch drivers bid, track your ride live.</p>
-    <div class="go">Open customer app →</div></a>
-  <a class="card c2" href="driver-app.html"><div class="ic">🚗</div>
-    <h2>Driver App</h2><span class="tag">For drivers</span>
-    <p>Receive ride requests, place your bid, pick the smartest route considering traffic, earn 100% of the fare.</p>
-    <div class="go">Open driver app →</div></a>
-  <a class="card c3" href="admin-system.html"><div class="ic">🛡</div>
-    <h2>Admin System</h2><span class="tag">For your team</span>
-    <p>Approve drivers with AI-assisted verification, manage subscriptions, monitor live requests and trips.</p>
-    <div class="go">Open admin system →</div></a>
+  <a class="card c1" href="customer-app.html">
+    <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00C39A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg></div>
+    <small>FOR RIDERS</small><b>Customer App</b>
+    <p>Search any place in Addis on a live map, offer your fare, watch drivers bid, track your ride, chat with your driver.</p>
+    <span class="open">Open customer app →</span>
+  </a>
+  <a class="card c2" href="driver-app.html">
+    <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFC95C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M3 17v-5l2-6h14l2 6v5"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/></svg></div>
+    <small>FOR DRIVERS</small><b>Driver App</b>
+    <p>Register with documents and subscription payment, get approved, go online, bid on real requests, earn 100% of every fare.</p>
+    <span class="open">Open driver app →</span>
+  </a>
+  <a class="card c3" href="admin-system.html">
+    <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <small>FOR OPERATIONS</small><b>Admin System</b>
+    <p>Approve drivers with their payment screenshots, watch live requests and bids, see every trip and subscription.</p>
+    <span class="open">Open admin system →</span>
+  </a>
 </div>
-<footer>Addis Ababa · 2026 — the real mobile apps are the Flutter projects in apps/customer and apps/driver</footer>
-</div></body></html>
+<div class="note">All three run on one shared database — a request made in the customer app appears in the driver and admin apps instantly. Keep the tabs in the same browser. Admin login: admin@addisgo.et · addis2026</div>
+</body>
+</html>
