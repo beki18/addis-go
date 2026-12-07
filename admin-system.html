@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E293B">
+<title>Addis Go — Admin System</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --nav:#1E293B; --nav2:#334155; --accent:#3B82F6;
+  --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --bg:#F1F5F9; --card:#fff;
+  --ok:#00A884; --warn:#F5A623; --red:#E5484D;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+
+/* layout */
+.app{display:grid;grid-template-columns:228px 1fr;min-height:100vh}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+nav{background:var(--nav);color:#CBD5E1;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+@media(max-width:900px){nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}}
+nav .logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+nav .logo .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--accent),#60A5FA);display:flex;align-items:center;justify-content:center;font-size:19px}
+nav .logo b{color:#fff;font-size:15px;display:block}
+nav .logo small{font-size:10px;color:#7C8DA5}
+@media(max-width:900px){nav .logo{margin:0 10px 0 0}}
+nav .sect{font-size:10px;font-weight:700;letter-spacing:1.2px;color:#64748B;text-transform:uppercase;padding:12px 10px 6px}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;font-weight:600;font-size:13px;color:#B6C2D4;transition:.15s;border:0;background:none;width:100%;text-align:left;font-family:inherit}
+nav a:hover{background:var(--nav2);color:#fff}
+nav a.on{background:var(--accent);color:#fff;box-shadow:0 8px 20px -6px rgba(59,130,246,.5)}
+nav .foot{margin-top:auto;font-size:11px;color:#64748B;padding:10px}
+@media(max-width:900px){nav .sect,nav .foot{display:none}nav a{width:auto;padding:8px 13px}}
+
+main{padding:22px 26px;max-width:1200px;width:100%;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+header h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+header .sub{color:var(--muted);font-size:13px}
+header .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.ava{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,var(--accent),#60A5FA);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.live{display:flex;align-items:center;gap:6px;background:#ECFDF5;color:var(--ok);font-weight:700;font-size:11px;border-radius:8px;padding:5px 11px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+/* KPI cards */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.8px;margin:5px 0 2px}
+.kpi .d{font-size:11.5px;font-weight:700}
+.kpi .d.up{color:var(--ok)}.kpi .d.dn{color:var(--red)}
+.kpi .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-left:auto}
+.ic.b{background:#DBEAFE;color:#1D4ED8}.ic.g{background:#D1FAE5;color:var(--ok)}.ic.y{background:#FEF3C7;color:#B45309}.ic.r{background:#FEE2E2;color:var(--red)}
+
+/* panels */
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.panel h3{font-size:14px;font-weight:800;margin-bottom:3px}
+.panel .psub{font-size:12px;color:var(--muted);margin-bottom:14px}
+#map{height:280px;border-radius:12px;border:1px solid var(--line);z-index:0}
+.leaflet-control-attribution{font-size:8px !important}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--muted);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:#F8FAFC}
+.st{font-size:10px;font-weight:800;border-radius:7px;padding:3px 9px;display:inline-block}
+.st.ok{background:#D1FAE5;color:#047857}.st.warn{background:#FEF3C7;color:#B45309}
+.st.bad{background:#FEE2E2;color:#B91C1C}.st.info{background:#DBEAFE;color:#1D4ED8}
+.btn{border:0;border-radius:10px;padding:7px 14px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;transition:.15s}
+.btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--red);color:#fff}
+.btn.ghost{background:#F1F5F9;color:var(--ink)}
+.btn:hover{filter:brightness(1.08)}
+
+/* verification queue */
+.vq{display:flex;flex-direction:column;gap:10px}
+.vitem{display:flex;align-items:center;gap:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:13px;padding:12px}
+.vitem .ic{width:42px;height:42px;border-radius:12px;background:#E2E8F0;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.vitem .t{flex:1;min-width:0}
+.vitem .t b{font-size:13px;display:block}
+.vitem .t small{color:var(--muted);font-size:11px;display:block}
+.vitem .act{display:flex;gap:6px;flex:none}
+.vitem.decided .t b{text-decoration:line-through;color:var(--muted)}
+.aibadge{font-size:9.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px}
+.aibadge.pass{background:#D1FAE5;color:#047857}.aibadge.review{background:#FEF3C7;color:#B45309}
+
+/* charts */
+.bars{display:flex;align-items:flex-end;gap:7px;height:130px;padding-top:8px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bars .b i{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(to top,var(--accent),#60A5FA);min-height:6px;transition:height .6s}
+.bars .b.alt i{background:linear-gradient(to top,#0EA5E9,#7DD3FC)}
+.bars .b span{font-size:10px;color:var(--muted);font-weight:600}
+.bars .b em{font-size:10px;font-weight:700;color:var(--ink);font-style:normal}
+
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);font-family:inherit}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.subs-chart{display:flex;flex-direction:column;gap:9px}
+.srow{display:flex;align-items:center;gap:10px;font-size:12px}
+.srow .nm{width:90px;font-weight:600;color:var(--muted);flex:none}
+.srow .bar{flex:1;height:22px;background:#F1F5F9;border-radius:6px;overflow:hidden}
+.srow .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),#60A5FA)}
+.srow .v{width:70px;text-align:right;font-weight:700;font-size:12px;flex:none}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <div class="logo"><div class="lg">🛡</div><div><b>Addis Go</b><small>Admin System</small></div></div>
+  <div class="sect">Overview</div>
+  <a class="on" data-v="dash" onclick="go('dash')">📊 Dashboard</a>
+  <a data-v="verify" onclick="go('verify')">✅ Verification</a>
+  <a data-v="subs" onclick="go('subs')">💳 Subscriptions</a>
+  <a data-v="req" onclick="go('req')">🔔 Live Requests</a>
+  <a data-v="trips" onclick="go('trips')">🧾 Trips</a>
+  <a data-v="drivers" onclick="go('drivers')">👥 Drivers</a>
+  <div class="foot">v2.1 · Addis Ababa<br>© 2026 Addis Go</div>
+</nav>
+<main>
+  <header>
+    <div><h1 id="pgTitle">Dashboard</h1><div class="sub" id="pgSub">Real-time overview of the Addis Go platform</div></div>
+    <div class="right"><div class="live"><i></i> LIVE</div><div class="ava">AD</div></div>
+  </header>
+  <div id="view"></div>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================== mock platform data (in production these come from the backend API) ================== */
+const DATA={
+  kpis:{requests:128,trips:112,drivers:87,online:34,verif:3,subs:64},
+  drivers:[
+    {name:'Kebede Wolde',car:'Toyota Vitz',plate:'3 AA 24-680',rating:4.9,trips:214,sub:'3 months',status:'online',verified:1},
+    {name:'Abebe Tsegaye',car:'Toyota Corolla',plate:'2 AA 33-456',rating:4.8,trips:187,sub:'6 months',status:'online',verified:1},
+    {name:'Mulugeta A.',car:'Suzuki Dzire',plate:'1 AA 90-210',rating:4.7,trips:96,sub:'1 month',status:'offline',verified:1},
+    {name:'Sara M.',car:'Suzuki Dzire',plate:'1 AA 90-210',rating:0,trips:0,sub:'—',status:'pending',verified:0},
+    {name:'Dawit K.',car:'Hyundai Accent',plate:'3 AA 11-876',rating:0,trips:0,sub:'—',status:'pending',verified:0},
+  ],
+  vqueue:[
+    {name:'Abebe T.',doc:'Toyota Corolla · plate + licence uploaded',ai:'pass',score:96},
+    {name:'Sara M.',doc:'Suzuki Dzire · plate photo unclear',ai:'review',score:61},
+    {name:'Dawit K.',doc:'Hyundai Accent · all documents complete',ai:'pass',score:94},
+  ],
+  subs:[
+    {d:'Kebede Wolde',plan:'3 months',amt:900,method:'telebirr',exp:'Mar 2027'},
+    {d:'Abebe Tsegaye',plan:'6 months',amt:1500,method:'CBE Birr',exp:'Jun 2027'},
+    {d:'Tesfaye G.',plan:'1 month',amt:350,method:'cash',exp:'Jan 2027'},
+    {d:'Mulugeta A.',plan:'1 month',amt:350,method:'telebirr',exp:'Jan 2027'},
+  ],
+  trips:[
+    {from:'Noah Green Park',to:'Skylight Hotel',fare:520,d:'Kebede Wolde',km:5.8,when:'09:12'},
+    {from:'Bole Medhanialem',to:'Merkato',fare:410,d:'Abebe Tsegaye',km:6.6,when:'08:47'},
+    {from:'Megenagna',to:'Piassa',fare:330,d:'Mulugeta A.',km:5.1,when:'08:31'},
+    {from:'Edna Mall',to:'Friendship Center',fare:210,d:'Kebede Wolde',km:3.4,when:'07:58'},
+  ],
+  weekTrips:[{d:'Mon',v:71},{d:'Tue',v:68},{d:'Wed',v:84},{d:'Thu',v:79},{d:'Fri',v:103},{d:'Sat',v:118},{d:'Sun',v:92}],
+};
+let decided={};
+let cur='dash',map,layers;
+
+function go(v){
+  cur=v;
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  const titles={dash:['Dashboard','Real-time overview of the Addis Go platform'],
+    verify:['Driver Verification','Fayda ID + vehicle documents — AI-reviewed queue'],
+    subs:['Subscriptions','Driver plans — drivers keep 100% of every fare'],
+    req:['Live Requests','Ride requests happening right now'],
+    trips:['Trips','Completed trips today'],
+    drivers:['Drivers','All registered drivers']};
+  $('pgTitle').textContent=titles[v][0];$('pgSub').textContent=titles[v][1];
+  render();
+}
+
+function kpi(l,v,d,ic,cl){return `<div class="kpi"><div class="l">${l}<div class="ic ${cl}">${ic}</div></div>
+  <div class="v">${v}</div><div class="d ${d.startsWith('-')?'dn':'up'}">${d}</div></div>`}
+
+function render(){
+  map=null; // detach old
+  const v=$('view');
+  if(cur==='dash'){
+    v.innerHTML=`
+    <div class="kpis">
+      ${kpi('Requests today',DATA.kpis.requests,'+18%','🔔','b')}
+      ${kpi('Trips today',DATA.kpis.trips,'+12%','🚕','g')}
+      ${kpi('Drivers online',DATA.kpis.online,'+9%','👥','y')}
+      ${kpi('Pending verification',DATA.kpis.verif,DATA.kpis.verif+' waiting','⏳','r')}
+    </div>
+    <div class="grid">
+      <div class="panel"><h3>Live operations map</h3><div class="psub">Active pickups & drop-offs across Addis Ababa</div>
+        <div id="map"></div></div>
+      <div class="panel"><h3>Trips this week</h3><div class="psub">Completed rides per day</div>
+        <div class="bars">${DATA.weekTrips.map(w=>`<div class="b"><em>${w.v}</em><i style="height:${w.v/1.4}px"></i><span>${w.d}</span></div>`).join('')}</div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <h3 style="margin-bottom:10px">Revenue split</h3>
+          <div class="subs-chart">
+            <div class="srow"><div class="nm">Drivers</div><div class="bar"><i style="width:100%"></i></div><div class="v">100%</div></div>
+            <div class="srow"><div class="nm">Platform</div><div class="bar"><i style="width:0%"></i></div><div class="v">0%</div></div>
+          </div>
+          <div class="psub" style="margin-top:8px">Business model: driver subscriptions only — zero commission.</div>
+        </div></div>
+    </div>
+    <div class="panel"><h3>Recent trips</h3><div class="psub">Latest completed rides</div>${tripsTable(4)}</div>`;
+    setTimeout(()=>initMap(),60);
+  }
+  else if(cur==='verify'){
+    v.innerHTML=`<div class="panel">
+      <h3>Verification queue</h3><div class="psub">Fayda national ID + driving licence + vehicle photos — AI pre-check, human approve</div>
+      <div class="vq">${DATA.vqueue.map((r,i)=>item(r,i)).join('')}</div></div>`;
+  }
+  else if(cur==='subs'){
+    v.innerHTML=`<div class="panel"><h3>Active subscriptions</h3>
+      <div class="psub">${DATA.subs.length} active · ${DATA.subs.reduce((a,s)=>a+s.amt,0).toLocaleString()} ETB collected this cycle</div>
+      <table><tr><th>Driver</th><th>Plan</th><th>Amount</th><th>Method</th><th>Expires</th><th>Status</th></tr>
+      ${DATA.subs.map(s=>`<tr><td><b>${esc(s.d)}</b></td><td>${s.plan}</td><td><b>${s.amt} ETB</b></td><td>${s.method}</td><td>${s.exp}</td>
+        <td><span class="st ok">ACTIVE</span></td></tr>`).join('')}</table></div>`;
+  }
+  else if(cur==='req'){
+    v.innerHTML=`<div class="panel"><h3>Live requests right now</h3>
+      <div class="psub">Requests are map coordinates — customers search any place in Addis, not a fixed list</div>
+      <table><tr><th>From → To</th><th>Distance</th><th>Est. fare</th><th>Bids</th><th>Status</th></tr>
+      <tr><td><b>Noah Green Park → Skylight Hotel</b></td><td>5.8 km</td><td>~540 ETB</td><td>3 drivers bidding</td><td><span class="st info">SEARCHING</span></td></tr>
+      <tr><td><b>Megenagna → Piassa</b></td><td>5.1 km</td><td>~490 ETB</td><td>2 drivers</td><td><span class="st info">SEARCHING</span></td></tr>
+      <tr><td><b>Edna Mall → Friendship Center</b></td><td>3.4 km</td><td>~370 ETB</td><td>accepted 210 ETB</td><td><span class="st ok">MATCHED</span></td></tr>
+      </table></div>`;
+  }
+  else if(cur==='trips'){
+    v.innerHTML=`<div class="panel"><h3>Completed trips</h3>
+      <div class="psub">${DATA.trips.length} trips today · ${DATA.trips.reduce((a,t)=>a+t.fare,0)} ETB total fares (100% to drivers)</div>
+      ${tripsTable(99)}</div>`;
+  }
+  else if(cur==='drivers'){
+    v.innerHTML=`<div class="panel"><h3>All drivers</h3><div class="psub">${DATA.drivers.length} registered</div>
+      <table><tr><th>Driver</th><th>Vehicle</th><th>Rating</th><th>Trips</th><th>Subscription</th><th>Status</th></tr>
+      ${DATA.drivers.map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.car)} · ${esc(d.plate)}</td>
+        <td>${d.rating?'★ '+d.rating:'—'}</td><td>${d.trips}</td><td>${d.sub}</td>
+        <td><span class="st ${d.status==='online'?'ok':d.status==='pending'?'warn':'info'}">${d.status.toUpperCase()}</span></td></tr>`).join('')}
+      </table></div>`;
+  }
+}
+function tripsTable(n){
+  return `<table><tr><th>Time</th><th>Route</th><th>Driver</th><th>Distance</th><th>Fare</th></tr>
+  ${DATA.trips.slice(0,n).map(t=>`<tr><td>${t.when}</td><td><b>${esc(t.from)} → ${esc(t.to)}</b></td>
+    <td>${esc(t.d)}</td><td>${t.km} km</td><td><b>${t.fare} ETB</b></td></tr>`).join('')}</table>`;
+}
+function item(r,i){
+  if(decided[i])return `<div class="vitem decided"><div class="ic">✅</div>
+    <div class="t"><b>${esc(r.name)}</b><small>Decision: ${decided[i]==='ok'?'approved':'rejected'}</small></div>
+    <span class="st ${decided[i]==='ok'?'ok':'bad'}">${decided[i]==='ok'?'APPROVED':'REJECTED'}</span></div>`;
+  return `<div class="vitem"><div class="ic">📄</div>
+    <div class="t"><b>${esc(r.name)}<span class="aibadge ${r.ai}">AI ${r.ai.toUpperCase()} ${r.score}%</span></b>
+    <small>${esc(r.doc)}</small></div>
+    <div class="act"><button class="btn ok" onclick="dec(${i},'ok')">Approve</button>
+    <button class="btn bad" onclick="dec(${i},'no')">Reject</button></div></div>`;
+}
+function dec(i,v){decided[i]=v;render();}
+
+/* live map with active points */
+function initMap(){
+  map=L.map('map',{zoomControl:false,attributionControl:false}).setView([9.02,38.78],12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'©OSM'}).addTo(map);
+  if(layers)layers.remove();layers=L.layerGroup().addTo(map);
+  const pts=[[9.033,38.804,'A'],[9.0214,38.7648,'B'],[9.019,38.8245,'A'],[9.035,38.7495,'B'],[9.006,38.792,'A'],[9.033,38.7365,'B']];
+  pts.forEach(([la,ln,t])=>L.marker([la,ln],{icon:L.divIcon({className:'',html:
+    `<div style="width:22px;height:22px;border-radius:50%;background:${t==='A'?'#00A884':'#E5484D'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">${t}</div>`,iconSize:[22,22],iconAnchor:[11,11]})}).addTo(layers));
+  L.polyline([[9.033,38.804],[9.0214,38.7648]],{color:'#3B82F6',weight:3}).addTo(layers);
+  L.polyline([[9.019,38.8245],[9.035,38.7495]],{color:'#3B82F6',weight:3}).addTo(layers);
+  window.addEventListener('resize',()=>map&&map.invalidateSize());
+}
+go('dash');
+</script>
+</body>
+</html>

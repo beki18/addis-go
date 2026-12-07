@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addis Go — The 3 Apps</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+:root{--brand:#00A884;--gold:#F5A623;--adm:#4A5A6A;--ink:#0B1F1A;--muted:#6B7A75;--line:#E7EFEB;--bg:#F4F8F6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:linear-gradient(160deg,#06251C 0%,#0B3B2E 40%,#00A884 130%);min-height:100vh;color:#fff;padding:24px 16px}
+.wrap{max-width:1000px;margin:0 auto}
+header{text-align:center;margin:30px 0 40px}
+header .lg{width:84px;height:84px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+header h1{font-size:clamp(28px,6vw,44px);font-weight:900;letter-spacing:-1px;margin:18px 0 8px}
+header p{color:rgba(255,255,255,.75);font-size:15px;max-width:560px;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+a.card{display:block;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:26px;color:#fff;text-decoration:none;transition:transform .25s, background .25s}
+a.card:hover{transform:translateY(-6px);background:rgba(255,255,255,.13)}
+a.card .ic{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:27px;margin-bottom:16px}
+.c1 .ic{background:linear-gradient(140deg,#00A884,#00C39A)}.c2 .ic{background:linear-gradient(140deg,#F5A623,#FFC95C)}.c3 .ic{background:linear-gradient(140deg,#4A5A6A,#6B7A8A)}
+a.card h2{font-size:21px;font-weight:800;letter-spacing:-.3px}
+a.card .tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border-radius:8px;padding:3px 10px;margin:8px 0 12px}
+.c1 .tag{background:rgba(0,168,132,.3)}.c2 .tag{background:rgba(245,166,35,.3)}.c3 .tag{background:rgba(107,122,138,.4)}
+a.card p{color:rgba(255,255,255,.75);font-size:13.5px;line-height:1.6}
+a.card .go{margin-top:16px;font-weight:700;font-size:14px}
+footer{margin-top:44px;text-align:center;font-size:12px;color:rgba(255,255,255,.55)}
+@media(max-width:640px){body{padding:16px 10px}header{margin:14px 0 24px}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <div class="lg">🚕</div>
+  <h1>Addis Go</h1>
+  <p>Three separate apps, one platform. Each app is standalone — customers, drivers, and admins each get their own app.</p>
+</header>
+<div class="cards">
+  <a class="card c1" href="customer-app.html"><div class="ic">📱</div>
+    <h2>Customer App</h2><span class="tag">For riders</span>
+    <p>Search any place in Addis on a live map, offer your fare, watch drivers bid, track your ride live.</p>
+    <div class="go">Open customer app →</div></a>
+  <a class="card c2" href="driver-app.html"><div class="ic">🚗</div>
+    <h2>Driver App</h2><span class="tag">For drivers</span>
+    <p>Receive ride requests, place your bid, pick the smartest route considering traffic, earn 100% of the fare.</p>
+    <div class="go">Open driver app →</div></a>
+  <a class="card c3" href="admin-system.html"><div class="ic">🛡</div>
+    <h2>Admin System</h2><span class="tag">For your team</span>
+    <p>Approve drivers with AI-assisted verification, manage subscriptions, monitor live requests and trips.</p>
+    <div class="go">Open admin system →</div></a>
+</div>
+<footer>Addis Ababa · 2026 — the real mobile apps are the Flutter projects in apps/customer and apps/driver</footer>
+</div></body></html>

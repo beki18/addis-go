@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2A38">
+<title>Addis Go — Driver</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --gold:#F5A623; --gold2:#FFC95C; --goldDark:#B36F0A;
+  --ink:#1B2A38; --muted:#68758A; --line:#E5EAF0; --bg:#F3F6FA; --card:#fff;
+  --ok:#00A884; --red:#E5484D;
+  --r:18px; --shadow:0 12px 40px -12px rgba(27,42,56,.16); --shadow-sm:0 2px 10px rgba(27,42,56,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;background:#101A26;color:var(--ink);font-size:15px;line-height:1.5;overflow:hidden}
+
+#shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 80% -10%, #1E3242 0%, #101A26 60%)}
+#phone{position:relative;width:100%;max-width:430px;height:100%;max-height:920px;background:var(--bg);border-radius:36px;overflow:hidden;
+  box-shadow:0 40px 100px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06);display:flex;flex-direction:column}
+@media(max-width:480px){#shell{background:var(--bg)}#phone{max-width:100%;height:100%;border-radius:0;box-shadow:none}}
+
+/* splash */
+#splash{position:absolute;inset:0;z-index:60;background:linear-gradient(150deg,#B36F0A,#F5A623 60%,#FFC95C);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:.5s}
+#splash.hide{opacity:0;visibility:hidden}
+#splash .logo{width:92px;height:92px;border-radius:28px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+#splash h1{color:#fff;font-weight:800;font-size:29px;letter-spacing:-.5px}
+#splash p{color:rgba(255,255,255,.78);font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* map fills top area */
+#map{position:absolute;inset:0;z-index:1}
+.leaflet-control-attribution{font-size:8px !important}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.pin>span{transform:rotate(45deg);color:#fff;font-size:12px;font-weight:800}
+.pin.a{background:var(--ok)}.pin.b{background:var(--red)}
+.car-ic{font-size:22px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.route-line{stroke-dasharray:1000;animation:dash 60s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-2000}}
+
+/* status bar */
+.statusbar{position:relative;z-index:30;display:flex;align-items:center;gap:10px;padding:14px 18px 10px;background:linear-gradient(to bottom,rgba(255,255,255,.96),rgba(255,255,255,.85));backdrop-filter:blur(10px)}
+.brand .lg{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 6px 16px rgba(245,166,35,.35)}
+.brand b{font-size:15px;font-weight:800}
+.brand small{display:block;color:var(--muted);font-weight:500;font-size:10px}
+.sb-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.onoff{display:flex;align-items:center;gap:7px;background:#EDF3F0;border-radius:20px;padding:5px 12px 5px 7px;cursor:pointer;transition:.2s}
+.onoff.on{background:#DFF4EC}
+.onoff .dot{width:8px;height:8px;border-radius:50%;background:#B5C2BE;transition:.2s}
+.onoff.on .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(0,168,132,.18)}
+.onoff small{font-size:11px;font-weight:700;color:var(--muted)}
+.onoff.on small{color:var(--ok)}
+
+/* sheets */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(27,42,56,.18);padding:8px 20px 26px;transition:transform .45s cubic-bezier(.3,1.2,.4,1);max-height:78%;overflow-y:auto}
+.sheet.hidden{transform:translateY(115%);pointer-events:none}
+.grab{width:44px;height:5px;border-radius:3px;background:#DCE3EA;margin:6px auto 14px}
+.sheet h2{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px}
+
+/* profile card */
+.prof{background:linear-gradient(140deg,#1E3242,#2A4154);border-radius:20px;padding:16px;color:#fff;margin-bottom:12px;position:relative;overflow:hidden}
+.prof::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,166,35,.25),transparent 65%);top:-100px;right:-50px}
+.prof .row{display:flex;align-items:center;gap:12px}
+.prof .av{width:50px;height:50px;border-radius:16px;background:linear-gradient(140deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.prof b{font-size:16px}
+.prof .st{color:#FFC95C;font-size:12px;font-weight:700}
+.prof p{font-size:12px;color:#A9BACB}
+.badges{display:flex;gap:6px;margin-top:10px}
+.badges span{font-size:10px;font-weight:700;border-radius:7px;padding:3px 8px;background:rgba(255,255,255,.12);color:#CFE0EA}
+.badges span.g{background:rgba(245,166,35,.25);color:#FFD98F}
+
+/* earnings */
+.earn{display:flex;gap:10px;margin-bottom:12px}
+.earn .e{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow-sm)}
+.earn .e small{display:block;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.earn .e b{font-size:19px;font-weight:800;letter-spacing:-.4px}
+.earn .e b.gold{color:var(--goldDark)}
+.earn .e p{font-size:10.5px;color:var(--ok);font-weight:700}
+
+/* request card */
+.req{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow-sm);animation:slideIn .45s cubic-bezier(.2,1.2,.4,1)}
+@keyframes slideIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.req .rt{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.req .rt .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.req .rt .dot.a{background:var(--ok)}.req .rt .dot.b{background:var(--red)}
+.req .rt b{font-size:13.5px}
+.req .meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.req .meta span{font-size:11px;background:#F1F5F9;border-radius:8px;padding:4px 9px;font-weight:600;color:var(--muted)}
+.req .meta span.warn{background:#FFF3DC;color:#9A6B0F}
+.offer-row{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(140deg,#263A4C,#31465A);border-radius:15px;padding:12px 14px;color:#fff;margin-bottom:12px}
+.offer-row .l small{display:block;font-size:10px;color:#9DB2C5;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.offer-row .l b{font-size:20px;font-weight:800}
+.offer-row .r{text-align:right;font-size:11px;color:#9DB2C5;font-weight:600}
+.offer-row .r b{display:block;color:var(--gold2);font-size:15px}
+
+/* slider */
+.slider-wrap{margin:12px 0 14px}
+.slider-wrap .lbl{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.slider-wrap .lbl b{color:var(--ink);font-size:13px}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:4px;background:#E5EAF0;outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--gold);border:5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:grab}
+.btn{width:100%;border:0;border-radius:16px;padding:15px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;letter-spacing:-.2px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#4A3205;box-shadow:0 14px 30px -8px rgba(245,166,35,.5)}
+.btn.dark{background:linear-gradient(135deg,#263A4C,#31465A);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ok{background:linear-gradient(135deg,#00A884,#00C39A);color:#fff;box-shadow:0 14px 30px -8px rgba(0,168,132,.5)}
+
+/* route options */
+.ropt{display:flex;align-items:center;gap:11px;border:1.5px solid var(--line);border-radius:16px;padding:12px;margin-bottom:9px;cursor:pointer;background:#fff;transition:.15s}
+.ropt.sel{border-color:var(--gold);background:#FFF9EE;box-shadow:0 8px 20px -8px rgba(245,166,35,.35)}
+.ropt .ic{width:38px;height:38px;border-radius:12px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.ropt.sel .ic{background:var(--gold)}
+.ropt .t{flex:1;min-width:0}
+.ropt .t b{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ropt .t p{font-size:11.5px;color:var(--muted)}
+.ropt .t .rec{font-size:9.5px;background:var(--ok);color:#fff;border-radius:6px;padding:1px 7px;font-weight:700}
+.ropt .t .cong{font-size:10.5px;color:#B3640A;font-weight:700;margin-top:2px}
+.ropt .ck{width:22px;height:22px;border-radius:50%;border:2px solid #CBD5DF;flex:none}
+.ropt.sel .ck{border-color:var(--gold);background:var(--gold)}
+.ropt.sel .ck::after{content:'✓';color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:800;height:18px}
+
+/* toast */
+#toast{position:absolute;bottom:100px;left:50%;transform:translate(-50%,10px);background:#1B2A38;color:#fff;border-radius:14px;padding:10px 18px;font-size:13px;font-weight:600;z-index:50;opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:85%;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* active ride */
+.livebadge{display:inline-flex;align-items:center;gap:6px;background:#FDE8E8;color:#B3261E;font-size:10px;font-weight:800;border-radius:8px;padding:3px 9px}
+.livebadge i{width:7px;height:7px;border-radius:50%;background:#E5484D;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.pintrip{background:#FFF6E3;border:1.5px solid #F2DCA6;border-radius:14px;padding:9px;text-align:center;margin:10px 0}
+.pintrip small{color:#9A6B0F;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pintrip b{font-size:26px;font-weight:800;letter-spacing:5px;color:#7A5307}
+.eta-row{display:flex;gap:9px;margin-bottom:12px}
+.eta{flex:1;background:#F1F5F9;border-radius:13px;padding:9px;text-align:center}
+.eta small{display:block;font-size:9.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.eta b{font-size:15px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="shell"><div id="phone">
+  <div id="map"></div>
+
+  <div class="statusbar">
+    <div class="brand"><div class="lg">🚗</div><div><b>Addis Go Driver</b><small>Kebede W. · ★ 4.9</small></div></div>
+    <div class="sb-actions">
+      <div class="onoff on" id="onoff" onclick="toggleOnline()"><div class="dot"></div><small>ONLINE</small></div>
+    </div>
+  </div>
+
+  <!-- HOME SHEET -->
+  <div class="sheet" id="shHome">
+    <div class="grab"></div>
+    <div class="prof">
+      <div class="row">
+        <div class="av">KW</div>
+        <div style="flex:1;min-width:0"><b>Kebede Wolde</b><div class="st">★ 4.9 · 214 trips</div><p>Toyota Vitz · Silver · 3 AA 24-680</p></div>
+      </div>
+      <div class="badges"><span class="g">✓ Verified</span><span>Subscription: 3 months (active)</span><span>0 ETB commission</span></div>
+    </div>
+    <div class="earn">
+      <div class="e"><small>Today</small><b class="gold">1,240 ETB</b><p>+12% vs avg</p></div>
+      <div class="e"><small>This week</small><b>6,850 ETB</b><p>38 trips</p></div>
+      <div class="e"><small>Trips</small><b>214</b><p>★ 4.9 rating</p></div>
+    </div>
+    <h2 style="margin:4px 0 10px">Ride requests</h2>
+    <div class="sub" id="waitTxt" style="margin-bottom:8px">Waiting for requests near you…</div>
+    <div id="reqArea"></div>
+  </div>
+
+  <!-- BID SHEET -->
+  <div class="sheet hidden" id="shBid">
+    <div class="grab"></div>
+    <div style="display:flex;align-items:center;margin-bottom:12px"><h2 style="flex:1">New ride request</h2><div class="livebadge" style="border:0"><i></i>LIVE</div></div>
+    <div class="req" style="margin-bottom:12px">
+      <div class="rt"><div class="dot a"></div><b id="reqFrom">—</b></div>
+      <div class="rt"><div class="dot b"></div><b id="reqTo">—</b></div>
+      <div class="meta">
+        <span id="reqKm">— km</span><span id="reqMin">— min</span><span id="reqPick">pickup ~— km</span>
+        <span id="reqTr">normal traffic</span><span id="reqPeak"></span>
+      </div>
+      <div class="offer-row">
+        <div class="l"><small>Customer offers</small><b id="reqOffer">— ETB</b></div>
+        <div class="r"><small>platform est.</small><b id="reqEst">— ETB</b></div>
+      </div>
+    </div>
+    <div class="slider-wrap">
+      <div class="lbl"><span>Your bid (ETB)</span><b id="bidVal">—</b></div>
+      <input type="range" id="bidSlider" oninput="onBid(this.value)">
+    </div>
+    <button class="btn gold" onclick="placeBid()">Place my bid</button>
+    <button class="btn sec" onclick="decline()" style="margin-top:8px">Decline request</button>
+    <div id="bidPlaced" style="display:none;text-align:center;font-size:12px;color:var(--muted);margin-top:10px">✓ Bid placed — customer sees it live. Waiting for their choice…</div>
+  </div>
+
+  <!-- ACTIVE RIDE SHEET -->
+  <div class="sheet hidden" id="shRide">
+    <div class="grab"></div>
+    <div style="display:flex;align-items:center;margin-bottom:10px"><h2 style="flex:1">Ride in progress</h2><div class="livebadge" style="border:0"><i></i>LIVE</div></div>
+    <div class="eta-row">
+      <div class="eta"><small>Agreed</small><b id="acFare">—</b></div>
+      <div class="eta"><small>Distance</small><b id="acKm">—</b></div>
+      <div class="eta"><small>Eta dest.</small><b id="acEta">—</b></div>
+    </div>
+    <div class="pintrip"><small>Customer PIN</small><b id="acPin">—</b></div>
+    <h2 style="font-size:15px;margin:8px 0 10px">Route — pick considering traffic</h2>
+    <div id="ropts"></div>
+    <button class="btn ok" onclick="completeRide()" style="margin-top:6px">✓ Complete ride</button>
+    <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px">Fare goes 100% to you — 0 ETB commission.</div>
+  </div>
+
+  <!-- DONE SHEET -->
+  <div class="sheet hidden" id="shDone">
+    <div class="grab"></div>
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:44px">🎉</div>
+      <h2>Trip completed!</h2>
+      <div class="sub" id="doneRoute" style="margin-top:4px"></div>
+      <div class="earn" style="text-align:left;margin-top:16px">
+        <div class="e"><small>You earned</small><b class="gold" id="doneFare">—</b><p>100% — 0 commission</p></div>
+        <div class="e"><small>Today total</small><b id="doneToday">—</b><p>after this trip</p></div>
+      </div>
+      <button class="btn gold" onclick="backHome()" style="margin-top:8px">Back online →</button>
+    </div>
+  </div>
+
+  <div id="splash"><div class="logo">🚗</div><h1>Addis Go Driver</h1><p>Earn on your terms</p></div>
+  <div id="toast"></div>
+</div></div>
+
+<script>
+/* ================== state ================== */
+const S={online:true,req:null,bid:0,phase:'home',myBid:null,options:[],selRoute:0,pin:null,todayBase:1240};
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isPeak=()=>{const h=(new Date().getHours()+3)%24;return(h>=7&&h<=9)||(h>=17&&h<=19)};
+const fare=km=>Math.round((130+72*km)/10)*10;
+
+/* ================== map ================== */
+let map,layers,carMk;
+map=L.map('map',{zoomControl:false,attributionControl:false}).setView([9.03,38.79],13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'©OSM'}).addTo(map);
+function mkIcon(h,c){return L.divIcon({className:'',html:`<div class="${c}">${h}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}
+const carIcon=L.divIcon({className:'',html:'<div class="car-ic">🚗</div>',iconSize:[24,24],iconAnchor:[12,12]});
+// driver's own car sits near map center until a ride
+let myPos=[9.032,38.801];
+function draw(){
+  if(layers)layers.remove();layers=L.layerGroup().addTo(map);
+  if(S.req&&S.req.from)L.marker([S.req.from.lat,S.req.from.lng],{icon:mkIcon('<span>A</span>','pin a')}).addTo(layers);
+  if(S.req&&S.req.to)L.marker([S.req.to.lat,S.req.to.lng],{icon:mkIcon('<span>B</span>','pin b')}).addTo(layers);
+  (S.options||[]).forEach((o,i)=>L.polyline(o.line,{color:i===S.selRoute?'#F5A623':'#B7C4CB',weight:i===S.selRoute?6:3,opacity:i===S.selRoute?1:.6,className:i===S.selRoute?'route-line':''}).addTo(layers));
+  if(S.phase==='tracking'&&S.driverRoutePos)L.marker(S.driverRoutePos,{icon:carIcon}).addTo(layers);
+  else L.marker(myPos,{icon:carIcon}).addTo(layers);
+  if(S.req&&S.req.from&&S.req.to)map.fitBounds(L.latLngBounds([[S.req.from.lat,S.req.from.lng],[S.req.to.lat,S.req.to.lng]]).pad(.25));
+}
+window.addEventListener('resize',()=>map.invalidateSize());
+
+/* ================== sheets ================== */
+function showSheet(id){['shHome','shBid','shRide','shDone'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function toggleOnline(){
+  S.online=!S.online;
+  const o=$('onoff');o.classList.toggle('on',S.online);
+  o.querySelector('small').textContent=S.online?'ONLINE':'OFFLINE';
+  toast(S.online?'You are online — receiving requests':'You are offline');
+  if(!S.online&&S.phase==='home'){$('waitTxt').textContent='You are offline.';$('reqArea').innerHTML=''}
+  if(S.online&&S.phase==='home'){$('waitTxt').textContent='Waiting for requests near you…'}
+}
+
+/* ================== incoming request (simulates the customer app sending one) ================== */
+const FROM={name:'Noah Green Park',addr:'Yeka',lat:9.033,lng:38.804};
+const TO={name:'Skylight Hotel',addr:'Kazanchis',lat:9.0214,lng:38.7648};
+let demoTimer=null;
+function armDemo(){
+  clearTimeout(demoTimer);
+  if(S.phase==='home'&&S.online){
+    demoTimer=setTimeout(()=>{
+      if(S.phase!=='home'||!S.online)return;
+      simulateRequest();
+    },4000);
+  }
+}
+async function simulateRequest(){
+  S.phase='bid';
+  toast('🔔 New ride request!');
+  S.req={from:FROM,to:TO,offer:0,est:0,pickup:1.2};
+  // compute real routes
+  S.options=await routeOptions(FROM,TO);
+  const best=S.options.find(o=>o.rec)||S.options[0];
+  S.req.km=best.km;S.req.minutes=best.minutes;S.req.est=fare(best.km);S.req.offer=S.req.est;
+  // fill UI
+  $('reqFrom').textContent=FROM.name;$('reqTo').textContent=TO.name;
+  $('reqKm').textContent=S.req.km+' km';$('reqMin').textContent=S.req.minutes+' min';
+  $('reqPick').textContent='pickup ~1.2 km';
+  const peak=isPeak();
+  $('reqTr').textContent=peak?'⚠️ peak traffic':'normal traffic';
+  $('reqPeak').textContent=peak?'now':'';
+  $('reqOffer').textContent=S.req.offer+' ETB';$('reqEst').textContent=S.req.est+' ETB';
+  const lo=Math.round(S.req.offer*.6),hi=Math.round(S.req.est*1.25);
+  const sl=$('bidSlider');sl.min=lo;sl.max=hi;sl.value=S.req.offer;
+  onBid(S.req.offer);
+  $('bidPlaced').style.display='none';
+  showSheet('shBid');draw();
+}
+function onBid(v){S.myBid=+v;$('bidVal').textContent=v+' ETB'}
+function placeBid(){
+  $('bidPlaced').style.display='block';
+  toast('Bid placed: '+S.myBid+' ETB');
+  // customer accepts after a moment
+  setTimeout(()=>{ if(S.phase==='bid'){assigned()} },2200);
+}
+function decline(){toast('Request declined');backHome()}
+function assigned(){
+  S.phase='tracking';
+  S.pin=String(Math.floor(1000+Math.random()*9000));
+  $('acFare').textContent=S.myBid+' ETB';
+  $('acKm').textContent=S.req.km+' km';
+  $('acEta').textContent=Math.max(2,Math.round(S.req.minutes*.7))+' min';
+  $('acPin').textContent=S.pin;
+  S.selRoute=0;
+  renderRoutes();
+  showSheet('shRide');
+  startTrip();
+  toast('🎉 Customer accepted your bid');
+}
+function renderRoutes(){
+  $('ropts').innerHTML=S.options.map((o,i)=>`
+    <div class="ropt ${i===S.selRoute?'sel':''}" onclick="S.selRoute=${i};renderRoutes();draw()">
+      <div class="ic">${o.rec?'⭐':'🛣'}</div>
+      <div class="t"><b>${esc(o.label)} ${o.rec?'<span class="rec">recommended</span>':''}</b>
+        <p>${o.km} km · ${o.minutes} min · est ${fare(o.km)} ETB</p>
+        ${o.cong>0.3?'<div class="cong">⚠️ congested now — consider another route</div>':''}
+      </div>
+      <div class="ck"></div>
+    </div>`).join('');
+}
+
+/* ================== live routing ================== */
+async function osrm(coords){
+  const c=new AbortController();setTimeout(()=>c.abort(),7000);
+  const url=`https://router.project-osrm.org/route/v1/driving/${coords.map(p=>`${p[1]},${p[0]}`).join(';')}?overview=full&geometries=geojson`;
+  const r=await fetch(url,{signal:c.signal});const j=await r.json();
+  if(j.code!=='Ok')throw 0;
+  const rt=j.routes[0];
+  return{km:rt.distance/1000,minutes:rt.duration/60,line:rt.geometry.coordinates.map(x=>[x[1],x[0]])};
+}
+const RING=[9.0095,38.7905],CENTER=[9.010,38.758];
+async function routeOptions(from,to){
+  const peak=isPeak();let direct;
+  try{direct=await osrm([[from.lat,from.lng],[to.lat,to.lng]])}
+  catch(e){direct={km:5.8,minutes:13,line:[[from.lat,from.lng],[to.lat,to.lng]]}}
+  const opts=[{label:'Direct road',km:direct.km,minutes:direct.minutes*(peak?1.35:1.02),cong:peak?.4:.05,line:direct.line,rec:0}];
+  for(const[label,anc,cong]of[['Ring Road',RING,peak?.25:.03],['Via city center',CENTER,peak?.55:.10]]){
+    try{const r=await osrm([[from.lat,from.lng],anc,[to.lat,to.lng]]);
+      opts.push({label,km:r.km,minutes:r.minutes*(1+cong*.8),cong,line:r.line,rec:0})}catch(e){}
+  }
+  let best=0,bs=1e9;
+  opts.forEach((o,i)=>{const sc=o.minutes+o.cong*10+(i?2:0);if(sc<bs){bs=sc;best=i}});
+  opts[best].rec=1;
+  return opts.map(o=>({label:o.label,km:+o.km.toFixed(1),minutes:Math.round(o.minutes),cong:o.cong,line:o.line,rec:o.rec}));
+}
+
+/* ================== trip animation ================== */
+let tripTimer=null;
+function startTrip(){
+  const line=(S.options[S.selRoute]||S.options[0]).line;
+  const path=[[myPos[0],myPos[1]],...line];
+  let i=1;S.driverRoutePos=[myPos[0],myPos[1]];
+  clearInterval(tripTimer);
+  const step=Math.max(1,Math.floor(path.length/16));
+  tripTimer=setInterval(()=>{
+    if(i>=path.length){clearInterval(tripTimer);S.driverRoutePos=path[path.length-1];completeRide();return}
+    S.driverRoutePos=path[i];
+    $('acEta').textContent=Math.max(1,Math.round(S.req.minutes*(1-i/path.length)))+' min';
+    myPos=[S.driverRoutePos[0],S.driverRoutePos[1]];
+    i+=step;draw();
+  },1200);
+  draw();
+}
+function completeRide(){
+  clearInterval(tripTimer);
+  S.phase='done';
+  $('doneRoute').textContent=`${S.req.from.name} → ${S.req.to.name} · ${S.req.km} km`;
+  $('doneFare').textContent=S.myBid+' ETB';
+  $('doneToday').textContent=(S.todayBase+S.myBid).toLocaleString()+' ETB';
+  showSheet('shDone');draw();
+  toast('Trip completed — earning +'+S.myBid+' ETB');
+}
+function backHome(){
+  S.phase='home';S.req=null;S.options=[];S.selRoute=0;S.myBid=null;
+  showSheet('shHome');draw();armDemo();
+}
+draw();armDemo();
+setTimeout(()=>{$('splash').classList.add('hide')},1400);
+</script>
+</body>
+</html>
