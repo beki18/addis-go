@@ -3,360 +3,612 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#00A884">
+<meta name="theme-color" content="#046B52">
 <title>Addis Go — Ride</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
-  --brand:#00A884; --brand2:#00C39A; --brandDark:#067A5F;
-  --ink:#0B1F1A; --muted:#6B7A75; --line:#E7EFEB; --bg:#F4F8F6; --card:#FFFFFF;
-  --amber:#F5A623; --red:#E5484D;
-  --r:18px; --shadow:0 12px 40px -12px rgba(6,50,38,.18);
+  --brand:#00A884; --brand2:#00C39A; --deep:#046B52; --deep2:#053D2F;
+  --ink:#0E1B16; --muted:#66756F; --line:#E6EDEA; --bg:#F5F8F7; --card:#FFFFFF;
+  --amber:#F5A623; --red:#E5484D; --blue:#2F80ED;
   --shadow-sm:0 2px 10px rgba(6,50,38,.06);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#0E1512;color:var(--ink);
-  font-size:15px;line-height:1.5;overflow:hidden}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:#08211A;color:var(--ink);font-size:15px;line-height:1.5;overflow:hidden}
 
-/* ============ shell ============ */
-#shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:
-  radial-gradient(1200px 600px at 20% -10%, #123528 0%, #0E1512 55%)}
-#phone{position:relative;width:100%;max-width:430px;height:100%;max-height:920px;background:var(--bg);
-  border-radius:36px;overflow:hidden;box-shadow:0 40px 100px -20px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06);
-  display:flex;flex-direction:column}
-@media(max-width:480px){#shell{background:var(--bg)}#phone{max-width:100%;height:100%;border-radius:0;box-shadow:none}}
+/* ===== phone shell ===== */
+#shell{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1100px 700px at 25% -10%, #10402F 0%, #08211A 60%)}
+#phone{position:relative;width:100%;max-width:414px;height:100%;max-height:896px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;border-radius:0}
+@media(min-width:481px){#phone{border-radius:40px;box-shadow:0 50px 120px -25px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}}
+@media(max-width:480px){#shell{background:var(--bg)}#phone{max-width:100%;height:100%}}
 
-/* ============ splash ============ */
-#splash{position:absolute;inset:0;z-index:60;background:linear-gradient(160deg,#067A5F,#00A884 55%,#00C39A);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s, visibility .5s}
+/* ===== screens & router ===== */
+.screen{position:absolute;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+.screen.white{background:#fff}
+.rtl{animation:slideR .28s cubic-bezier(.3,.8,.4,1)}
+.ltr{animation:slideL .28s cubic-bezier(.3,.8,.4,1)}
+@keyframes slideR{from{transform:translateX(26px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes slideL{from{transform:translateX(-26px);opacity:.4}to{transform:none;opacity:1}}
+
+/* ===== splash ===== */
+#splash{position:absolute;inset:0;z-index:200;background:linear-gradient(165deg,#046B52,#00A884 60%,#00C39A);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s,visibility .5s}
 #splash.hide{opacity:0;visibility:hidden}
-#splash .logo{width:92px;height:92px;border-radius:28px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);
-  display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
-#splash h1{color:#fff;font-weight:800;font-size:30px;letter-spacing:-.5px}
-#splash p{color:rgba(255,255,255,.75);font-size:13px;font-weight:500;letter-spacing:2px;text-transform:uppercase}
-#splash .dots{display:flex;gap:6px;margin-top:10px}
-#splash .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);animation:blink 1.2s infinite}
-#splash .dots i:nth-child(2){animation-delay:.2s}#splash .dots i:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#splash .logo{width:96px;height:96px;border-radius:30px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:48px;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+#splash h1{color:#fff;font-weight:800;font-size:32px;letter-spacing:-.8px}
+#splash p{color:rgba(255,255,255,.78);font-size:12px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase}
+#splash .bar{width:120px;height:4px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:12px}
+#splash .bar i{display:block;height:100%;width:40%;background:#fff;border-radius:3px;animation:load 1.2s ease forwards}
+@keyframes load{to{width:100%}}
 @keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 
-/* ============ map ============ */
-#map{position:absolute;inset:0;z-index:1;background:#DDE8E4}
-.leaflet-control-attribution{font-size:8px !important}
-.pin{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;
-  box-shadow:0 6px 16px rgba(0,0,0,.3)}
-.pin>span{transform:rotate(45deg);color:#fff;font-size:12px;font-weight:800}
+/* ===== onboarding ===== */
+#scOnboard{background:#fff}
+.ob-slide{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 34px;text-align:center}
+.ob-art{width:130px;height:130px;margin:0 auto 26px;border-radius:36px;background:linear-gradient(150deg,#E7F6F0,#D2EEE5);display:flex;align-items:center;justify-content:center;font-size:60px}
+.ob-slide h2{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px}
+.ob-slide p{color:var(--muted);font-size:14.5px;max-width:300px;margin:0 auto}
+.ob-dots{display:flex;gap:7px;justify-content:center;margin:26px 0 18px}
+.ob-dots i{width:7px;height:7px;border-radius:50%;background:#CBE0D8;transition:.3s}
+.ob-dots i.on{width:22px;background:var(--brand)}
+.ob-foot{padding:0 24px calc(20px + env(safe-area-inset-bottom))}
+.ob-skip{position:absolute;top:16px;right:20px;color:var(--muted);font-size:13px;font-weight:600;padding:6px 10px;cursor:pointer;z-index:5}
+
+/* ===== top bar with BACK ===== */
+.tb{display:flex;align-items:center;gap:12px;padding:14px 16px 12px;background:#fff;box-shadow:0 1px 0 var(--line);z-index:5;flex:none}
+.tb .back{width:38px;height:38px;border-radius:13px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex:none;transition:.15s;color:var(--ink)}
+.tb .back:active{transform:scale(.92);background:#E7F6F0}
+.tb .tt{flex:1;min-width:0}
+.tb .tt b{font-size:16.5px;font-weight:700;display:block;letter-spacing:-.3px}
+.tb .tt small{color:var(--muted);font-size:11.5px;display:block;font-weight:500}
+
+/* ===== auth ===== */
+.auth{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.auth .hero{padding:34px 28px 22px;background:linear-gradient(160deg,#046B52,#00A884 75%);color:#fff;border-radius:0 0 34px 34px;flex:none}
+.auth .hero h1{font-size:26px;font-weight:800;letter-spacing:-.6px;margin-top:14px}
+.auth .hero p{color:rgba(255,255,255,.82);font-size:13.5px;margin-top:4px}
+.auth .hero .mini{width:54px;height:54px;border-radius:17px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:27px}
+.auth form{padding:22px 22px 30px}
+.flabel{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:0 0 7px 4px}
+.fgroup{margin-bottom:15px}
+.fwrap{display:flex;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;transition:border-color .2s}
+.fwrap:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px rgba(0,168,132,.12)}
+.fwrap .pre{color:var(--muted);font-weight:600;font-size:14px;padding-right:10px;border-right:1px solid var(--line);margin-right:10px}
+.fwrap input{flex:1;border:0;outline:0;padding:13px 0;font-family:inherit;font-size:15px;min-width:0;background:transparent;color:var(--ink)}
+.fwrap .eye{padding:6px;cursor:pointer;color:var(--muted);font-size:15px;flex:none;background:none;border:0}
+.ferr{font-size:12px;color:var(--red);margin:7px 4px 0;display:none;font-weight:600}
+.ferr.on{display:block}
+.auth .swap{margin:6px 0 0;text-align:center;font-size:13.5px;color:var(--muted)}
+.auth .swap b{color:var(--brand);cursor:pointer;font-weight:700}
+.terms{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:6px 0 4px}
+.terms .cb{width:20px;height:20px;border-radius:7px;border:2px solid #C4D4CE;flex:none;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;transition:.15s;background:#fff}
+.terms .cb.on{background:var(--brand);border-color:var(--brand)}
+
+/* ===== buttons ===== */
+.btn{width:100%;border:0;border-radius:15px;padding:16px;font-family:inherit;font-size:15.5px;font-weight:700;cursor:pointer;letter-spacing:-.2px;transition:transform .15s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 16px 32px -10px rgba(0,168,132,.55)}
+.btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn.dark{background:linear-gradient(135deg,#0E1B16,#22332C);color:#fff}
+.btn.red{background:linear-gradient(135deg,#E5484D,#F0666A);color:#fff}
+
+/* ===== home map ===== */
+#map{position:absolute;inset:0;z-index:1;background:#E8EFEA}
+.leaflet-container{font-family:'Inter',sans-serif}
+.leaflet-control-attribution{font-size:8px !important;background:rgba(255,255,255,.7) !important}
+.mapbtn{position:absolute;right:14px;z-index:9;width:44px;height:44px;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(6,50,38,.18);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer}
+#locBtn{bottom:calc(30% + 16px)}
+.pin{width:32px;height:32px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.32)}
+.pin>span{transform:rotate(45deg);color:#fff;font-size:13px;font-weight:800}
 .pin.a{background:var(--brand)}.pin.b{background:var(--red)}
-.car-ic{font-size:22px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
-.route-line{stroke-dasharray:1000;animation:dash 60s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-2000}}
+.car-ic{font-size:23px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45))}
+.route-line{stroke-dasharray:1000;stroke-dashoffset:1000;animation:dashin 1.2s ease forwards,flow 55s linear 1.2s infinite}
+@keyframes dashin{to{stroke-dashoffset:0}}
+@keyframes flow{to{stroke-dashoffset:-2000}}
 
-/* ============ sheets & overlays ============ */
-.veil{position:absolute;inset:0;z-index:8;background:linear-gradient(to top, rgba(6,40,28,.35), transparent 40%);pointer-events:none}
-.sheet{position:absolute;left:0;right:0;bottom:0;z-index:10;background:var(--card);
-  border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(6,50,38,.18);padding:8px 20px 28px;
-  transform:translateY(0);transition:transform .45s cubic-bezier(.3,1.2,.4,1)}
-.sheet.hidden{transform:translateY(115%);pointer-events:none}
-.grab{width:44px;height:5px;border-radius:3px;background:#D5E3DD;margin:6px auto 14px}
-.sheet h2{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
-.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+/* home header */
+.homehdr{position:relative;z-index:9;display:flex;align-items:center;gap:11px;padding:14px 18px 10px;background:linear-gradient(to bottom,rgba(255,255,255,.97) 60%,rgba(255,255,255,.88));backdrop-filter:blur(12px)}
+.homehdr .avbtn{width:40px;height:40px;border-radius:14px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 8px 18px rgba(0,168,132,.35);cursor:pointer}
+.homehdr .hmid{flex:1;min-width:0}
+.homehdr .hmid b{font-size:15.5px;display:block;letter-spacing:-.2px}
+.homehdr .hmid small{font-size:11px;color:var(--muted);font-weight:500}
+.homehdr .bell{width:40px;height:40px;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;position:relative}
+.homehdr .bell i{position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
 
-.statusbar{position:relative;z-index:30;display:flex;align-items:center;gap:10px;padding:14px 18px 10px;
-  background:linear-gradient(to bottom, rgba(255,255,255,.96), rgba(255,255,255,.86));backdrop-filter:blur(10px)}
-.brand{display:flex;align-items:center;gap:8px}
-.brand .lg{width:34px;height:34px;border-radius:11px;background:linear-gradient(140deg,var(--brand),var(--brand2));
-  display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 6px 16px rgba(0,168,132,.35)}
-.brand b{font-size:15.5px;font-weight:800;letter-spacing:-.2px}
-.brand small{display:block;color:var(--muted);font-weight:500;font-size:10px}
-.sb-actions{margin-left:auto;display:flex;gap:8px}
-.icobtn{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;
-  align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:var(--shadow-sm)}
-.icobtn:active{transform:scale(.93)}
+/* ===== bottom sheets ===== */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:12;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -14px 44px rgba(6,50,38,.2);padding:8px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .45s cubic-bezier(.3,1.15,.4,1);max-height:86%;overflow-y:auto}
+.sheet.on{transform:translateY(0)}
+.grab{width:44px;height:5px;border-radius:3px;background:#D9E5DF;margin:6px auto 14px}
+.sheet h2{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.sheet .sub{color:var(--muted);font-size:13px;margin:4px 0 15px}
+.sheet .sh-top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.sheet .sh-top h2{flex:1;margin:0}
+.sh-back{width:36px;height:36px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;flex:none}
+.sh-close{width:36px;height:36px;border-radius:12px;background:#FDECEC;border:1px solid #F6D5D5;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--red);cursor:pointer;flex:none}
 
-/* inputs */
-.field{display:flex;align-items:center;gap:11px;background:#F1F6F4;border:1.5px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:border-color .2s}
-.field:active{border-color:var(--brand)}
-.field .dot{width:10px;height:10px;border-radius:50%;flex:none}
-.field .dot.a{background:var(--brand);box-shadow:0 0 0 4px rgba(0,168,132,.15)}
-.field .dot.b{background:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.15)}
-.field .txt{flex:1;min-width:0}
-.field .txt small{display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
-.field .txt b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.field .txt b.dim{color:#A8B5B0;font-weight:500}
-.field .sw{color:var(--muted);font-size:13px}
+/* destination fields */
+.destfield{display:flex;align-items:center;gap:12px;background:#F4F8F6;border:1.5px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,transform .15s}
+.destfield:active{border-color:var(--brand);transform:scale(.99)}
+.destfield .cdot{width:11px;height:11px;border-radius:50%;flex:none}
+.destfield .cdot.a{background:var(--brand);box-shadow:0 0 0 4px rgba(0,168,132,.16)}
+.destfield .cdot.b{background:var(--red);box-shadow:0 0 0 4px rgba(229,72,77,.16)}
+.destfield .ctxt{flex:1;min-width:0}
+.destfield .ctxt small{display:block;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.destfield .ctxt b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.destfield .ctxt b.dim{color:#9AAEA6;font-weight:500}
+.qchips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.qchips::-webkit-scrollbar{display:none}
+.qchip{flex:none;display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
+.qchip:active{border-color:var(--brand);background:#F0FAF7}
 
-/* primary button */
-.btn{width:100%;border:0;border-radius:16px;padding:16px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;
-  background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 14px 30px -8px rgba(0,168,132,.55);
-  transition:transform .15s, box-shadow .2s;letter-spacing:-.2px}
-.btn:active{transform:scale(.97);box-shadow:0 8px 20px -8px rgba(0,168,132,.5)}
-.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
-.btn.warn{background:linear-gradient(135deg,#F5A623,#FFC95C);color:#5A3D00;box-shadow:0 14px 30px -8px rgba(245,166,35,.45)}
-
-/* fare offer */
-.fare-box{background:linear-gradient(140deg,#063D2E,#06563F);border-radius:20px;padding:18px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
-.fare-box::after{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(0,195,154,.35),transparent 65%);top:-120px;right:-60px}
-.fare-box .lbl{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#9ED8C7}
-.fare-box .amt{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin:2px 0 0}
-.fare-box .amt small{font-size:15px;font-weight:600;color:#9ED8C7;letter-spacing:0}
-.fare-box .meta{display:flex;gap:14px;margin:10px 0 14px;font-size:12.5px;color:#BFE6DA;font-weight:500}
-.fare-box .meta b{color:#fff}
+/* fare box */
+.farebox{background:linear-gradient(140deg,#053D2F,#046B52);border-radius:20px;padding:18px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden}
+.farebox::after{content:'';position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(0,195,154,.35),transparent 65%);top:-120px;right:-60px}
+.farebox .flbl{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#9ED8C7}
+.farebox .famt{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin:2px 0 0}
+.farebox .famt small{font-size:15px;font-weight:600;color:#9ED8C7;letter-spacing:0}
+.farebox .fmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 14px;font-size:12.5px;color:#BFE6DA;font-weight:500}
+.farebox .fmeta b{color:#fff}
+.fbox input[type=range]{position:relative;z-index:2}
 input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,.25);outline:0}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;
-  border:5px solid var(--brand2);box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:grab}
-.fare-hint{display:flex;justify-content:space-between;font-size:10.5px;color:#9ED8C7;margin-top:7px;font-weight:600}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:5px solid var(--brand2);box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:grab}
+.fhint{display:flex;justify-content:space-between;font-size:10.5px;color:#9ED8C7;margin-top:7px;font-weight:600;position:relative;z-index:2}
+.fine{text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px}
 
 /* bids */
-.bidcard{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;
-  box-shadow:var(--shadow-sm);animation:slideIn .45s cubic-bezier(.2,1.2,.4,1)}
+.searching{display:flex;align-items:center;gap:14px;background:linear-gradient(140deg,#053D2F,#046B52);border-radius:16px;padding:14px;color:#fff;margin-bottom:14px}
+.spin{width:26px;height:26px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.searching b{font-size:14px}
+.searching .prog{height:5px;border-radius:4px;background:rgba(255,255,255,.22);margin:7px 0 5px;overflow:hidden}
+.searching .prog i{display:block;height:100%;background:var(--brand2);border-radius:4px;transition:width .5s}
+.searching small{font-size:10.5px;color:#9ED8C7}
+.bidcard{background:#fff;border:1.5px solid var(--line);border-radius:17px;padding:13px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm);animation:slideIn .45s cubic-bezier(.2,1.2,.4,1)}
 @keyframes slideIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.bidcard .av{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none;box-shadow:0 8px 18px rgba(0,168,132,.3)}
+.bidcard .av{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
 .bidcard .nm{flex:1;min-width:0}
-.bidcard .nm b{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
-.bidcard .nm .rt{font-size:11px;color:var(--amber);font-weight:700}
+.bidcard .nm b{font-size:15px;font-weight:700}
+.bidcard .nm .rt{font-size:11px;color:var(--amber);font-weight:700;margin-left:5px}
 .bidcard .nm p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bidcard .pr{text-align:right;flex:none}
 .bidcard .pr b{font-size:19px;font-weight:800;letter-spacing:-.5px}
 .bidcard .pr small{display:block;font-size:10.5px;font-weight:700;margin-bottom:5px}
-.bidcard .pr small.up{color:var(--red)}.bidcard .pr small.dn{color:var(--brandDark)}
-.bidcard .pr .acc{border:0;border-radius:10px;padding:6px 14px;background:var(--brand);color:#fff;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
-.badge{font-size:10px;font-weight:700;border-radius:7px;padding:2px 7px;background:#E2F5EF;color:var(--brandDark)}
-.badge.gold{background:#FFF3DC;color:#9A6B0F}
+.bidcard .pr small.up{color:var(--red)}.bidcard .pr small.dn{color:var(--deep)}
+.bidcard .acc{border:0;border-radius:10px;padding:7px 15px;background:var(--brand);color:#fff;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.bempty{text-align:center;color:var(--muted);font-size:13px;padding:16px 0}
 
 /* tracking */
-.trk-head{display:flex;align-items:center;gap:12px;padding:14px 0 12px}
-.trk-head .av{width:52px;height:52px;border-radius:17px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
-.trk-head b{font-size:16px}
-.trk-head .stars{color:var(--amber);font-size:12px;font-weight:700}
-.trk-head p{font-size:12.5px;color:var(--muted)}
-.pin-big{background:linear-gradient(140deg,#FFF6E3,#FFEBC2);border:1.5px solid #F2DCA6;border-radius:16px;padding:12px;text-align:center;margin:4px 0 12px}
-.pin-big small{color:#9A6B0F;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
-.pin-big b{font-size:30px;font-weight:800;letter-spacing:6px;color:#7A5307}
-.eta-row{display:flex;gap:10px;margin-bottom:12px}
-.eta{flex:1;background:#F1F6F4;border-radius:14px;padding:10px;text-align:center}
-.eta small{display:block;font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
-.eta b{font-size:16px;font-weight:800}
+.trk-top{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
+.trk-top .tav{width:52px;height:52px;border-radius:17px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+.trk-top .tmid{flex:1;min-width:0}
+.trk-top .tmid b{font-size:16px}
+.trk-top .tstars{color:var(--amber);font-size:12px;font-weight:700}
+.trk-top .tmid small{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk-top .tfare{text-align:right;flex:none}
+.trk-top .tfare b{font-size:21px;font-weight:800;display:block}
+.trk-top .tfare small{font-size:10.5px;color:var(--muted)}
+.trk-eta{display:flex;gap:9px;margin-bottom:12px}
+.teta{flex:1;background:#F1F6F4;border-radius:13px;padding:10px;text-align:center}
+.teta small{display:block;font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.teta b{font-size:15px;font-weight:800}
+.tpin{flex:1.2;background:#FFF6E3;border:1.5px solid #F2DCA6;border-radius:13px;padding:8px;text-align:center}
+.tpin small{display:block;color:#9A6B0F;font-size:9.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.tpin b{font-size:17px;font-weight:800;letter-spacing:4px;color:#7A5307}
+.sosrow{display:flex;gap:9px;margin-bottom:12px}
+.miniact{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 8px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.miniact.danger{background:#FDECEC;border-color:#F6D5D5;color:var(--red)}
 
 /* rating */
-.ratewrap{text-align:center;padding:10px 0}
-.ratewrap .big{font-size:44px;margin-bottom:6px}
-.ratewrap h3{font-weight:800;font-size:19px}
-.ratewrap p{color:var(--muted);font-size:13px;margin:6px 0 16px}
-.stars{font-size:34px;letter-spacing:6px;cursor:pointer;user-select:none}
+.ratewrap{text-align:center;padding:6px 0}
+.ratewrap .rbig{font-size:46px;margin-bottom:6px}
+.ratewrap h2{font-size:20px;font-weight:800}
+.ratewrap p{color:var(--muted);font-size:13px;margin:6px auto 14px;max-width:280px}
+.stars{font-size:34px;letter-spacing:7px;cursor:pointer;user-select:none}
 .stars span{color:#DCE5E1;transition:transform .15s,color .15s;display:inline-block}
 .stars span.on{color:var(--amber)}
 .stars span:active{transform:scale(1.25)}
 .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:14px 0}
 .chip{border:1.5px solid var(--line);border-radius:20px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
-.chip.on{background:#E2F5EF;border-color:var(--brand);color:var(--brandDark)}
+.chip.on{background:#E2F5EF;border-color:var(--brand);color:var(--deep)}
 
-/* search results */
-.searchbox{position:absolute;top:0;left:0;right:0;bottom:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
-.searchbox.on{display:flex}
-.sb-top{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#fff;box-shadow:var(--shadow-sm)}
-.sb-top input{flex:1;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font-family:inherit;font-size:15px;outline:0}
-.sb-top input:focus{border-color:var(--brand)}
-.sres{flex:1;overflow-y:auto;padding:6px 18px 20px}
+/* search screen */
+.sres{flex:1;overflow-y:auto;padding:14px 18px 20px}
 .sres .res{display:flex;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
 .sres .res:active{background:#EDF5F1}
-.sres .res .ic{width:38px;height:38px;border-radius:12px;background:#EDF5F1;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
-.sres .res b{font-size:14.5px}
+.sres .res .ric{width:38px;height:38px;border-radius:12px;background:#EDF5F1;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.sres .res b{font-size:14.5px;display:block}
 .sres .res p{font-size:12px;color:var(--muted)}
-.spin{margin:24px auto;width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:rot 1s linear infinite}
-@keyframes rot{to{transform:rotate(360deg)}}
+.sres .sect{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;padding:12px 4px 6px}
+
+/* history */
+.histlist{flex:1;overflow-y:auto;padding:14px 18px}
+.hcard{border:1.5px solid var(--line);border-radius:17px;padding:14px;margin-bottom:11px;background:#fff;display:flex;gap:12px;align-items:center}
+.hcard .hic{width:44px;height:44px;border-radius:14px;background:#E7F6F0;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.hcard .ht{flex:1;min-width:0}
+.hcard .ht b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard .ht small{font-size:11.5px;color:var(--muted);display:block}
+.hcard .hp{text-align:right;flex:none}
+.hcard .hp b{font-size:15px;font-weight:800}
+.hcard .hp small{display:block;font-size:10px;color:var(--brand);font-weight:700}
+
+/* profile */
+.pflarge{width:86px;height:86px;border-radius:28px;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;margin:14px auto 10px}
+.pfstats{display:flex;gap:10px;padding:0 22px}
+.pfs{flex:1;border:1.5px solid var(--line);border-radius:15px;padding:12px;text-align:center;background:#fff}
+.pfs small{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.pfs b{font-size:17px;font-weight:800}
+
+/* drawer */
+#drawerV{position:absolute;inset:0;z-index:40;background:rgba(6,40,28,.45);opacity:0;visibility:hidden;transition:.3s}
+#drawerV.on{opacity:1;visibility:visible}
+#drawer{position:absolute;top:0;bottom:0;left:0;z-index:41;width:78%;max-width:300px;background:#fff;transform:translateX(-104%);transition:transform .35s cubic-bezier(.3,1,.4,1);display:flex;flex-direction:column}
+#drawer.on{transform:none}
+.dr-head{padding:34px 20px 20px;background:linear-gradient(160deg,var(--deep),var(--brand) 130%);color:#fff}
+.dr-av{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:800;margin-bottom:10px}
+.dr-head b{font-size:17px;display:block}
+.dr-head small{font-size:12.5px;color:rgba(255,255,255,.8)}
+.dr-menu{flex:1;overflow-y:auto;padding:12px 12px}
+.dr-item{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:13px;font-size:14.5px;font-weight:600;cursor:pointer}
+.dr-item:active{background:#EDF5F1}
+.dr-item span{font-size:18px;width:24px;text-align:center}
+.dr-item.out{color:var(--red)}
+.dr-foot{padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
 
 /* toast */
-#toast{position:absolute;bottom:120px;left:50%;transform:translate(-50%,10px);background:#0B1F1A;color:#fff;border-radius:14px;
-  padding:10px 18px;font-size:13px;font-weight:600;z-index:50;opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:85%;pointer-events:none}
+#toast{position:absolute;bottom:110px;left:50%;transform:translate(-50%,10px);background:#0E1B16;color:#fff;border-radius:14px;padding:10px 18px;font-size:13px;font-weight:600;z-index:120;opacity:0;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:85%;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-
-/* sheet header rows */
-.sh-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.sh-row h2{flex:1}
-.mini-map{height:110px;border-radius:16px;overflow:hidden;border:1.5px solid var(--line);margin-bottom:12px}
 </style>
 </head>
 <body>
 <div id="shell"><div id="phone">
 
-  <div id="map"></div>
-  <div class="veil" id="veil"></div>
+<div id="splash"><div class="logo">🚕</div><h1>Addis Go</h1><p>Ride the city your way</p><div class="bar"><i></i></div></div>
 
-  <div class="statusbar">
-    <div class="brand"><div class="lg">🚕</div><div><b>Addis Go</b><small>Addis Ababa</small></div></div>
-    <div class="sb-actions">
-      <div class="icobtn" onclick="quickDemo()" title="demo route">⚡</div>
-      <div class="icobtn" onclick="resetAll()" title="reset">↺</div>
-    </div>
-  </div>
+<!-- ================= ONBOARDING ================= -->
+<section class="screen white" id="scOnboard">
+  <div class="ob-skip" id="obSkip">Skip</div>
+  <div class="ob-slide" id="obSlide"></div>
+  <div class="ob-dots" id="obDots"></div>
+  <div class="ob-foot"><button class="btn pri" id="obNext">Continue</button></div>
+</section>
 
-  <!-- SEARCH OVERLAY -->
-  <div class="searchbox" id="searchBox">
-    <div class="sb-top">
-      <div class="icobtn" onclick="closeSearch()">←</div>
-      <input id="searchInp" placeholder="Where in Addis?" autocomplete="off">
-    </div>
-    <div class="sres" id="searchRes"></div>
-  </div>
-
-  <!-- HOME SHEET -->
-  <div class="sheet" id="shHome">
-    <div class="grab"></div>
-    <h2>Good day! Where to? 🌤</h2>
-    <div class="sub">Search any place in Addis Ababa — hotels, parks, malls, streets.</div>
-    <div class="field" onclick="openSearch('from')"><div class="dot a"></div>
-      <div class="txt"><small>Pick-up</small><b id="lblFrom" class="dim">Current location — or search</b></div>
-      <div class="sw">🔍</div></div>
-    <div class="field" onclick="openSearch('to')"><div class="dot b"></div>
-      <div class="txt"><small>Where to?</small><b id="lblTo" class="dim">Search any destination</b></div>
-      <div class="sw">🔍</div></div>
-    <div id="quickPicks"></div>
-  </div>
-
-  <!-- FARE SHEET -->
-  <div class="sheet hidden" id="shFare">
-    <div class="grab"></div>
-    <div class="sh-row"><h2>Set your fare</h2><div class="icobtn" onclick="backHome()">←</div></div>
-    <div class="fare-box">
-      <div class="lbl">Your offer</div>
-      <div class="amt" id="fareAmt">— <small>ETB</small></div>
-      <div class="meta" id="fareMeta"></div>
-      <input type="range" id="fareSlider" oninput="onFare(this.value)">
-      <div class="fare-hint"><span id="fareLo"></span><span>typical range</span><span id="fareHi"></span></div>
-    </div>
-    <button class="btn" onclick="sendOffer()">Find my driver →</button>
-    <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px">Your fare, your choice. Nearby drivers will bid around it.</div>
-  </div>
-
-  <!-- BIDDING SHEET -->
-  <div class="sheet hidden" id="shBids">
-    <div class="grab"></div>
-    <div class="sh-row"><h2>Drivers bidding</h2><div class="icobtn" onclick="cancelOffer()">✕</div></div>
-    <div class="fare-box" style="padding:13px 16px;margin-bottom:12px">
-      <div class="lbl" style="margin-bottom:0">Searching for drivers…</div>
-      <div style="display:flex;align-items:center;gap:14px;margin-top:8px">
-        <div class="spin" style="margin:0;border-color:rgba(255,255,255,.3);border-top-color:#fff"></div>
-        <div style="flex:1">
-          <b id="bidStat" style="font-size:14px">Your offer: — ETB</b>
-          <div style="height:5px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden">
-            <div id="bidProg" style="height:100%;width:40%;background:#00C39A;border-radius:4px;transition:width .5s"></div>
-          </div>
-        </div>
+<!-- ================= LOGIN ================= -->
+<section class="screen white" id="scLogin">
+  <div class="auth">
+    <div class="hero"><div class="mini">🚕</div><h1>Welcome back 👋</h1><p>Sign in to keep riding Addis Ababa your way.</p></div>
+    <form id="loginForm" novalidate>
+      <div class="fgroup"><label class="flabel">Phone number</label>
+        <div class="fwrap"><span class="pre">+251</span><input id="lgPhone" inputmode="numeric" placeholder="9xx xxx xxx" autocomplete="tel"></div>
+        <div class="ferr" id="lgPhoneErr">Enter your phone number</div>
       </div>
-    </div>
-    <div id="bidList" style="max-height:300px;overflow-y:auto"></div>
-    <div id="bidEmpty" style="text-align:center;color:var(--muted);font-size:13px;padding:18px 0">Nearby drivers are reviewing your offer…</div>
+      <div class="fgroup"><label class="flabel">Password</label>
+        <div class="fwrap"><input id="lgPass" type="password" placeholder="Your password"><button type="button" class="eye" onclick="togglePw('lgPass',this)">👁</button></div>
+        <div class="ferr" id="lgPassErr">Enter your password</div>
+      </div>
+      <div style="text-align:right;margin:2px 4px 14px"><span style="font-size:12.5px;color:var(--muted)">Forgot password?</span></div>
+      <button class="btn pri" type="submit">Sign in</button>
+      <p class="swap">New to Addis Go? <b onclick="go('scRegister',{anim:'rtl'})">Create account</b></p>
+      <p class="swap" style="margin-top:10px"><b onclick="go('scOnboard',{anim:'ltr'})" style="font-weight:600;color:var(--muted)">← Back to intro</b></p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= REGISTER ================= -->
+<section class="screen white" id="scRegister">
+  <div class="tb"><div class="back" onclick="go('scLogin',{anim:'ltr'})">‹</div>
+    <div class="tt"><b>Create account</b><small>Join Addis Go as a rider</small></div></div>
+  <div class="auth">
+    <form id="regForm" novalidate>
+      <div class="fgroup"><label class="flabel">Full name</label>
+        <div class="fwrap"><input id="rgName" placeholder="e.g. Samuel Bekele" autocomplete="name"></div>
+        <div class="ferr" id="rgNameErr">Enter your full name</div>
+      </div>
+      <div class="fgroup"><label class="flabel">Phone number</label>
+        <div class="fwrap"><span class="pre">+251</span><input id="rgPhone" inputmode="numeric" placeholder="9xx xxx xxx" autocomplete="tel"></div>
+        <div class="ferr" id="rgPhoneErr">Enter a valid 9-digit phone number</div>
+      </div>
+      <div class="fgroup"><label class="flabel">Create password</label>
+        <div class="fwrap"><input id="rgPass" type="password" placeholder="Minimum 4 characters"><button type="button" class="eye" onclick="togglePw('rgPass',this)">👁</button></div>
+        <div class="ferr" id="rgPassErr">Password must be at least 4 characters</div>
+      </div>
+      <div class="fgroup"><label class="flabel">Confirm password</label>
+        <div class="fwrap"><input id="rgPass2" type="password" placeholder="Repeat your password"></div>
+        <div class="ferr" id="rgPass2Err">Passwords do not match</div>
+      </div>
+      <div class="terms"><div class="cb" id="rgTerms" onclick="this.classList.toggle('on')">✓</div>
+        <span>I agree to the <b style="color:var(--brand)">Terms of Service</b> and <b style="color:var(--brand)">Privacy Policy</b> of Addis Go.</span></div>
+      <div class="ferr" id="rgTermsErr" style="margin-bottom:8px">Please accept the terms to continue</div>
+      <button class="btn pri" type="submit" style="margin-top:6px">Create my account</button>
+      <p class="swap" style="margin-top:14px">Already have an account? <b onclick="go('scLogin',{anim:'ltr'})">Sign in</b></p>
+    </form>
+  </div>
+</section>
+
+<!-- ================= HOME (map) ================= -->
+<section class="screen" id="scHome">
+  <div id="map"></div>
+  <div class="mapbtn" id="locBtn" onclick="locateMe()">◎</div>
+  <div class="homehdr">
+    <div class="avbtn" id="hdrAv" onclick="openDrawer()">S</div>
+    <div class="hmid"><b id="hdrHello">Good day 👋</b><small id="hdrSub">Where are you going?</small></div>
+    <div class="bell" onclick="toast('No new notifications')"><i></i>🔔</div>
   </div>
 
-  <!-- TRACKING SHEET -->
-  <div class="sheet hidden" id="shTrk">
+  <div class="sheet on" id="shHome">
     <div class="grab"></div>
-    <div class="trk-head">
-      <div class="av" id="trkAv">—</div>
-      <div style="flex:1;min-width:0"><b id="trkName">—</b><div class="stars">★ 4.9</div><p id="trkCar">—</p></div>
-      <div style="text-align:right"><b style="font-size:22px;font-weight:800" id="trkFare">—</b><br><small style="color:var(--muted);font-size:11px">agreed fare</small></div>
-    </div>
-    <div class="eta-row">
-      <div class="eta"><small id="etaLbl">Arriving</small><b id="etaVal">—</b></div>
-      <div class="eta"><small>Trip</small><b id="trkKm">—</b></div>
-      <div class="eta"><small>PIN</small><b id="trkPin">—</b></div>
-    </div>
-    <button class="btn" onclick="simulateArrival()">⚡ Complete demo ride</button>
+    <h2>Where are you going?</h2>
+    <div class="sub">Search any place in Addis Ababa — hotels, parks, malls, streets.</div>
+    <div class="destfield" onclick="openSearch('from')"><div class="cdot a"></div>
+      <div class="ctxt"><small>Pick-up</small><b id="lblFrom" class="dim">Current location — tap to set</b></div><div class="go">›</div></div>
+    <div class="destfield" onclick="openSearch('to')"><div class="cdot b"></div>
+      <div class="ctxt"><small>Destination</small><b id="lblTo" class="dim">Search any place</b></div><div class="go">›</div></div>
+    <div class="qchips" id="qchips"></div>
   </div>
 
-  <!-- RATING SHEET -->
-  <div class="sheet hidden" id="shRate">
+  <div class="sheet" id="shFare">
+    <div class="grab"></div>
+    <div class="sh-top"><div class="sh-back" onclick="backToHomeSheet()">‹</div><h2>Set your fare</h2></div>
+    <div class="farebox">
+      <div class="flbl">Your offer</div>
+      <div class="famt" id="fareAmt">— <small>ETB</small></div>
+      <div class="fmeta" id="fareMeta"></div>
+      <input type="range" id="fareSlider" oninput="onFare(this.value)">
+      <div class="fhint"><span id="fareLo"></span><span>typical range</span><span id="fareHi"></span></div>
+    </div>
+    <button class="btn pri" onclick="sendOffer()">Find my driver →</button>
+    <div class="fine">Your fare, your choice — nearby drivers bid around it.</div>
+  </div>
+
+  <div class="sheet" id="shBids">
+    <div class="grab"></div>
+    <div class="sh-top"><div class="sh-close" onclick="cancelOffer()">✕</div><h2>Drivers bidding</h2></div>
+    <div class="searching">
+      <div class="spin"></div>
+      <div style="flex:1"><b id="bidStat">Searching for drivers…</b>
+        <div class="prog"><i id="bidProg" style="width:40%"></i></div>
+        <small id="bidHint">Your offer is being sent to nearby drivers</small></div>
+    </div>
+    <div id="bidList"></div>
+    <div id="bidEmpty" class="bempty">Nearby drivers are reviewing your offer…</div>
+  </div>
+
+  <div class="sheet" id="shTrk">
+    <div class="grab"></div>
+    <div class="trk-top">
+      <div class="tav" id="trkAv">—</div>
+      <div class="tmid"><b id="trkName">—</b><div class="tstars">★ <span id="trkRate">4.9</span></div><small id="trkCar">—</small></div>
+      <div class="tfare"><b id="trkFare">—</b><small>agreed fare</small></div>
+    </div>
+    <div class="trk-eta">
+      <div class="teta"><small id="etaLbl">Arriving in</small><b id="etaVal">—</b></div>
+      <div class="teta"><small>Trip</small><b id="trkKm">—</b></div>
+      <div class="tpin"><small>PIN</small><b id="trkPin">—</b></div>
+    </div>
+    <div class="sosrow">
+      <button class="miniact" onclick="toast('Calling driver… (demo)')">📞 Call</button>
+      <button class="miniact" onclick="toast('Chat opened (demo)')">💬 Chat</button>
+      <button class="miniact danger" onclick="toast('🆘 Emergency shared with Addis Go support')">🆘 SOS</button>
+    </div>
+    <button class="btn dark" onclick="finishRideNow()">⚡ Complete demo ride</button>
+  </div>
+
+  <div class="sheet" id="shRate">
     <div class="grab"></div>
     <div class="ratewrap">
-      <div class="big">🎉</div><h3>Ride completed</h3>
-      <p id="rateRoute" style="padding:0 6px"></p>
+      <div class="rbig">🎉</div><h2>Trip completed!</h2>
+      <p id="rateRoute"></p>
       <div class="stars" id="starRow"></div>
       <div class="chips" id="rateChips"></div>
-      <button class="btn" onclick="doneRating()">Done</button>
+      <button class="btn pri" onclick="doneRating()">Submit &amp; finish</button>
     </div>
   </div>
+</section>
 
-  <div id="splash"><div class="logo">🚕</div><h1>Addis Go</h1><p>Ride the city your way</p>
-    <div class="dots"><i></i><i></i><i></i></div></div>
-  <div id="toast"></div>
+<!-- ================= SEARCH ================= -->
+<section class="screen white" id="scSearch">
+  <div class="tb"><div class="back" onclick="closeSearchUI()">‹</div>
+    <div class="tt"><b id="searchTitle">Search destination</b><small id="searchSub">Any place in Addis Ababa</small></div></div>
+  <div style="padding:14px 16px 0">
+    <div class="fwrap"><input id="searchInp" placeholder="Where in Addis? e.g. Skylight Hotel" autocomplete="off" style="padding:13px 0"></div>
+  </div>
+  <div class="sres" id="searchRes"></div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section class="screen white" id="scHistory">
+  <div class="tb"><div class="back" onclick="go('scHome',{anim:'ltr'})">‹</div>
+    <div class="tt"><b>My rides</b><small id="histSub">Your trip history</small></div></div>
+  <div class="histlist" id="histList"></div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section class="screen white" id="scProfile">
+  <div class="tb"><div class="back" onclick="go('scHome',{anim:'ltr'})">‹</div>
+    <div class="tt"><b>My profile</b><small>Account information</small></div></div>
+  <div class="auth">
+    <div class="pflarge" id="pfAv">S</div>
+    <h2 style="text-align:center;font-size:21px;font-weight:800" id="pfName">—</h2>
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px" id="pfPhone">—</p>
+    <div class="pfstats">
+      <div class="pfs"><small>Total rides</small><b id="pfRides">0</b></div>
+      <div class="pfs"><small>Member since</small><b id="pfSince">—</b></div>
+    </div>
+    <button class="btn sec" onclick="toast('Edit profile (demo)')" style="margin:16px 22px 8px;width:calc(100% - 44px)">✏️ Edit profile</button>
+    <button class="btn red" onclick="logout()" style="margin:0 22px 30px;width:calc(100% - 44px)">Log out</button>
+  </div>
+</section>
+
+<!-- ================= DRAWER ================= -->
+<div id="drawerV" onclick="closeDrawer()"></div>
+<aside id="drawer">
+  <div class="dr-head">
+    <div class="dr-av" id="drAv">S</div>
+    <b id="drName">—</b><small id="drPhone">—</small>
+  </div>
+  <div class="dr-menu">
+    <div class="dr-item" onclick="drawerGo('scHome')"><span>🏠</span>Home</div>
+    <div class="dr-item" onclick="drawerGo('scHistory')"><span>🧾</span>My rides</div>
+    <div class="dr-item" onclick="toast('Wallet (demo)')"><span>👛</span>Wallet</div>
+    <div class="dr-item" onclick="drawerGo('scProfile')"><span>👤</span>Profile</div>
+    <div class="dr-item" onclick="toast('Support: 8800 (demo)')"><span>🎧</span>Support</div>
+    <div class="dr-item out" onclick="logout()"><span>⏻</span>Log out</div>
+  </div>
+  <div class="dr-foot">Addis Go v2.2 · Addis Ababa</div>
+</aside>
+
+<div id="toast"></div>
 </div></div>
 
 <script>
-/* =================== state =================== */
-const S = {from:null,to:null,est:null,offer:0,options:[],phase:'home',bids:[],chosen:null,pin:null,driverPos:null,timer:null,selRoute:0,rating:0};
+/* =============================================================
+   Addis Go — Customer app (standalone demo build)
+   Structure: router → auth → home/map → search → fare → bids →
+   tracking → rating → history/profile/drawer.
+   Live data: CARTO Voyager map tiles, Nominatim place search,
+   OSRM real road routes.
+   ============================================================= */
 const $=id=>document.getElementById(id);
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- persistent account (localStorage) ---------- */
+const USER_KEY='addisgo_customer';
+function loadUser(){try{return JSON.parse(localStorage.getItem(USER_KEY))}catch(e){return null}}
+function saveUser(u){localStorage.setItem(USER_KEY,JSON.stringify(u))}
+function currentUser(){return loadUser()}
+
+/* ---------- router ---------- */
+let CUR='scOnboard';
+function go(id,opts){
+  const el=$(id);if(!el)return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  const anim=(opts&&opts.anim)||'rtl';
+  el.classList.remove('rtl','ltr');void el.offsetWidth;el.classList.add(anim);
+  CUR=id;
+  if(id==='scHome'){setTimeout(()=>map.invalidateSize(),80)}
+  if(id==='scHistory')renderHistory();
+  if(id==='scProfile')renderProfile();
+}
+
+/* ---------- onboarding ---------- */
+const OBS=[
+ {ic:'🗺',t:'Anywhere in Addis',p:'Search any place on a live map — hotels, parks, malls, streets. Not a fixed list.'},
+ {ic:'💰',t:'You set the fare',p:'Offer what you think the ride is worth. Nearby drivers bid and you choose the best one.'},
+ {ic:'🚗',t:'Track every ride',p:'Watch your driver approach on the live map, with a PIN to start the trip safely.'},
+];
+let obI=0;
+function renderOb(){
+  const o=OBS[obI];
+  $('obSlide').innerHTML=`<div class="ob-art">${o.ic}</div><h2>${o.t}</h2><p>${o.p}</p>`;
+  $('obDots').innerHTML=OBS.map((_,i)=>`<i class="${i===obI?'on':''}"></i>`).join('');
+  $('obNext').textContent=obI===OBS.length-1?'Get started':'Continue';
+}
+$('obNext').onclick=()=>{if(obI<OBS.length-1){obI++;renderOb()}else{go('scLogin',{anim:'rtl'})}};
+$('obSkip').onclick=()=>go('scLogin',{anim:'rtl'});
+
+/* ---------- auth ---------- */
+function togglePw(inp,btn){const i=$(inp);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈'}
+function err(id,on){$(id).classList.toggle('on',on)}
+$('loginForm').onsubmit=e=>{
+  e.preventDefault();
+  const u=loadUser();
+  const ph=$('lgPhone').value.replace(/\D/g,'');
+  const pw=$('lgPass').value;
+  const okPh=ph.length>=9, okPw=pw.length>=4;
+  err('lgPhoneErr',!okPh);err('lgPassErr',!okPw);
+  if(!okPh||!okPw)return;
+  if(u&&u.phone===ph&&u.pass===pw){enterApp(u)}
+  else if(u&&u.phone===ph){toast('Wrong password — try again');err('lgPassErr',true)}
+  else if(!u){toast('No account found — create one first');setTimeout(()=>go('scRegister',{anim:'rtl'}),600)}
+  else{toast('No account for +251 '+ph+' — register first')}
+};
+$('regForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('rgName').value.trim(),ph=$('rgPhone').value.replace(/\D/g,''),
+        p1=$('rgPass').value,p2=$('rgPass2').value,tc=$('rgTerms').classList.contains('on');
+  err('rgNameErr',!name);err('rgPhoneErr',ph.length<9);err('rgPassErr',p1.length<4);
+  err('rgPass2Err',p1!==p2||!p2);err('rgTermsErr',!tc);
+  if(!name||ph.length<9||p1.length<4||p1!==p2||!tc)return;
+  const u={name,phone:ph,pass:p1,since:new Date().toISOString().slice(0,10),rides:0};
+  saveUser(u);toast('Account created — welcome '+name.split(' ')[0]+'! 🎉');
+  setTimeout(()=>enterApp(u),500);
+};
+function enterApp(u){
+  toast('Welcome back, '+u.name.split(' ')[0]+' 👋');
+  go('scHome',{anim:'rtl'});
+  setTimeout(()=>initHome(),120);
+}
+function logout(){
+  closeDrawer();
+  toast('Logged out');
+  resetRide();
+  setTimeout(()=>go('scLogin',{anim:'ltr'}),350);
+}
+
+/* ---------- home ---------- */
+function initHome(){
+  const u=currentUser();if(!u)return;
+  const ini=u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  $('hdrAv').textContent=ini;$('drAv').textContent=ini;$('pfAv').textContent=ini;
+  $('drName').textContent=u.name;$('drPhone').textContent='+251 '+u.phone;
+  $('pfName').textContent=u.name;$('pfPhone').textContent='+251 '+u.phone;
+  $('pfRides').textContent=u.rides;$('pfSince').textContent=u.since;
+  const h=new Date().getHours();
+  $('hdrHello').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' 👋';
+  $('qchips').innerHTML=QUICK.slice(0,5).map(q=>`<div class="qchip" onclick="quickPick('${q.n}')"><span>${q.e}</span>${q.n}</div>`).join('');
+}
+const QUICK=[{n:'Skylight Hotel',e:'🏨'},{n:'Noah Green Park',e:'🌳'},{n:'Megenagna',e:'🛣'},{n:'Bole Medhanialem',e:'⛪'},{n:'Merkato',e:'🛒'},{n:'Piassa',e:'🏛'}];
+function quickPick(n){S._pick='to';searchAndPick(n)}
+
+/* ---------- drawer ---------- */
+function openDrawer(){$('drawer').classList.add('on');$('drawerV').classList.add('on')}
+function closeDrawer(){$('drawer').classList.remove('on');$('drawerV').classList.remove('on')}
+function drawerGo(id){closeDrawer();go(id,{anim:'rtl'})}
+
+/* =============================================================
+   LIVE MAP + ROUTES
+   ============================================================= */
+let map,layers;
+map=L.map('map',{zoomControl:false,attributionControl:true}).setView([9.025,38.79],13);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+  maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'
+}).addTo(map);
+map.on('click',e=>{if(CUR==='scHome'&&!S.from)pick('from',{name:'📍 Map pin '+e.latlng.lat.toFixed(3)+', '+e.latlng.lng.toFixed(3),addr:'Dropped pin',lat:e.latlng.lat,lng:e.latlng.lng})});
+function draw(){
+  if(layers)layers.remove();layers=L.layerGroup().addTo(map);
+  if(S.from)L.marker([S.from.lat,S.from.lng],{icon:mkIcon('A','a')}).addTo(layers);
+  if(S.to)L.marker([S.to.lat,S.to.lng],{icon:mkIcon('B','b')}).addTo(layers);
+  (S.options||[]).forEach(o=>L.polyline(o.line,{color:o.rec?'#00A884':'#B7C4CB',weight:o.rec?6:3,opacity:o.rec?1:.65,className:o.rec?'route-line':''}).addTo(layers));
+  if(S.driverPos)L.marker(S.driverPos,{icon:carIcon}).addTo(layers);
+  if(S.from&&S.to)map.fitBounds(L.latLngBounds([[S.from.lat,S.from.lng],[S.to.lat,S.to.lng]]).pad(.25));
+}
+function mkIcon(t,c){return L.divIcon({className:'',html:`<div class="pin ${c}"><span>${t}</span></div>`,iconSize:[32,32],iconAnchor:[16,28]})}
+const carIcon=L.divIcon({className:'',html:'<div class="car-ic">🚗</div>',iconSize:[24,24],iconAnchor:[12,12]});
+function locateMe(){map.setView([9.025,38.79],14);toast('Centered on your location')}
+window.addEventListener('resize',()=>map.invalidateSize());
+
+/* =============================================================
+   PLACE SEARCH (live Nominatim + known)
+   ============================================================= */
 const KNOWN=[
  {name:'Noah Green Park',addr:'Yeka Sub-city',lat:9.033,lng:38.804},
  {name:'Skylight Hotel',addr:'Zewditu St · Kazanchis',lat:9.0214,lng:38.7648},
- {name:'Ethiopian Skylight Hotel',addr:'Ring Rd · Bole Airport',lat:8.9870,lng:38.7891},
+ {name:'Ethiopian Skylight Hotel',addr:'Ring Rd · Bole',lat:8.9870,lng:38.7891},
  {name:'Megenagna Square',addr:'Yeka',lat:9.019,lng:38.8245},
  {name:'Meskel Square',addr:'Kirkos',lat:9.010,lng:38.758},
  {name:'Bole Medhanialem',addr:'Bole Rd',lat:9.006,lng:38.792},
  {name:'Merkato',addr:'Addis Ketema',lat:9.033,lng:38.7365},
  {name:'Piassa',addr:'Arada',lat:9.035,lng:38.7495},
- {name:'Edna Mall',addr:'Bole · Getu Commercial',lat:9.0104,lng:38.7871},
+ {name:'Edna Mall',addr:'Bole',lat:9.0104,lng:38.7871},
  {name:'Friendship City Center',addr:'Bole',lat:9.0106,lng:38.7965},
+ {name:'CMC',addr:'Yeka',lat:9.014,lng:38.830},
+ {name:'Sarbet',addr:'Nifas Silk',lat:8.993,lng:38.753},
 ];
-const fare=km=>Math.round((130+72*km)/10)*10;
-const hv=(a,b)=>{const dy=(a.lat-b.lat)*111,dx=(a.lng-b.lng)*109.6;return Math.sqrt(dy*dy+dx*dx)*1.35};
-const isPeak=()=>{const h=(new Date().getHours()+3)%24;return(h>=7&&h<=9)||(h>=17&&h<=19)};
-
-/* =================== map =================== */
-let map,layers;
-function mkIcon(html,cls){return L.divIcon({className:'',html:`<div class="${cls}">${html}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}
-const mapEl=$('map');
-map=L.map(mapEl,{zoomControl:false,attributionControl:false}).setView([9.025,38.79],13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'©OSM'}).addTo(map);
-map.on('click',e=>{ if(S.phase==='home'){ pick('from',{name:'📍 Map pin '+e.latlng.lat.toFixed(3)+', '+e.latlng.lng.toFixed(3),addr:'Dropped pin',lat:e.latlng.lat,lng:e.latlng.lng}); }});
-function draw(){
-  if(layers)layers.remove();layers=L.layerGroup().addTo(map);
-  if(S.from)L.marker([S.from.lat,S.from.lng],{icon:mkIcon('<span>A</span>','pin a')}).addTo(layers);
-  if(S.to)L.marker([S.to.lat,S.to.lng],{icon:mkIcon('<span>B</span>','pin b')}).addTo(layers);
-  (S.options||[]).forEach(o=>L.polyline(o.line,{color:o.rec?'#00A884':'#B7C4CB',weight:o.rec?6:3,opacity:o.rec?1:.65,className:o.rec?'route-line':''}).addTo(layers));
-  if(S.driverPos)L.marker(S.driverPos,{icon:L.divIcon({className:'',html:'<div class="car-ic">🚗</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(layers);
-  if(S.from&&S.to)map.fitBounds(L.latLngBounds([[S.from.lat,S.from.lng],[S.to.lat,S.to.lng]]).pad(.25));
-}
-
-/* =================== sheets =================== */
-function showSheet(id){['shHome','shFare','shBids','shTrk','shRate'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
-function openSearch(kind){
-  S._pick=kind;$('searchBox').classList.add('on');$('searchInp').value='';$('searchRes').innerHTML='';
-  $('searchInp').focus();
-  renderQuickList();
-}
-function closeSearch(){$('searchBox').classList.remove('on')}
-function renderQuickList(){
-  $('searchRes').innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;padding:12px 4px 6px">Popular in Addis</div>`+
-   KNOWN.slice(0,6).map((p,i)=>resHtml(p,i)).join('');
-}
-function resHtml(p,i){return `<div class="res" onclick="choose(${i})"><div class="ic">📍</div><div style="flex:1"><b>${esc(p.name)}</b><p>${esc(p.addr)}</p></div></div>`}
-let _resList=[];
-$('searchInp').oninput=async()=>{
-  const q=$('searchInp').value.trim();
-  if(!q){renderQuickList();return}
-  $('searchRes').innerHTML='<div class="spin"></div>';
-  const places=await searchPlaces(q);
-  _resList=places;
-  $('searchRes').innerHTML=places.length?places.map((p,i)=>resHtml(p,i)).join('')
-    :'<div style="text-align:center;color:var(--muted);padding:24px 0;font-size:13px">No places found. Try another name.</div>';
-};
-function choose(i){const p=_resList[i]||KNOWN[i];pick(S._pick,p);closeSearch()}
-function pick(kind,p){
-  if(kind==='from'){S.from=p;if(S.to)estimate()}else{S.to=p;if(S.from)estimate()}
-  $('lblFrom').textContent=S.from?S.from.name:'Current location — or search';
-  $('lblTo').textContent=S.to?S.to.name:'Search any destination';
-  $('lblFrom').classList.toggle('dim',!S.from);$('lblTo').classList.toggle('dim',!S.to);
-  draw();
-  if(S.from&&S.to){showSheet('shFare')}
-}
-
-/* =================== live services =================== */
 async function searchPlaces(q){
   const local=KNOWN.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
   let remote=[];
@@ -369,6 +621,59 @@ async function searchPlaces(q){
   remote.forEach(p=>{const k=p.name.toLowerCase().replace(/[^a-z0-9]/g,'');if(!seen.has(k)){seen.add(k);local.push(p)}});
   return local.slice(0,8);
 }
+function openSearch(kind){
+  S._pick=kind;
+  $('searchTitle').textContent=kind==='from'?'Search pick-up':'Search destination';
+  go('scSearch',{anim:'rtl'});
+  $('searchInp').value='';renderSearchList(null);
+  setTimeout(()=>$('searchInp').focus(),300);
+}
+function closeSearchUI(){go('scHome',{anim:'ltr'})}
+function renderSearchList(places){
+  let html='';
+  if(places===null){
+    html=`<div class="sect">Popular in Addis</div>`+KNOWN.slice(0,8).map((p,i)=>resRow(p,i)).join('');
+  }else if(places.length){
+    html=places.map((p,i)=>resRow(p,i)).join('');
+  }else{
+    html='<div class="bempty" style="padding:30px 0">No places found. Try another name.</div>';
+  }
+  $('searchRes').innerHTML=html;
+}
+function resRow(p,i){return `<div class="res" onclick="pick(${i})"><div class="ric">📍</div>
+  <div style="flex:1;min-width:0"><b>${esc(p.name)}</b><p>${esc(p.addr)}</p></div></div>`}
+let _resList=[];
+$('searchInp').oninput=async()=>{
+  const q=$('searchInp').value.trim();
+  if(!q){renderSearchList(null);return}
+  $('searchRes').innerHTML='<div style="display:flex;justify-content:center;padding:26px 0"><div class="spin" style="border-color:#E6EDEA;border-top-color:var(--brand)"></div></div>';
+  const places=await searchPlaces(q);
+  _resList=places;renderSearchList(places);
+};
+function pick(i){
+  const p=_resList[i]||KNOWN[i];
+  pick2(S._pick,p);
+}
+async function searchAndPick(name){
+  const places=await searchPlaces(name);
+  const p=places[0];if(!p){toast('Place not found');return}
+  pick2('to',p);
+}
+function pick2(kind,p){
+  if(kind==='from'){S.from=p;$('lblFrom').textContent=p.name;$('lblFrom').classList.remove('dim')}
+  else{S.to=p;$('lblTo').textContent=p.name;$('lblTo').classList.remove('dim')}
+  draw();
+  if(S.from&&S.to){go('scHome',{anim:'ltr'});estimate()}
+  else{go('scHome',{anim:'ltr'})}
+}
+
+/* =============================================================
+   FARE / ROUTES (live OSRM)
+   ============================================================= */
+const S={from:null,to:null,est:null,offer:0,options:[],phase:'home',bids:[],chosen:null,pin:null,driverPos:null,timer:null,rating:0};
+const fare=km=>Math.round((130+72*km)/10)*10;
+const hv=(a,b)=>{const dy=(a.lat-b.lat)*111,dx=(a.lng-b.lng)*109.6;return Math.sqrt(dy*dy+dx*dx)*1.35};
+const isPeak=()=>{const h=(new Date().getHours()+3)%24;return(h>=7&&h<=9)||(h>=17&&h<=19)};
 async function osrm(coords){
   const c=new AbortController();setTimeout(()=>c.abort(),7000);
   const url=`https://router.project-osrm.org/route/v1/driving/${coords.map(p=>`${p[1]},${p[0]}`).join(';')}?overview=full&geometries=geojson`;
@@ -399,34 +704,43 @@ async function estimate(){
   S.est={km:best.km,minutes:best.minutes,estimate:fare(best.km)};
   S.offer=S.est.estimate;
   $('fareAmt').innerHTML=S.offer+' <small>ETB</small>';
-  $('fareMeta').innerHTML=`<span>${S.from.name} → ${S.to.name}</span>`+
-   `<span><b>${S.est.km} km</b> · <b>${S.est.minutes} min</b>${isPeak()?' · <b>peak traffic</b>':''}</span>`;
+  $('fareMeta').innerHTML=`<span>${esc(S.from.name)} → ${esc(S.to.name)}</span>
+    <span><b>${S.est.km} km</b> · <b>${S.est.minutes} min</b>${isPeak()?' · <b>peak traffic</b>':''}</span>`;
   const lo=Math.round(S.est.estimate*.6),hi=Math.round(S.est.estimate*1.4);
-  $('fareSlider').min=lo;$('fareSlider').max=hi;$('fareSlider').value=S.offer;
+  const sl=$('fareSlider');sl.min=lo;sl.max=hi;sl.value=S.offer;
   $('fareLo').textContent=lo+' ETB';$('fareHi').textContent=hi+' ETB';
   draw();
+  openSheet('shFare');
 }
 function onFare(v){S.offer=+v;$('fareAmt').innerHTML=v+' <small>ETB</small>'}
 
-/* =================== bidding =================== */
+/* sheets */
+function openSheet(id){['shHome','shFare','shBids','shTrk','shRate'].forEach(s=>$(s).classList.toggle('on',s===id))}
+function backToHomeSheet(){openSheet('shHome')}
+
+/* =============================================================
+   BIDDING
+   ============================================================= */
 const DRIVERS=[
  {name:'Kebede Wolde',car:'Toyota Vitz · Silver',plate:'3 AA 24-680',rating:4.9},
  {name:'Abebe Tsegaye',car:'Toyota Corolla · White',plate:'2 AA 33-456',rating:4.8},
  {name:'Mulugeta A.',car:'Suzuki Dzire · Blue',plate:'1 AA 90-210',rating:4.7},
 ];
 function sendOffer(){
-  S.phase='bidding';S.bids=[];showSheet('shBids');
+  if(!S.from||!S.to){toast('Set pick-up and destination first');return}
+  S.phase='bidding';S.bids=[];openSheet('shBids');
   $('bidStat').textContent='Your offer: '+S.offer+' ETB';
   $('bidList').innerHTML='';$('bidEmpty').style.display='block';
-  $('bidProg').style.width='45%';
+  $('bidProg').style.width='45%';$('bidHint').textContent='Your offer is being sent to nearby drivers';
   toast('Offer sent — drivers notified');
-  // drivers bid one by one
   DRIVERS.forEach((d,i)=>{
     setTimeout(()=>{
       if(S.phase!=='bidding')return;
       const amt=Math.max(S.offer-30,S.offer-30+Math.round(Math.random()*70));
       S.bids.push({...d,id:Date.now()+i,amount:amt,kmAway:(0.4+Math.random()*1.8).toFixed(1)});
-      renderBids();$('bidProg').style.width=(55+S.bids.length*15)+'%';
+      renderBids();
+      $('bidProg').style.width=(55+S.bids.length*15)+'%';
+      $('bidHint').textContent=S.bids.length+' driver'+(S.bids.length>1?'s':'')+' responded';
     },1300*(i+1));
   });
 }
@@ -434,23 +748,23 @@ function renderBids(){
   $('bidEmpty').style.display=S.bids.length?'none':'block';
   const sorted=[...S.bids].sort((a,b)=>a.amount-b.amount);
   $('bidList').innerHTML=sorted.map(x=>`
-   <div class="bidcard">
-    <div class="av">${esc(x.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>
-    <div class="nm"><b>${esc(x.name)}</b><span class="rt">★ ${x.rating}</span>
-      <p>${esc(x.car)} · ${esc(x.plate)} · ${x.kmAway} km away</p></div>
-    <div class="pr"><b>${x.amount} ETB</b>
-      <small class="${x.amount>S.offer?'up':'dn'}">${x.amount>S.offer?'+':''}${x.amount-S.offer} vs offer</small>
-      <button class="acc" onclick="accept(${x.id})">Accept</button></div>
-   </div>`).join('');
+    <div class="bidcard">
+      <div class="av">${esc(x.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div>
+      <div class="nm"><b>${esc(x.name)}</b><span class="rt">★ ${x.rating}</span>
+        <p>${esc(x.car)} · ${esc(x.plate)} · ${x.kmAway} km away</p></div>
+      <div class="pr"><b>${x.amount} ETB</b>
+        <small class="${x.amount>S.offer?'up':'dn'}">${x.amount>S.offer?'+':''}${x.amount-S.offer} vs offer</small>
+        <button class="acc" onclick="accept(${x.id})">Accept</button></div>
+    </div>`).join('');
 }
 function accept(id){
   S.chosen=S.bids.find(b=>b.id===id);
   S.pin=String(Math.floor(1000+Math.random()*9000));
-  S.phase='tracking';showSheet('shTrk');
+  S.phase='tracking';openSheet('shTrk');
   const line=(S.options.find(o=>o.rec)||S.options[0]).line;
   S.driverPos=[line[0][0]+.008,line[0][1]+.008];
-  const ini=S.chosen.name.split(' ').map(w=>w[0]).slice(0,2).join('');
-  $('trkAv').textContent=ini;$('trkName').textContent=S.chosen.name;
+  $('trkAv').textContent=S.chosen.name.split(' ').map(w=>w[0]).slice(0,2).join('');
+  $('trkName').textContent=S.chosen.name;$('trkRate').textContent=S.chosen.rating;
   $('trkCar').textContent=S.chosen.car+' · '+S.chosen.plate;
   $('trkFare').textContent=S.chosen.amount+' ETB';
   $('trkKm').textContent=S.est.km+' km';$('trkPin').textContent=S.pin;
@@ -463,43 +777,70 @@ function startTracking(line){
   let i=1;clearInterval(S.timer);
   const step=Math.max(1,Math.floor(path.length/16));
   S.timer=setInterval(()=>{
-    if(i>=path.length){clearInterval(S.timer);S.phase='done';finish();return}
+    if(i>=path.length){clearInterval(S.timer);S.phase='done';finishRideNow();return}
     S.driverPos=path[i];
-    if(i>path.length*.18)$('etaLbl').textContent='On the way',$('etaVal').textContent=Math.max(1,Math.round(S.est.minutes*(1-i/path.length)))+' min';
+    if(i>path.length*.18){$('etaLbl').textContent='On the way';$('etaVal').textContent=Math.max(1,Math.round(S.est.minutes*(1-i/path.length)))+' min'}
     i+=step;draw();
   },1300);
 }
-function simulateArrival(){ // skip to end
-  clearInterval(S.timer);S.phase='done';finish();
-}
-function finish(){
+function finishRideNow(){
+  clearInterval(S.timer);S.phase='done';
   const line=(S.options.find(o=>o.rec)||S.options[0]).line;
   S.driverPos=line[line.length-1];draw();
   $('rateRoute').textContent=`${S.from.name} → ${S.to.name} · ${S.est.km} km · ${S.chosen.amount} ETB`;
   S.rating=0;renderStars();
   $('rateChips').innerHTML=['Great driver','Clean car','Safe trip','On time','Friendly'].map(c=>`<div class="chip" onclick="this.classList.toggle('on')">${c}</div>`).join('');
-  showSheet('shRate');toast('Ride completed 🎉');
+  openSheet('shRate');toast('Ride completed 🎉');
 }
 function renderStars(){$('starRow').innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=S.rating?'on':''}" onclick="S.rating=${i};renderStars()">★</span>`).join('')}
-function doneRating(){toast(S.rating?'Thanks for rating!':'Ride closed');resetAll()}
-
-/* =================== misc =================== */
-function backHome(){showSheet('shHome')}
-function cancelOffer(){toast('Search cancelled');resetAll()}
-function resetAll(){
+function doneRating(){
+  const u=loadUser();
+  if(u&&S.chosen){
+    u.rides=(u.rides||0)+1;saveUser(u);
+    HIST.unshift({from:S.from.name,to:S.to.name,fare:S.chosen.amount,d:S.chosen.name,km:S.est.km,when:new Date().toTimeString().slice(0,5)});
+    if(CUR==='scHome')initHome();
+  }
+  toast(S.rating?'Thanks for rating! 🙏':'Ride closed');
+  resetRide();
+}
+function cancelOffer(){toast('Search cancelled');resetRide()}
+function resetRide(){
   clearInterval(S.timer);
-  Object.assign(S,{from:null,to:null,est:null,options:[],offer:0,phase:'home',bids:[],chosen:null,pin:null,driverPos:null,selRoute:0,rating:0});
-  $('lblFrom').textContent='Current location — or search';$('lblFrom').classList.add('dim');
-  $('lblTo').textContent='Search any destination';$('lblTo').classList.add('dim');
-  showSheet('shHome');draw();
+  Object.assign(S,{from:null,to:null,est:null,options:[],offer:0,phase:'home',bids:[],chosen:null,pin:null,driverPos:null,rating:0});
+  _resList=[];
+  $('lblFrom').textContent='Current location — tap to set';$('lblFrom').classList.add('dim');
+  $('lblTo').textContent='Search any place';$('lblTo').classList.add('dim');
+  if(CUR==='scHome'||document.getElementById('scHome').classList.contains('on'))openSheet('shHome');
+  draw();
 }
-async function quickDemo(){ // one-tap full demo
-  toast('Demo: Noah Green Park → Skylight');
-  pick('from',KNOWN[0]);pick('to',KNOWN[1]);
+
+/* ---------- history & profile ---------- */
+const HIST=[
+ {from:'Bole Medhanialem',to:'Merkato',fare:410,d:'Kebede Wolde',km:6.6,when:'Yesterday'},
+ {from:'Megenagna',to:'Piassa',fare:330,d:'Abebe Tsegaye',km:5.1,when:'Dec 4'},
+ {from:'Edna Mall',to:'Friendship Center',fare:210,d:'Kebede Wolde',km:3.4,when:'Dec 2'},
+];
+function renderHistory(){
+  const u=loadUser();
+  $('histSub').textContent=HIST.length+' trips';
+  $('histList').innerHTML=HIST.map(h=>`
+    <div class="hcard"><div class="hic">🚕</div>
+      <div class="ht"><b>${esc(h.from)} → ${esc(h.to)}</b><small>${h.km} km · ${h.d} · ${h.when}</small></div>
+      <div class="hp"><b>${h.fare} ETB</b><small>COMPLETED</small></div></div>`).join('');
 }
-window.addEventListener('resize',()=>map.invalidateSize());
-setTimeout(()=>{$('splash').classList.add('hide');},1400);
-renderQuickList();
+function renderProfile(){
+  const u=loadUser();if(!u)return;
+  $('pfAv').textContent=u.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  $('pfName').textContent=u.name;$('pfPhone').textContent='+251 '+u.phone;
+  $('pfRides').textContent=(u.rides||0)+HIST.length;$('pfSince').textContent=u.since;
+}
+
+/* ---------- boot ---------- */
+renderOb();
+setTimeout(()=>{$('splash').classList.add('hide')},1500);
+const u0=loadUser();
+if(u0){go('scHome',{anim:'rtl'});setTimeout(initHome,200)}
+else go('scOnboard',{anim:'ltr'});
 </script>
 </body>
 </html>
