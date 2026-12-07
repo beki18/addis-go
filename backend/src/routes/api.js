@@ -1,10 +1,13 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { q, db } from '../db.js';
 import { sendSMS, issueOtp, checkOtp, tokenFor, authMiddleware, role } from '../auth.js';
+import { searchPlaces, reverseGeocode, routeOptions } from '../geo.js';
+import { events } from '../events.js';
 
 export const api = Router();
 
-const wrap = fn => (req, res) => { try { fn(req, res); } catch (e) { console.error(e); res.status(500).json({ error: 'server error' }); } };
+const wrap = fn => (req, res) => { Promise.resolve(fn(req, res)).catch(e => { console.error(e); res.status(500).json({ error: 'server error' }); }); };
 
 /* ============ helpers ============ */
 const fare = km => {
@@ -17,16 +20,35 @@ const kmBetween = (a, b) => {
 };
 const pubUser = u => ({ id: u.id, phone: u.phone, name: u.name, role: u.role, rating: u.rating, trips: u.trips_done, fayda: !!u.fayda });
 
-/* ============ locations ============ */
-api.get('/locations', (req, res) => res.json(q.locs.all()));
+/* ============ map search: any place the customer types ============ */
+api.get('/places/search', wrap(async (req, res) => {
+  const text = String(req.query.q || '');
+  const lat = +req.query.lat || 9.03, lng = +req.query.lng || 38.74;
+  res.json({ places: await searchPlaces(text, lat, lng) });
+}));
 
-api.post('/estimate', wrap((req, res) => {
-  const { fromId, toId } = req.body || {};
-  const f = q.locById.get(fromId), t = q.locById.get(toId);
-  if (!f || !t) return res.status(400).json({ error: 'unknown locations' });
-  if (f.id === t.id) return res.status(400).json({ error: 'same pick-up and drop-off' });
-  const km = kmBetween(f, t);
-  res.json({ km: +km.toFixed(2), estimate: fare(km), minutes: Math.max(4, Math.round(km / 22 * 60)) });
+api.get('/places/reverse', wrap(async (req, res) => {
+  const lat = +req.query.lat, lng = +req.query.lng;
+  if (!isFinite(lat) || !isFinite(lng)) return res.status(400).json({ error: 'lat/lng required' });
+  res.json(await reverseGeocode(lat, lng));
+}));
+
+/* popular shortcuts for the search screen */
+api.get('/places/popular', (req, res) => res.json(q.locs.all()));
+
+/* estimate between two arbitrary map points: real OSRM route + alternatives */
+api.post('/estimate', wrap(async (req, res) => {
+  const { from, to } = req.body || {};
+  const f = { lat: +from?.lat, lng: +from?.lng, name: from?.name };
+  const t = { lat: +to?.lat, lng: +to?.lng, name: to?.name };
+  if (!isFinite(f.lat) || !isFinite(f.lng) || !isFinite(t.lat) || !isFinite(t.lng))
+    return res.status(400).json({ error: 'from/to must be {lat,lng,name}' });
+  if (kmBetween(f, t) < 0.15) return res.status(400).json({ error: 'pick-up and drop-off are the same place' });
+  let options;
+  try { options = await routeOptions(f.lat, f.lng, t.lat, t.lng); }
+  catch { options = [{ label: 'direct route', km: +kmBetween(f, t).toFixed(2), minutes: Math.round(kmBetween(f, t) / 22 * 60), congestion: 0, polyline: [[f.lat, f.lng], [t.lat, t.lng]], recommended: 1 }]; }
+  const best = options.find(o => o.recommended) || options[0];
+  res.json({ km: best.km, estimate: fare(best.km), minutes: best.minutes, options });
 }));
 
 /* ============ customer & driver phone+OTP auth ============ */
@@ -102,7 +124,7 @@ api.post('/driver/apply', authMiddleware, role('customer'), wrap((req, res) => {
 function aiVehicleCheck(plate, photos, video) {
   const models = ['Toyota Vitz', 'Toyota Corolla', 'Toyota Prius', 'Suzuki Dzire', 'Suzuki Swift', 'Hyundai Accent', 'Lifan X50'];
   const colors = ['White', 'Silver', 'Grey', 'Black', 'Blue'];
-  const plateMatch = photos.length >= 2;      // >=2 good photos = plate readable (simulated signal)
+  const plateMatch = photos.length >= 2;
   const conf = photos.length / 4 + (video ? 0.2 : 0);
   const model = models[(plate.length + photos.length) % models.length];
   const color = colors[plate.length % colors.length];
@@ -143,8 +165,14 @@ api.get('/driver/won-ride', authMiddleware, role('driver'), wrap((req, res) => {
   if (!t) return res.json({ trip: null });
   const r = db.prepare('SELECT * FROM ride_requests WHERE id=?').get(t.request_id);
   const cust = q.userById.get(t.customer_id);
-  const from = q.locById.get(r.from_loc), to = q.locById.get(r.to_loc);
-  res.json({ trip: { ...t, pin: r.pin, from: from.name, to: to.name, customer: cust.name } });
+  const opts = db.prepare('SELECT * FROM route_options WHERE request_id=? ORDER BY recommended DESC').all(r.id)
+    .map(o => ({ label: o.label, km: o.km, minutes: o.minutes, congestion: o.congestion, recommended: o.recommended, polyline: JSON.parse(o.polyline) }));
+  res.json({ trip: {
+    ...t, pin: r.pin,
+    from: { name: r.from_name, lat: r.from_lat, lng: r.from_lng },
+    to: { name: r.to_name, lat: r.to_lat, lng: r.to_lng },
+    customer: cust.name, routes: opts,
+  } });
 }));
 
 api.post('/driver/complete-trip', authMiddleware, role('driver'), wrap((req, res) => {
@@ -152,41 +180,81 @@ api.post('/driver/complete-trip', authMiddleware, role('driver'), wrap((req, res
   if (!t) return res.status(400).json({ error: 'no active trip' });
   db.prepare(`UPDATE trips SET status='completed', completed_at=datetime('now') WHERE id=?`).run(t.id);
   db.prepare('UPDATE users SET trips_done=trips_done+1 WHERE id IN (?,?)').run(t.driver_id, t.customer_id);
+  events.emit('trip:completed', t.id, t.customer_id);
+  res.json({ ok: true });
+}));
+
+/* live driver position → customers tracking the trip + drivers' marker */
+api.post('/driver/location', authMiddleware, role('driver'), wrap((req, res) => {
+  const { lat, lng } = req.body || {};
+  if (!isFinite(+lat) || !isFinite(+lng)) return res.status(400).json({ error: 'lat/lng required' });
+  db.prepare('UPDATE drivers SET lat=?, lng=? WHERE user_id=?').run(+lat, +lng, req.user.uid);
+  const t = db.prepare(`SELECT * FROM trips WHERE driver_id=? AND status='active' ORDER BY id DESC`).get(req.user.uid);
+  if (t) {
+    db.prepare("UPDATE trips SET driver_lat=?, driver_lng=?, updated_at=datetime('now') WHERE id=?").run(+lat, +lng, t.id);
+    events.emit('driver:location', t.customer_id, { lat: +lat, lng: +lng, tripId: t.id });
+  }
   res.json({ ok: true });
 }));
 
 /* ============ rides & bids ============ */
-api.post('/rides', authMiddleware, role('customer'), wrap((req, res) => {
-  const { fromId, toId, offer, paymentMethod } = req.body || {};
-  const f = q.locById.get(fromId), t = q.locById.get(toId);
-  if (!f || !t || f.id === t.id) return res.status(400).json({ error: 'invalid route' });
+api.post('/rides', authMiddleware, role('customer'), wrap(async (req, res) => {
+  const { from, to, offer, paymentMethod } = req.body || {};
+  const f = { lat: +from?.lat, lng: +from?.lng, name: from?.name };
+  const t = { lat: +to?.lat, lng: +to?.lng, name: to?.name };
+  if (!isFinite(f.lat) || !isFinite(f.lng) || !isFinite(t.lat) || !isFinite(t.lng))
+    return res.status(400).json({ error: 'from/to must be {lat,lng,name}' });
   const offerN = Number(offer);
   if (!(offerN >= 50)) return res.status(400).json({ error: 'offer must be at least 50 ETB' });
   const method = ['cash', 'telebirr', 'cbe'].includes(paymentMethod) ? paymentMethod : 'cash';
   const active = db.prepare(`SELECT id FROM trips WHERE customer_id=? AND status='active'`).get(req.user.uid);
   if (active) return res.status(400).json({ error: 'finish your active ride first' });
-  const km = kmBetween(f, t);
+  let options;
+  try { options = await routeOptions(f.lat, f.lng, t.lat, t.lng); }
+  catch { options = [{ label: 'direct route', km: +kmBetween(f, t).toFixed(2), minutes: Math.round(kmBetween(f, t) / 22 * 60), congestion: 0, polyline: [[f.lat, f.lng], [t.lat, t.lng]], recommended: 1 }]; }
+  const best = options.find(o => o.recommended) || options[0];
   const pin = String(crypto.randomInt(1000, 10000));
-  db.prepare(`INSERT INTO ride_requests (customer_id, from_loc, to_loc, km, estimate, offer, payment_method, pin)
-              VALUES (?,?,?,?,?,?,?,?)`)
-    .run(req.user.uid, f.id, t.id, +km.toFixed(2), fare(km), offerN, method, pin);
+  db.prepare(`INSERT INTO ride_requests (customer_id, from_name, from_lat, from_lng, to_name, to_lat, to_lng, km, estimate, offer, payment_method, pin)
+              VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(req.user.uid, f.name || 'Pick-up', f.lat, f.lng, t.name || 'Drop-off', t.lat, t.lng, best.km, fare(best.km), offerN, method, pin);
   const reqId = db.prepare('SELECT last_insert_rowid() i').get().i;
+  const insOpt = db.prepare(`INSERT INTO route_options (request_id, label, km, minutes, congestion, polyline, recommended) VALUES (?,?,?,?,?,?,?)`);
+  for (const o of options) insOpt.run(reqId, o.label, o.km, o.minutes, o.congestion, JSON.stringify(o.polyline), o.recommended ? 1 : 0);
   events.emit('request:new', reqId);
-  res.json({ requestId: reqId, estimate: fare(km), km: +km.toFixed(2), pin });
+  res.json({ requestId: reqId, estimate: fare(best.km), km: best.km, minutes: best.minutes, pin, options });
 }));
 
 api.get('/rides/active', authMiddleware, role('customer'), wrap((req, res) => {
   const r = db.prepare(`SELECT * FROM ride_requests WHERE customer_id=? AND status='searching' ORDER BY id DESC`).get(req.user.uid);
   if (!r) {
-    const t = db.prepare(`SELECT * FROM trips WHERE customer_id=? AND status IN ('active') ORDER BY id DESC`).get(req.user.uid);
-    return res.json({ request: null, trip: t || null });
+    const t = db.prepare(`SELECT * FROM trips WHERE customer_id=? AND status='active' ORDER BY id DESC`).get(req.user.uid);
+    if (t) {
+      const rr = db.prepare('SELECT * FROM ride_requests WHERE id=?').get(t.request_id);
+      const drv = q.userById.get(t.driver_id), d = q.driverProfile.get(t.driver_id);
+      return res.json({ request: null, trip: {
+        ...t,
+        from: { name: rr.from_name, lat: rr.from_lat, lng: rr.from_lng },
+        to: { name: rr.to_name, lat: rr.to_lat, lng: rr.to_lng },
+        pin: rr.pin,
+        driver: { name: drv.name, rating: drv.rating, plate: d.plate, car: d.car_model, color: d.car_color, lat: t.driver_lat, lng: t.driver_lng },
+      } });
+    }
+    return res.json({ request: null, trip: null });
   }
   const bids = db.prepare(`
     SELECT b.id, b.amount, b.created_at, u.id driverId, u.name, u.rating, u.trips_done,
-           d.plate, d.car_model, d.car_color, d.verified drvVerified
+           d.plate, d.car_model, d.car_color, d.lat drvLat, d.lng drvLng
     FROM bids b JOIN users u ON u.id=b.driver_id LEFT JOIN drivers d ON d.user_id=b.driver_id
     WHERE b.request_id=? ORDER BY b.amount ASC`).all(r.id);
-  res.json({ request: { ...r, from: q.locById.get(r.from_loc).name, to: q.locById.get(r.to_loc).name }, bids });
+  const dists = {};
+  for (const b of bids) if (b.drvLat != null) {
+    const dy = (r.from_lat - b.drvLat) * 111.0, dx = (r.from_lng - b.drvLng) * 109.6;
+    b.driverKmAway = +(Math.sqrt(dy * dy + dx * dx) * 1.35).toFixed(1);
+  }
+  res.json({ request: {
+    ...r, from: { name: r.from_name, lat: r.from_lat, lng: r.from_lng },
+    to: { name: r.to_name, lat: r.to_lat, lng: r.to_lng },
+  }, bids });
 }));
 
 api.post('/bids', authMiddleware, role('driver'), wrap((req, res) => {
@@ -208,19 +276,26 @@ api.post('/bids', authMiddleware, role('driver'), wrap((req, res) => {
   res.json({ ok: true, amount: amountN });
 }));
 
-/* open requests for online drivers */
+/* open requests for online drivers, with distance from the driver */
 api.get('/driver/open-requests', authMiddleware, role('driver'), wrap((req, res) => {
   const d = q.driverProfile.get(req.user.uid);
   if (!d?.online) return res.json({ requests: [], online: false });
   const rows = db.prepare(`
     SELECT r.id, r.offer, r.estimate, r.km, r.created_at, r.payment_method,
-           fl.name fromName, tl.name toName, u.name customerName, u.rating customerRating
+           r.from_name, r.from_lat, r.from_lng, r.to_name, r.to_lat, r.to_lng,
+           u.name customerName, u.rating customerRating
     FROM ride_requests r
-    JOIN locations fl ON fl.id=r.from_loc JOIN locations tl ON tl.id=r.to_loc
     JOIN users u ON u.id=r.customer_id
     WHERE r.status='searching' AND u.id != ?
     ORDER BY r.id DESC LIMIT 20`).all(req.user.uid);
   for (const row of rows) {
+    row.from = { name: row.from_name, lat: row.from_lat, lng: row.from_lng };
+    row.to = { name: row.to_name, lat: row.to_lat, lng: row.to_lng };
+    delete row.from_name; delete row.from_lat; delete row.from_lng; delete row.to_name; delete row.to_lat; delete row.to_lng;
+    if (d.lat != null) {
+      const dy = (row.from.lat - d.lat) * 111.0, dx = (row.from.lng - d.lng) * 109.6;
+      row.kmAway = +(Math.sqrt(dy * dy + dx * dx) * 1.35).toFixed(1);
+    } else row.kmAway = null;
     row.myBid = db.prepare('SELECT amount FROM bids WHERE request_id=? AND driver_id=?').get(row.id, req.user.uid)?.amount ?? null;
     const all = db.prepare('SELECT MIN(amount) m, COUNT(*) c FROM bids WHERE request_id=?').get(row.id);
     row.minBid = all.m; row.bidCount = all.c;
@@ -231,7 +306,7 @@ api.get('/driver/open-requests', authMiddleware, role('driver'), wrap((req, res)
 api.post('/rides/accept', authMiddleware, role('customer'), wrap((req, res) => {
   const { bidId } = req.body || {};
   const b = db.prepare(`
-    SELECT b.*, r.customer_id cid, r.status rstat, r.from_loc, r.to_loc, r.pin, r.payment_method
+    SELECT b.*, r.customer_id cid, r.status rstat, r.pin, r.payment_method
     FROM bids b JOIN ride_requests r ON r.id=b.request_id WHERE b.id=?`).get(bidId);
   if (!b) return res.status(400).json({ error: 'bid not found' });
   if (b.cid !== req.user.uid) return res.status(403).json({ error: 'not your request' });
@@ -271,10 +346,6 @@ api.post('/trips/rate', authMiddleware, wrap((req, res) => {
 }));
 
 function recomputeRating(userId) {
-  const rows = db.prepare('SELECT rating_by_customer rc, rating_by_driver rd FROM trips WHERE driver_id=? OR customer_id=?').all(userId, userId);
-  let sum = 0, n = 0;
-  for (const r of rows) { const v = (userId ? r.rd : null); }
-  // simple average of ratings received by this user
   const got = db.prepare(`SELECT AVG(x) a FROM (
       SELECT rating_by_customer x FROM trips WHERE driver_id=?
       UNION ALL SELECT rating_by_driver x FROM trips WHERE customer_id=?)`).get(userId, userId);
@@ -296,6 +367,3 @@ api.get('/tickets/mine', authMiddleware, wrap((req, res) => {
 
 /* ============ plans (public) ============ */
 api.get('/plans', (req, res) => res.json({ plans: q.plans.all() }));
-
-import crypto from 'node:crypto';
-import { events } from '../events.js';

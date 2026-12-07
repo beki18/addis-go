@@ -23,8 +23,9 @@ app.get('/api/health', (req, res) => res.json({ ok: true, name: 'addis-go-server
 app.use('/api', api);
 app.use('/api/admin', adminApi);   // register AFTER api? no: admin routes own /api/admin/*
 
-/* static admin panel (built separately, served by the server) */
-const adminDist = path.join(__dirname, '..', 'admin');
+/* admin system: standalone web app (admin-system/index.html).
+   The backend serves it at / in dev; deploy it on its own host in prod. */
+const adminDist = path.join(__dirname, '..', '..', 'admin-system');
 app.use(express.static(adminDist, { extensions: ['html'] }));
 
 const PORT = process.env.PORT || 3000;

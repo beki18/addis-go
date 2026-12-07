@@ -44,8 +44,13 @@ export function initWs(server, path = '/ws') {
   events.on('request:cancelled', reqId => {
     broadcast({ type: 'request:cancelled', requestId: reqId });
   });
-  events.on('trip:completed', tripId => {
+  events.on('trip:completed', (tripId, customerId) => {
+    sendToUid(customerId, { type: 'trip:completed', tripId });
     broadcast({ type: 'trip:completed', tripId });
+  });
+  /* live driver position → the customer tracking that trip */
+  events.on('driver:location', (customerId, pos) => {
+    sendToUid(customerId, { type: 'driver:location', ...pos });
   });
 
   function sendToUid(uid, msg) {

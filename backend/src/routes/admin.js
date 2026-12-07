@@ -68,12 +68,11 @@ adminApi.get('/subscriptions', wrap((req, res) => {
 
 adminApi.get('/requests', wrap((req, res) => {
   const rows = db.prepare(`
-    SELECT r.*, u.name customerName, fl.name fromName, tl.name toName,
+    SELECT r.*, u.name customerName, r.from_name fromName, r.to_name toName,
            (SELECT COUNT(*) FROM bids b WHERE b.request_id=r.id) bidCount,
            (SELECT MIN(amount) FROM bids b WHERE b.request_id=r.id) minBid
     FROM ride_requests r
     JOIN users u ON u.id=r.customer_id
-    JOIN locations fl ON fl.id=r.from_loc JOIN locations tl ON tl.id=r.to_loc
     ORDER BY r.id DESC LIMIT 100`).all();
   res.json({ requests: rows });
 }));
@@ -81,12 +80,11 @@ adminApi.get('/requests', wrap((req, res) => {
 adminApi.get('/trips', wrap((req, res) => {
   const rows = db.prepare(`
     SELECT t.*, cu.name customerName, du.name driverName, d.plate,
-           fl.name fromName, tl.name toName
+           r.from_name fromName, r.to_name toName
     FROM trips t
     JOIN users cu ON cu.id=t.customer_id JOIN users du ON du.id=t.driver_id
     LEFT JOIN drivers d ON d.user_id=t.driver_id
     JOIN ride_requests r ON r.id=t.request_id
-    JOIN locations fl ON fl.id=r.from_loc JOIN locations tl ON tl.id=r.to_loc
     ORDER BY t.id DESC LIMIT 100`).all();
   res.json({ trips: rows });
 }));

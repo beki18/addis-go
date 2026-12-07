@@ -61,8 +61,8 @@ CREATE TABLE IF NOT EXISTS locations (
 CREATE TABLE IF NOT EXISTS ride_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_id INTEGER NOT NULL REFERENCES users(id),
-  from_loc INTEGER NOT NULL REFERENCES locations(id),
-  to_loc INTEGER NOT NULL REFERENCES locations(id),
+  from_name TEXT NOT NULL, from_lat REAL NOT NULL, from_lng REAL NOT NULL,
+  to_name TEXT NOT NULL, to_lat REAL NOT NULL, to_lng REAL NOT NULL,
   km REAL NOT NULL,
   estimate REAL NOT NULL,
   offer REAL NOT NULL,
@@ -92,7 +92,21 @@ CREATE TABLE IF NOT EXISTS trips (
   rating_by_customer INTEGER,
   rating_by_driver INTEGER,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  completed_at TEXT
+  completed_at TEXT,
+  driver_lat REAL, driver_lng REAL,   -- live position while active
+  updated_at TEXT
+);
+
+/* route options cached per request (traffic-aware alternatives) */
+CREATE TABLE IF NOT EXISTS route_options (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL REFERENCES ride_requests(id) ON DELETE CASCADE,
+  label TEXT NOT NULL,               -- e.g. "Ring Road via Urael"
+  km REAL NOT NULL,
+  minutes REAL NOT NULL,
+  congestion REAL NOT NULL,           -- 0..1 (OSRM weight vs free-flow)
+  polyline TEXT,                      -- JSON [[lat,lng],...]
+  recommended INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS tickets (
@@ -127,7 +141,7 @@ CREATE TABLE IF NOT EXISTS settings (
 
 INSERT OR IGNORE INTO plans (months, price_birr) VALUES (1,300),(3,750),(6,1350);
 INSERT OR IGNORE INTO settings (key, value) VALUES
-  ('estimate_base','130'),('estimate_per_km','72'),('currency','ETB');
+  ('estimate_base','130'),('estimate_per_km','72'),('currency','ETB'),('traffic_peak_factor','1.4');
 `);
 
 /* seed admin (phone 900000, password 'admin' — CHANGE IN PRODUCTION) */
@@ -139,7 +153,7 @@ if (!adminExists) {
     .run('admin', '900000', 'Addis Go Admin', hash);
 }
 
-/* seed Addis locations if empty */
+/* seed locations: kept as search fallback / popular shortcuts */
 const locCount = db.prepare('SELECT COUNT(*) c FROM locations').get();
 if (!locCount.c) {
   const seed = [
@@ -151,6 +165,9 @@ if (!locCount.c) {
     ['Kality', 8.990, 38.7825], ['Shiro Meda', 9.046, 38.7625],
     ['Lideta', 9.019, 38.7475], ['Summit', 9.028, 38.815],
     ['Addis Stadium', 9.020, 38.7585], ['Gullele', 9.048, 38.7425],
+    /* locally-known places weakly covered by OSM — admin can add more */
+    ['Noah Green Park (Yeka)', 9.033, 38.804], ['Edna Mall Addis', 9.0095, 38.7905],
+    ['Matti Multiplex (Bole)', 9.0095, 38.7756],
   ];
   const ins = db.prepare('INSERT INTO locations (name, lat, lng) VALUES (?,?,?)');
   for (const [n, lat, lng] of seed) ins.run(n, lat, lng);
