@@ -2,5 +2,9 @@ node_modules/
 data/*.db*
 *.log
 .env
-mobile/.dart_tool/
-mobile/build/
+apps/*/.dart_tool/
+apps/*/build/
+apps/customer/.dart_tool/
+apps/customer/build/
+apps/driver/.dart_tool/
+apps/driver/build/
