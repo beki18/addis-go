@@ -14,6 +14,7 @@ class RequestsScreen extends StatefulWidget {
 class _RequestsScreenState extends State<RequestsScreen> {
   List<dynamic> _requests = [];
   bool _busy = false;
+  double _radiusKm = 0; // geofence: only requests within this radius are offered
   StreamSubscription? _sub;
   Timer? _timer;
   final Map<int, double> _drafts = {};
@@ -22,6 +23,11 @@ class _RequestsScreenState extends State<RequestsScreen> {
   void initState() {
     super.initState();
     _refresh();
+    try {
+      Api.get('/settings').then((r) {
+        if (mounted) setState(() => _radiusKm = ((r['geofenceKm'] as num?) ?? 0).toDouble());
+      });
+    } catch (_) {}
     _sub = LiveEvents.stream.listen((e) {
       if (['request:new', 'bid:new', 'request:matched', 'request:cancelled'].contains(e['type'])) _refresh();
     });
@@ -52,8 +58,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
   @override
   Widget build(BuildContext context) {
     if (_requests.isEmpty) {
-      return const SizedBox(height: 200,
-          child: Center(child: Text('Waiting for ride requests around Addis…')));
+      return SizedBox(height: 200, child: Center(child: Text(_radiusKm > 0
+          ? 'No requests right now — you receive rides with pick-ups\nup to $_radiusKm km from your position (live service radius)'
+          : 'Waiting for ride requests around Addis…')));
     }
     return Column(children: _requests.map((r) {
       final offer = (r['offer'] as num).toDouble();
@@ -68,7 +75,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
           Text('${r['from']['name']} → ${r['to']['name']}',
               style: const TextStyle(fontWeight: FontWeight.bold)),
           Text('${r['customerName']} offers $offer ETB · estimate $estimate ETB · ${r['km']} km'
-              '${kmAway != null ? ' · pickup $kmAway km from you' : ''}',
+              '${kmAway != null ? ' · pickup $kmAway km from you (must be within ${r['geofence_km'] ?? _radiusKm} km)' : ''}',
               style: const TextStyle(color: Colors.grey)),
           if (bidCount > 0)
             Text('$bidCount bids · lowest ${r['minBid']} ETB',

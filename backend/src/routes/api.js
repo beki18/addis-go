@@ -265,11 +265,11 @@ api.get('/rides/active', authMiddleware, role('customer'), wrap((req, res) => {
     WHERE b.request_id=? ORDER BY b.amount ASC`).all(r.id);
   const dists = {};
   for (const b of bids) if (b.drvLat != null) {
-    const dy = (r.from_lat - b.drvLat) * 111.0, dx = (r.from_lng - b.drvLng) * 109.6;
-    b.driverKmAway = +(Math.sqrt(dy * dy + dx * dx) * 1.35).toFixed(1);
+    b.driverKmAway = +kmBetween({ lat: b.drvLat, lng: b.drvLng }, { lat: r.from_lat, lng: r.from_lng }).toFixed(1);
   }
   res.json({ request: {
-    ...r, from: { name: r.from_name, lat: r.from_lat, lng: r.from_lng },
+    ...r, geofence_km: r.geofence_km ?? geoKm(),
+    from: { name: r.from_name, lat: r.from_lat, lng: r.from_lng },
     to: { name: r.to_name, lat: r.to_lat, lng: r.to_lng },
   }, bids });
 }));

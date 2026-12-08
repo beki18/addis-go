@@ -8,7 +8,8 @@ import 'tracking_screen.dart';
 
 /// Live bids arriving over WebSocket; customer accepts one.
 class BidsScreen extends StatefulWidget {
-  const BidsScreen({super.key});
+  final bool noDrivers; // true when no driver was inside the geofence at request time
+  const BidsScreen({super.key, this.noDrivers = false});
   @override
   State<BidsScreen> createState() => _BidsScreenState();
 }
@@ -73,13 +74,19 @@ class _BidsScreenState extends State<BidsScreen> {
         Container(
           width: double.infinity, color: Colors.green.shade50, padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('LOOKING FOR DRIVERS…', style: TextStyle(fontWeight: FontWeight.bold)),
-            Text('Your offer ${req['offer']} ETB · estimate ${req['estimate']} ETB',
+            Text(widget.noDrivers ? 'NO DRIVERS NEARBY — ADMIN CAN DISPATCH ONE FOR YOU'
+                : 'LOOKING FOR DRIVERS…', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('Your offer ${req['offer']} ETB · estimate ${req['estimate']} ETB'
+                '${req['geofence_km'] != null ? ' · drivers within ${req['geofence_km']} km' : ''}',
                 style: const TextStyle(color: Colors.grey)),
           ]),
         ),
         Expanded(child: sorted.isEmpty
-            ? const Center(child: Text('Nearby drivers are reviewing your offer…'))
+            ? Center(child: Text(widget.noDrivers
+                ? 'No driver is within the service radius right now.\n'
+                  'We can still find you one — an operator can dispatch\n'
+                  'the nearest available driver to your pick-up.'
+                : 'Nearby drivers are reviewing your offer…'))
             : ListView.builder(
           padding: const EdgeInsets.all(12),
           itemCount: sorted.length,

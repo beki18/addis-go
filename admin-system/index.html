@@ -32,6 +32,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-wei
 .kpi b{display:block;font-size:22px}
 .kpi span{font-size:11px;color:var(--muted)}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.muted{color:var(--muted)}
 .pend{background:#FFF7E6;color:#8A6116}.ok{background:#E2F5EF;color:#07916D}.bad{background:#FCE9EA;color:var(--red)}.info{background:#E8EDF2;color:#4A5B66}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .hidden{display:none}
@@ -53,7 +54,7 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-wei
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let T=null, TAB='overview';
+let T=null, TAB='overview', reqPoll=null;
 const TABS=[['overview','Overview'],['drivers','Drivers'],['subs','Subscriptions'],['requests','Requests'],['trips','Trips'],['tickets','Support'],['plans','Plans & pricing']];
 const H={'Content-Type':'application/json',...(()=>{try{return JSON.parse(localStorage.getItem('agAdmin'))?.t?{Authorization:'Bearer '+JSON.parse(localStorage.getItem('agAdmin')).t}:{}}catch(e){return {}}})()};
 async function api(path, body){
@@ -81,6 +82,7 @@ async function login(){
   render();
 })();
 async function render(){
+  if(TAB!=='requests')clearInterval(reqPoll);
   $('nav').innerHTML=TABS.map(([k,l])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';render()">${l}</button>`).join('');
   const b=$('tabBody');b.innerHTML='';
   try{
@@ -113,10 +115,17 @@ async function render(){
     if(TAB==='requests'){
       const {requests}=await api('/requests');
       b.innerHTML=`<div class="card"><h3>Ride requests</h3><table>
-      <tr><th>ID</th><th>Route</th><th>Customer</th><th>Offer</th><th>Bids</th><th>Status</th></tr>
-      ${requests.map(r=>`<tr><td>${r.id}</td><td>${r.fromName} → ${r.toName}</td><td>${esc(r.customerName)}</td>
+      <tr><th>ID</th><th>Route</th><th>Customer</th><th>Offer</th><th>Bids</th><th>Geofence</th><th>Status</th><th>Dispatch</th></tr>
+      ${requests.map(r=>`<tr><td>${r.id}</td><td>${esc(r.fromName)} → ${esc(r.toName)}</td><td>${esc(r.customerName)}</td>
       <td>${r.offer}<br><small class="muted">est ${r.estimate}</small></td><td>${r.bidCount}${r.minBid!=null?`<br><small class="muted">min ${r.minBid}</small>`:''}</td>
-      <td>${r.status==='searching'?'<span class="pill info">open</span>':r.status==='matched'?'<span class="pill ok">matched</span>':'<span class="pill bad">'+r.status+'</span>'}</td></tr>`).join('')}</table></div>`;
+      <td>${r.status==='searching'?(r.noDrivers?'<span class="pill bad">no drivers in range</span>':`<span class="pill info">${r.inRangeCount} in ${r.geofence_km||5} km</span>`):'<small class="muted">—</small>'}</td>
+      <td>${r.status==='searching'?'<span class="pill info">open</span>':r.status==='matched'?(r.dispatched_by_admin?'<span class="pill ok">dispatched</span>':'<span class="pill ok">matched</span>'):'<span class="pill bad">'+r.status+'</span>'}</td>
+      <td>${r.status==='searching'?`<select id="cand${r.id}" style="width:auto">${r.candidates.map((c,i)=>`<option value="${c.id}">${esc(c.name)}${c.kmAway!=null?' · '+c.kmAway+' km':(c.kmAway===null?' · no GPS':'')}</option>`).join('')}</select><br>
+        <input id="fare${r.id}" type="number" value="${r.offer}" style="width:70px;display:inline-block;margin:4px 0"> ETB
+        <button class="btn-p" onclick="dispatch(${r.id})">Dispatch</button>`:'—'}</td></tr>`).join('')}</table>
+      <small class="muted">Dispatch = assign a specific driver manually (used when no one in range takes the offer). The customer is notified with driver details + PIN.</small></div>`;
+      clearInterval(reqPoll);
+      reqPoll=setInterval(()=>{if(TAB==='requests')render();},15000);
     }
     if(TAB==='trips'){
       const {trips}=await api('/trips');
@@ -145,7 +154,11 @@ async function render(){
       <div class="card"><h3>Fare estimate</h3>
       <div class="row"><div style="flex:1"><label>Base (ETB)</label><input id="estBase" type="number" value="${d.settings.estimate_base}"></div>
       <div style="flex:1"><label>Per km (ETB)</label><input id="estKm" type="number" value="${d.settings.estimate_per_km}"></div>
-      <button class="btn-p" onclick="setEstimate()">Save</button></div></div>`;
+      <button class="btn-p" onclick="setEstimate()">Save</button></div></div>
+      <div class="card"><h3>Service radius (geofence)</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Only drivers within this distance of the pick-up receive the request. Requests with nobody in range get a "no drivers" alert and can be dispatched manually below.</p>
+      <div class="row"><div style="flex:1;max-width:180px"><label>Radius (km)</label><input id="geoKm" type="number" min="1" max="20" step="0.5" value="${d.settings.geofence_km||5}"></div>
+      <button class="btn-p" onclick="setGeofence()">Save</button></div></div>`;
     }
   }catch(e){b.innerHTML=`<div class="card">Error: ${esc(e.message)}</div>`;}
 }
@@ -159,6 +172,22 @@ async function reply(id){
 }
 async function setPlan(m){await api('/plans',{months:m,price:+$('plan'+m).value});render();}
 async function setEstimate(){await api('/settings/estimate',{base:+$('estBase').value,perKm:+$('estKm').value});alert('Saved');}
+async function setGeofence(){
+  const v=+$('geoKm').value;
+  if(!(v>=1&&v<=20))return alert('Geofence must be 1–20 km');
+  await api('/geofence',{geofenceKm:v});
+  alert('Service radius set to '+v+' km — applies to new requests immediately');
+}
+async function dispatch(id){
+  const driverId=+$('cand'+id).value, fare=+$('fare'+id).value;
+  if(!driverId)return alert('Pick a driver');
+  if(!confirm('Dispatch this driver to request #'+id+' for '+fare+' ETB?'))return;
+  try{
+    await api('/dispatch',{requestId:id,driverId,fare});
+    alert('Dispatched — customer notified with driver details + PIN');
+    render();
+  }catch(e){alert('Dispatch failed: '+e.message);}
+}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 </script>
 </body>

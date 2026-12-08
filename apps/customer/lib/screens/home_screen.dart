@@ -23,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? _est;
   double _offer = 0;
   bool _busy = false;
+  double _radiusKm = 5; // geofence: drivers within this radius see the offer
   LatLng _center = const LatLng(9.03, 38.74); // Addis Ababa
 
   @override
@@ -37,7 +38,18 @@ class _HomeScreenState extends State<HomeScreen> {
       final pos = await Geolocator.getCurrentPosition();
       setState(() => _center = LatLng(pos.latitude, pos.longitude));
     } catch (_) {}
+    _loadSettings();
     _checkActive();
+  }
+
+  /* live geofence radius from the server (admin can tune it) */
+  Future<void> _loadSettings() async {
+    try {
+      final r = await Api.get('/settings');
+      if (!mounted) return;
+      final km = (r['geofenceKm'] as num?)?.toDouble();
+      if (km != null) setState(() => _radiusKm = km);
+    } on ApiException catch (_) {}
   }
 
   Future<void> _checkActive() async {
@@ -49,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } on ApiException catch (_) {}
   }
+
 
   Future<void> _pickFrom() async {
     final p = await Navigator.push<Place>(context,
@@ -80,16 +93,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _sendOffer() async {
     setState(() => _busy = true);
+    bool noDrivers = false;
     try {
-      await Api.post('/rides', {
+      final r = await Api.post('/rides', {
         'from': _from!.toJson(), 'to': _to!.toJson(),
         'offer': _offer.round(), 'paymentMethod': 'cash',
       });
-      if (!mounted) return;
-      Navigator.push(context, MaterialPageRoute(builder: (_) => const BidsScreen()));
+      noDrivers = r['noDrivers'] == true;
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } finally { if (mounted) setState(() => _busy = false); }
+    if (!mounted) return;
+    Navigator.push(context, MaterialPageRoute(
+        builder: (_) => BidsScreen(noDrivers: noDrivers)));
   }
 
   /* tap the map to set the pick-up directly */
@@ -137,6 +153,17 @@ class _HomeScreenState extends State<HomeScreen> {
               if (_from != null) _marker(LatLng(_from!.lat, _from!.lng), Colors.green, 'A'),
               if (_to != null) _marker(LatLng(_to!.lat, _to!.lng), Colors.red, 'B'),
             ]),
+            /* geofence: drivers inside this circle see the offer */
+            if (_from != null)
+              CircleLayer(circles: [
+                CircleMarker(
+                  point: LatLng(_from!.lat, _from!.lng),
+                  radius: _radiusKm * 1000,
+                  color: Colors.teal.withOpacity(0.10),
+                  borderColor: Colors.teal.withOpacity(0.55),
+                  borderStrokeWidth: 1.5,
+                ),
+              ]),
             if (options.isNotEmpty)
               PolylineLayer(polylines: [
                 for (final o in options)
