@@ -32,5 +32,24 @@ const PORT = process.env.PORT || 3000;
 const server = app.listen(PORT, () => console.log(`Addis Go server on :${PORT} (API /api, WS /ws, admin panel /)`));
 initWs(server, '/ws');
 
+/* housekeeping: expire stale searching requests (customer killed the app,
+   driver feed and admin monitor must not fill with zombies). Bids on an
+   expired request are cleaned by the ON DELETE CASCADE-equivalent below. */
+import { db } from './db.js';
+import { events } from './events.js';
+const REQUEST_TTL_MIN = +process.env.REQUEST_TTL_MIN || 30;
+setInterval(() => {
+  try {
+    const stale = db.prepare(
+      `SELECT id FROM ride_requests WHERE status='searching' AND created_at < datetime('now', '-' || ? || ' minutes')`
+    ).all(REQUEST_TTL_MIN);
+    for (const r of stale) {
+      db.prepare(`UPDATE ride_requests SET status='cancelled' WHERE id=?`).run(r.id);
+      events.emit('request:cancelled', r.id);
+    }
+    if (stale.length) console.log(`[sweep] expired ${stale.length} stale request(s) after ${REQUEST_TTL_MIN} min`);
+  } catch (e) { console.error('[sweep]', e.message); }
+}, 60_000).unref();
+
 /* store io for tests */
 export { app, server };

@@ -163,6 +163,21 @@ try {
   db.exec(`ALTER TABLE trips ADD COLUMN assigned_by_admin INTEGER NOT NULL DEFAULT 0`);
 } catch {}
 
+/* hot-path indexes (guarded — no-ops if they already exist) */
+try {
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_requests_status ON ride_requests(status, created_at);
+    CREATE INDEX IF NOT EXISTS idx_requests_customer ON ride_requests(customer_id, status);
+    CREATE INDEX IF NOT EXISTS idx_bids_request ON bids(request_id, amount);
+    CREATE INDEX IF NOT EXISTS idx_bids_driver ON bids(driver_id);
+    CREATE INDEX IF NOT EXISTS idx_trips_customer ON trips(customer_id, status);
+    CREATE INDEX IF NOT EXISTS idx_trips_driver ON trips(driver_id, status);
+    CREATE INDEX IF NOT EXISTS idx_drivers_online ON drivers(online, verified);
+    CREATE INDEX IF NOT EXISTS idx_subs_driver ON subscriptions(driver_id, expires_at);
+    CREATE INDEX IF NOT EXISTS idx_tickets_status ON tickets(status);
+  `);
+} catch (e) { console.error('index migration:', e.message); }
+
 /* seed admin (phone 900000, password 'admin' — CHANGE IN PRODUCTION) */
 import bcrypt from 'bcryptjs';
 const adminExists = db.prepare('SELECT id FROM users WHERE phone=?').get('900000');
