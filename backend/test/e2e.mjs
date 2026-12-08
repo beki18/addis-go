@@ -136,6 +136,61 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
   r = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 460 }, drv);
   ok('driver cannot create ride request', r.status === 403);
 
+  /* ============ v4: geofence + admin dispatch ============ */
+  console.log('— geofence: driver 15 km away never sees the request —');
+  r = await j('GET', '/api/settings');
+  ok('public settings expose geofence radius', r.data.geofenceKm === 5, JSON.stringify(r.data));
+
+  const r2 = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 480 }, custA);
+  const reqId2 = r2.data.requestId;
+  ok('second ride created with radius field', r2.data.radius === 5);
+
+  /* move driver ~15 km north of the pick-up */
+  r = await j('POST', '/api/driver/location', { lat: 9.168, lng: 38.804 }, drv);
+  ok('driver moved 15 km away', r.data.ok === true);
+  r = await j('GET', '/api/driver/open-requests', null, drv);
+  const seen15 = (r.data.requests || []).find(x => x.id === reqId2);
+  ok('15 km driver does NOT see the request', !seen15, JSON.stringify(seen15));
+  r = await j('POST', '/api/bids', { requestId: reqId2, amount: 500 }, drv);
+  ok('15 km driver bid is rejected', r.status === 403, JSON.stringify(r.data));
+
+  /* back in range */
+  r = await j('POST', '/api/driver/location', { lat: 9.031, lng: 38.801 }, drv);
+  r = await j('GET', '/api/driver/open-requests', null, drv);
+  const seen2km = (r.data.requests || []).find(x => x.id === reqId2);
+  ok('in-range driver sees the request with haversine distance', !!seen2km && seen2km.kmAway <= 5, JSON.stringify(seen2km?.kmAway));
+
+  console.log('— geofence: no-drivers flag + admin dispatch —');
+  await j('POST', '/api/rides/cancel', {}, custA); // clear the request, make a fresh one with driver out of range
+  r = await j('POST', '/api/driver/location', { lat: 9.168, lng: 38.804 }, drv);
+  const r3 = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 460 }, custA);
+  ok('noDrivers flagged when nobody is in range', r3.data.noDrivers === true, JSON.stringify({ noDrivers: r3.data.noDrivers }));
+  const reqId3 = r3.data.requestId;
+
+  /* admin sees the request + candidates with real distances */
+  r = await j('GET', '/api/admin/requests', null, adm);
+  const row3 = r.data.requests.find(x => x.id === reqId3);
+  ok('admin request lists candidate distances', row3?.candidates?.length > 0 && row3.candidates[0].kmAway > 5, JSON.stringify(row3?.candidates?.[0]));
+  ok('admin no-driver alert set', row3?.noDrivers === true);
+
+  /* admin dispatches the nearest (out-of-range) driver manually */
+  r = await j('POST', '/api/admin/dispatch', { requestId: reqId3, driverId: row3.candidates[0].id, fare: 500 }, adm);
+  ok('admin dispatch succeeds with PIN + driver', r.data.ok === true && r.data.pin && r.data.driver?.name, JSON.stringify(r.data));
+  ok('dispatched trip flagged as admin-assigned', r.data.fare === 500);
+
+  /* customer sees the matched (dispatched) trip */
+  r = await j('GET', '/api/rides/active', null, custA);
+  ok('customer sees dispatched trip + driver', r.data.trip?.driver?.name && r.data.trip?.pin, JSON.stringify(r.data.trip?.driver));
+
+  /* admin geofence setting round-trip */
+  r = await j('POST', '/api/admin/geofence', { geofenceKm: 8 }, adm);
+  ok('admin sets geofence 8 km', r.data.ok === true);
+  r = await j('GET', '/api/settings');
+  ok('apps read updated geofence', r.data.geofenceKm === 8);
+  r = await j('POST', '/api/admin/geofence', { geofenceKm: 0 }, adm);
+  ok('geofence below 1 km rejected', r.status === 400);
+  await j('POST', '/api/admin/geofence', { geofenceKm: 5 }, adm);
+
   caws.ws.close(); dws.ws.close();
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

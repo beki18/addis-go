@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { db, q } from '../db.js';
 import { authMiddleware, role, tokenFor } from '../auth.js';
+import { events } from '../events.js';
 import bcrypt from 'bcryptjs';
 
 export const adminApi = Router();
@@ -66,16 +67,7 @@ adminApi.get('/subscriptions', wrap((req, res) => {
   res.json({ subscriptions: rows });
 }));
 
-adminApi.get('/requests', wrap((req, res) => {
-  const rows = db.prepare(`
-    SELECT r.*, u.name customerName, r.from_name fromName, r.to_name toName,
-           (SELECT COUNT(*) FROM bids b WHERE b.request_id=r.id) bidCount,
-           (SELECT MIN(amount) FROM bids b WHERE b.request_id=r.id) minBid
-    FROM ride_requests r
-    JOIN users u ON u.id=r.customer_id
-    ORDER BY r.id DESC LIMIT 100`).all();
-  res.json({ requests: rows });
-}));
+/* requests list is defined below with geofence candidates payload */
 
 adminApi.get('/trips', wrap((req, res) => {
   const rows = db.prepare(`
@@ -125,4 +117,87 @@ adminApi.post('/settings/estimate', wrap((req, res) => {
   if (Number(base) > 0) q.setSetting.run('estimate_base', String(+base));
   if (Number(perKm) > 0) q.setSetting.run('estimate_per_km', String(+perKm));
   res.json({ ok: true });
+}));
+
+/* ============ geofence + dispatch (v4 features) ============ */
+
+/* live geofence radius */
+adminApi.get('/geofence', wrap((req, res) => {
+  res.json({ geofenceKm: (() => { const v = Number(q.setting.get('geofence_km')?.value); return Number.isFinite(v) ? v : 5; })() });
+}));
+
+adminApi.post('/geofence', wrap((req, res) => {
+  const v = Number(req.body?.geofenceKm);
+  if (!(v >= 1 && v <= 20)) return res.status(400).json({ error: 'geofenceKm must be 1–20' });
+  q.setSetting.run('geofence_km', String(v));
+  res.json({ ok: true, geofenceKm: v });
+}));
+
+/* requests with driver-distance payload: every online driver's real
+   haversine distance to the request pick-up, plus the in-range count */
+const havKm = (a, b) => {
+  const R = 6371;
+  const dLat = (a.lat - b.lat) * Math.PI / 180, dLng = (a.lng - b.lng) * Math.PI / 180;
+  const la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+
+adminApi.get('/requests', wrap((req, res) => {
+  const rows = db.prepare(`
+    SELECT r.*, u.name customerName, r.from_name fromName, r.to_name toName,
+           (SELECT COUNT(*) FROM bids b WHERE b.request_id=r.id) bidCount,
+           (SELECT MIN(amount) FROM bids b WHERE b.request_id=r.id) minBid
+    FROM ride_requests r
+    JOIN users u ON u.id=r.customer_id
+    ORDER BY r.id DESC LIMIT 100`).all();
+  const online = db.prepare(`SELECT u.id, u.name, d.lat, d.lng FROM drivers d
+     JOIN users u ON u.id=d.user_id WHERE d.verified=1 AND d.online=1`).all();
+  for (const r of rows) {
+    r.from = { name: r.from_name, lat: r.from_lat, lng: r.from_lng };
+    r.to = { name: r.to_name, lat: r.to_lat, lng: r.to_lng };
+    const radius = Number(r.geofence_km) || 5;
+    r.candidates = online.map(d => ({
+      id: d.id, name: d.name,
+      lat: d.lat, lng: d.lng,
+      kmAway: (d.lat != null) ? +havKm({ lat: d.lat, lng: d.lng }, r.from).toFixed(1) : null,
+    })).sort((a, b) => (a.kmAway ?? 1e9) - (b.kmAway ?? 1e9));
+    r.inRangeCount = r.candidates.filter(c => c.kmAway != null && c.kmAway <= radius).length;
+    r.noDrivers = !!r.no_drivers && r.status === 'searching' && r.inRangeCount === 0;
+  }
+  res.json({ requests: rows });
+}));
+
+/* manual dispatch: assign a specific driver to a searching request —
+   used when nobody in range takes the customer's offer */
+adminApi.post('/dispatch', wrap((req, res) => {
+  const { requestId, driverId, fare } = req.body || {};
+  const r = db.prepare(`SELECT * FROM ride_requests WHERE id=? AND status='searching'`).get(requestId);
+  if (!r) return res.status(400).json({ error: 'request not found or not searching' });
+  const drv = q.userById.get(driverId), d = q.driverProfile.get(driverId);
+  if (!drv || !d?.verified) return res.status(400).json({ error: 'driver not found or not verified' });
+  const amount = Math.round(Number(fare) || r.offer);
+  db.prepare(`INSERT INTO trips (request_id, driver_id, customer_id, fare, payment_method, assigned_by_admin)
+              VALUES (?,?,?,?,?,1)`)
+    .run(r.id, driverId, r.customer_id, amount, r.payment_method);
+  db.prepare(`UPDATE ride_requests SET status='matched', dispatched_by_admin=1, matched_at=datetime('now') WHERE id=?`).run(r.id);
+  events.emit('request:matched', r.id);
+  res.json({
+    ok: true, fare: amount, pin: r.pin,
+    driver: { id: drv.id, name: drv.name, rating: drv.rating, plate: d.plate, car: d.car_model, color: d.car_color, lat: d.lat, lng: d.lng },
+    kmAway: (d.lat != null) ? +havKm({ lat: d.lat, lng: d.lng }, { lat: r.from_lat, lng: r.from_lng }).toFixed(1) : null,
+  });
+}));
+
+/* trips list gains the admin-assigned flag */
+adminApi.get('/trips', wrap((req, res) => {
+  const rows = db.prepare(`
+    SELECT t.*, cu.name customerName, du.name driverName, d.plate,
+           r.from_name fromName, r.to_name toName
+    FROM trips t
+    JOIN users cu ON cu.id=t.customer_id JOIN users du ON du.id=t.driver_id
+    LEFT JOIN drivers d ON d.user_id=t.driver_id
+    JOIN ride_requests r ON r.id=t.request_id
+    ORDER BY t.id DESC LIMIT 100`).all();
+  res.json({ trips: rows });
 }));

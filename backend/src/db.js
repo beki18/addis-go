@@ -69,6 +69,9 @@ CREATE TABLE IF NOT EXISTS ride_requests (
   payment_method TEXT NOT NULL DEFAULT 'cash',
   status TEXT NOT NULL DEFAULT 'searching' CHECK (status IN ('searching','matched','cancelled')),
   pin TEXT NOT NULL,
+  geofence_km REAL,
+  no_drivers INTEGER NOT NULL DEFAULT 0,
+  dispatched_by_admin INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   matched_at TEXT
 );
@@ -94,6 +97,7 @@ CREATE TABLE IF NOT EXISTS trips (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   completed_at TEXT,
   driver_lat REAL, driver_lng REAL,   -- live position while active
+  assigned_by_admin INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT
 );
 
@@ -141,8 +145,23 @@ CREATE TABLE IF NOT EXISTS settings (
 
 INSERT OR IGNORE INTO plans (months, price_birr) VALUES (1,300),(3,750),(6,1350);
 INSERT OR IGNORE INTO settings (key, value) VALUES
-  ('estimate_base','130'),('estimate_per_km','72'),('currency','ETB'),('traffic_peak_factor','1.4');
+  ('estimate_base','130'),('estimate_per_km','72'),('currency','ETB'),('traffic_peak_factor','1.4'),
+  ('geofence_km','5');
 `);
+
+/* migration: geofence columns on ride_requests (existing DBs) */
+try {
+  db.exec(`ALTER TABLE ride_requests ADD COLUMN geofence_km REAL`);
+} catch {}
+try {
+  db.exec(`ALTER TABLE ride_requests ADD COLUMN no_drivers INTEGER NOT NULL DEFAULT 0`);
+} catch {}
+try {
+  db.exec(`ALTER TABLE ride_requests ADD COLUMN dispatched_by_admin INTEGER NOT NULL DEFAULT 0`);
+} catch {}
+try {
+  db.exec(`ALTER TABLE trips ADD COLUMN assigned_by_admin INTEGER NOT NULL DEFAULT 0`);
+} catch {}
 
 /* seed admin (phone 900000, password 'admin' — CHANGE IN PRODUCTION) */
 import bcrypt from 'bcryptjs';

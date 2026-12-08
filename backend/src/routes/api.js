@@ -14,9 +14,20 @@ const fare = km => {
   const base = +q.setting.get('estimate_base').value, per = +q.setting.get('estimate_per_km').value;
   return Math.round((base + per * km) / 10) * 10;
 };
+/* haversine distance in km between two {lat,lng} — real spherical distance */
 const kmBetween = (a, b) => {
-  const dy = (a.lat - b.lat) * 111.0, dx = (a.lng - b.lng) * 109.6;
-  return Math.sqrt(dy * dy + dx * dx) * 1.35;
+  const R = 6371;
+  const dLat = (a.lat - b.lat) * Math.PI / 180, dLng = (a.lng - b.lng) * Math.PI / 180;
+  const la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+/* geofence: service radius in km around a customer pick-up.
+   Only drivers within this radius receive the request; set by admin in Settings. */
+const geoKm = () => {
+  const row = q.setting.get('geofence_km');
+  const v = row ? Number(row.value) : NaN;
+  return Number.isFinite(v) && v >= 1 && v <= 20 ? v : 5;
 };
 const pubUser = u => ({ id: u.id, phone: u.phone, name: u.name, role: u.role, rating: u.rating, trips: u.trips_done, fayda: !!u.fayda });
 
@@ -214,14 +225,20 @@ api.post('/rides', authMiddleware, role('customer'), wrap(async (req, res) => {
   catch { options = [{ label: 'direct route', km: +kmBetween(f, t).toFixed(2), minutes: Math.round(kmBetween(f, t) / 22 * 60), congestion: 0, polyline: [[f.lat, f.lng], [t.lat, t.lng]], recommended: 1 }]; }
   const best = options.find(o => o.recommended) || options[0];
   const pin = String(crypto.randomInt(1000, 10000));
-  db.prepare(`INSERT INTO ride_requests (customer_id, from_name, from_lat, from_lng, to_name, to_lat, to_lng, km, estimate, offer, payment_method, pin)
-              VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`)
-    .run(req.user.uid, f.name || 'Pick-up', f.lat, f.lng, t.name || 'Drop-off', t.lat, t.lng, best.km, fare(best.km), offerN, method, pin);
+  /* stamp the current geofence radius on the request: only drivers within
+     this radius of the pick-up may see it and bid (admin can still dispatch) */
+  const radius = geoKm();
+  const onlineDrivers = db.prepare(`SELECT d.lat, d.lng FROM drivers d
+     WHERE d.verified=1 AND d.online=1 AND d.lat IS NOT NULL AND d.lng IS NOT NULL`).all();
+  const noDrivers = !onlineDrivers.some(dp => kmBetween({ lat: dp.lat, lng: dp.lng }, f) <= radius);
+  db.prepare(`INSERT INTO ride_requests (customer_id, from_name, from_lat, from_lng, to_name, to_lat, to_lng, km, estimate, offer, payment_method, pin, geofence_km, no_drivers)
+              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(req.user.uid, f.name || 'Pick-up', f.lat, f.lng, t.name || 'Drop-off', t.lat, t.lng, best.km, fare(best.km), offerN, method, pin, radius, noDrivers ? 1 : 0);
   const reqId = db.prepare('SELECT last_insert_rowid() i').get().i;
   const insOpt = db.prepare(`INSERT INTO route_options (request_id, label, km, minutes, congestion, polyline, recommended) VALUES (?,?,?,?,?,?,?)`);
   for (const o of options) insOpt.run(reqId, o.label, o.km, o.minutes, o.congestion, JSON.stringify(o.polyline), o.recommended ? 1 : 0);
   events.emit('request:new', reqId);
-  res.json({ requestId: reqId, estimate: fare(best.km), km: best.km, minutes: best.minutes, pin, options });
+  res.json({ requestId: reqId, estimate: fare(best.km), km: best.km, minutes: best.minutes, pin, options, radius, noDrivers });
 }));
 
 api.get('/rides/active', authMiddleware, role('customer'), wrap((req, res) => {
@@ -266,6 +283,13 @@ api.post('/bids', authMiddleware, role('driver'), wrap((req, res) => {
   if (!d?.verified) return res.status(403).json({ error: 'not verified' });
   if (!d.online) return res.status(403).json({ error: 'go online first' });
   if (!(amountN >= 50)) return res.status(400).json({ error: 'bid must be at least 50 ETB' });
+  /* geofence gate: driver must be inside the request's service radius */
+  if (d.lat == null || d.lng == null)
+    return res.status(403).json({ error: 'set your GPS position before bidding' });
+  const dist = kmBetween({ lat: d.lat, lng: d.lng }, { lat: r.from_lat, lng: r.from_lng });
+  const radius = Number(r.geofence_km) || geoKm();
+  if (dist > radius)
+    return res.status(403).json({ error: `out of range: ${dist.toFixed(1)} km away, service area is ${radius} km` });
   const existing = db.prepare('SELECT id FROM bids WHERE request_id=? AND driver_id=?').get(requestId, req.user.uid);
   if (existing) {
     db.prepare('UPDATE bids SET amount=? WHERE id=?').run(amountN, existing.id);
@@ -282,7 +306,7 @@ api.get('/driver/open-requests', authMiddleware, role('driver'), wrap((req, res)
   if (!d?.online) return res.json({ requests: [], online: false });
   const rows = db.prepare(`
     SELECT r.id, r.offer, r.estimate, r.km, r.created_at, r.payment_method,
-           r.from_name, r.from_lat, r.from_lng, r.to_name, r.to_lat, r.to_lng,
+           r.from_name, r.from_lat, r.from_lng, r.to_name, r.to_lat, r.to_lng, r.geofence_km, r.no_drivers,
            u.name customerName, u.rating customerRating
     FROM ride_requests r
     JOIN users u ON u.id=r.customer_id
@@ -293,14 +317,17 @@ api.get('/driver/open-requests', authMiddleware, role('driver'), wrap((req, res)
     row.to = { name: row.to_name, lat: row.to_lat, lng: row.to_lng };
     delete row.from_name; delete row.from_lat; delete row.from_lng; delete row.to_name; delete row.to_lat; delete row.to_lng;
     if (d.lat != null) {
-      const dy = (row.from.lat - d.lat) * 111.0, dx = (row.from.lng - d.lng) * 109.6;
-      row.kmAway = +(Math.sqrt(dy * dy + dx * dx) * 1.35).toFixed(1);
+      row.kmAway = +kmBetween({ lat: d.lat, lng: d.lng }, row.from).toFixed(1);
     } else row.kmAway = null;
     row.myBid = db.prepare('SELECT amount FROM bids WHERE request_id=? AND driver_id=?').get(row.id, req.user.uid)?.amount ?? null;
     const all = db.prepare('SELECT MIN(amount) m, COUNT(*) c FROM bids WHERE request_id=?').get(row.id);
     row.minBid = all.m; row.bidCount = all.c;
   }
-  res.json({ requests: rows, online: true });
+  /* geofence: only requests whose pick-up is within the service radius of
+     this driver reach the driver app — nobody 15 km away sees the offer */
+  const radius = geoKm();
+  const visible = d.lat == null ? [] : rows.filter(row => row.kmAway <= Math.max(radius, Number(row.geofence_km) || radius));
+  res.json({ requests: visible, online: true, radius });
 }));
 
 api.post('/rides/accept', authMiddleware, role('customer'), wrap((req, res) => {
@@ -367,3 +394,9 @@ api.get('/tickets/mine', authMiddleware, wrap((req, res) => {
 
 /* ============ plans (public) ============ */
 api.get('/plans', (req, res) => res.json({ plans: q.plans.all() }));
+
+/* public platform settings — apps read the live geofence radius here */
+api.get('/settings', (req, res) => res.json({
+  geofenceKm: geoKm(),
+  currency: q.setting.get('currency')?.value || 'ETB',
+}));
