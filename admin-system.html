@@ -3,143 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1E293B">
+<meta name="theme-color" content="#0F172A">
 <title>Addis Go — Admin System</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 :root{
-  --nav:#1E293B;--nav2:#334155;--accent:#3B82F6;--accent2:#60A5FA;
+  --nav:#0F172A;--nav2:#1E293B;--accent:#3B82F6;--accent2:#60A5FA;
   --ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--bg:#F1F5F9;--card:#fff;
   --ok:#00A884;--warn:#F5A623;--red:#E5484D;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;min-height:100vh}
 svg.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* login */
-#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 80% -10%,#2C4A6E 0%,#1E293B 55%);padding:20px}
-#loginView .box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:34px 30px;box-shadow:0 40px 90px -20px rgba(0,0,0,.5)}
-#loginView .lg{width:64px;height:64px;border-radius:20px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 14px 30px -6px rgba(59,130,246,.5);color:#fff}
-#loginView h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
-#loginView .sub{color:var(--muted);font-size:13.5px;margin:4px 0 22px}
-#loginView label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
-#loginView .fw{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:13px;padding:0 14px;margin-bottom:14px;transition:.2s}
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(1000px 600px at 80% -10%,#1D4A78 0%,#0F172A 55%);padding:20px}
+#loginView .box{width:100%;max-width:410px;background:#fff;border-radius:26px;padding:38px 32px;box-shadow:0 44px 100px -22px rgba(0,0,0,.55)}
+#loginView .lg{width:66px;height:66px;border-radius:21px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;margin-bottom:20px;box-shadow:0 16px 34px -8px rgba(59,130,246,.5);color:#fff}
+#loginView h1{font-size:23px;font-weight:800;letter-spacing:-.5px}
+#loginView .sub{color:var(--muted);font-size:13.5px;margin:4px 0 24px}
+#loginView label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px}
+#loginView .fw{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:15px;padding:0 15px;margin-bottom:15px;transition:.2s}
 #loginView .fw:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.12)}
-#loginView .fw input{flex:1;border:0;outline:0;padding:13px 0;font-family:inherit;font-size:14.5px;min-width:0}
-#loginView .eye{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:6px;display:flex}
-#loginView .ferr{font-size:12px;color:var(--red);font-weight:600;margin:-6px 2px 12px;display:none}
+#loginView .fw input{flex:1;border:0;outline:0;padding:14px 0;font-family:inherit;font-size:14.5px;min-width:0}
+#loginView .eye{background:none;border:0;color:var(--muted);cursor:pointer;padding:6px;display:flex}
+#loginView .ferr{font-size:12px;color:var(--red);font-weight:600;margin:-7px 2px 13px;display:none}
 #loginView .ferr.on{display:block}
-#loginView .btn{width:100%;border:0;border-radius:13px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 14px 28px -8px rgba(59,130,246,.5)}
+#loginView .btn{width:100%;border:0;border-radius:15px;padding:15px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 16px 32px -10px rgba(59,130,246,.5)}
 #loginView .btn:active{transform:scale(.98)}
-#loginView .hint{margin-top:18px;text-align:center;font-size:11.5px;color:var(--muted);background:#F8FAFC;border:1px dashed var(--line);border-radius:11px;padding:9px}
-/* app */
+#loginView .hint{margin-top:20px;text-align:center;font-size:11.5px;color:var(--muted);background:#F8FAFC;border:1px dashed var(--line);border-radius:12px;padding:10px;line-height:1.6}
 #appView{display:none}
-.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
 @media(max-width:900px){.app{grid-template-columns:1fr}}
-nav{background:var(--nav);color:#CBD5E1;padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+nav{background:var(--nav);color:#CBD5E1;padding:20px 15px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
 @media(max-width:900px){nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}}
-nav .logo{display:flex;align-items:center;gap:10px;margin-bottom:22px}
-nav .logo .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff}
-nav .logo b{color:#fff;font-size:15px;display:block}
+nav .logo{display:flex;align-items:center;gap:11px;margin-bottom:24px}
+nav .logo .lg{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff}
+nav .logo b{color:#fff;font-size:15.5px;display:block;letter-spacing:-.2px}
 nav .logo small{font-size:10px;color:#7C8DA5}
 @media(max-width:900px){nav .logo{margin:0 10px 0 0}}
 nav .sect{font-size:10px;font-weight:700;letter-spacing:1.2px;color:#64748B;text-transform:uppercase;padding:12px 10px 6px}
-nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;cursor:pointer;font-weight:600;font-size:13px;color:#B6C2D4;transition:.15s;border:0;background:none;width:100%;text-align:left;font-family:inherit}
+nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;cursor:pointer;font-weight:600;font-size:13.5px;color:#B6C2D4;transition:.15s;border:0;background:none;width:100%;text-align:left;font-family:inherit}
 nav a:hover{background:var(--nav2);color:#fff}
-nav a.on{background:var(--accent);color:#fff;box-shadow:0 8px 20px -6px rgba(59,130,246,.5)}
-nav a .cnt{margin-left:auto;background:var(--red);color:#fff;border-radius:7px;font-size:10px;font-weight:800;padding:1px 7px}
+nav a.on{background:var(--accent);color:#fff;box-shadow:0 10px 24px -6px rgba(59,130,246,.5)}
+nav a .cnt{margin-left:auto;background:var(--red);color:#fff;border-radius:8px;font-size:10px;font-weight:800;padding:1px 7px}
 nav .foot{margin-top:auto;font-size:11px;color:#64748B;padding:10px;display:flex;flex-direction:column;gap:6px}
 @media(max-width:900px){nav .sect,nav .foot{display:none}nav a{width:auto;padding:8px 13px}}
 nav .foot .out{color:#F87171;cursor:pointer;font-weight:600;display:flex;align-items:center;gap:7px}
-main{padding:22px 26px;max-width:1200px;width:100%;margin:0 auto}
-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-header h1{font-size:22px;font-weight:800;letter-spacing:-.4px}
+main{padding:24px 28px;max-width:1240px;width:100%;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+header h1{font-size:23px;font-weight:800;letter-spacing:-.5px}
 header .sub{color:var(--muted);font-size:13px}
 header .right{margin-left:auto;display:flex;gap:10px;align-items:center}
-.ava{width:36px;height:36px;border-radius:12px;background:linear-gradient(140deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
-.live{display:flex;align-items:center;gap:6px;background:#ECFDF5;color:var(--ok);font-weight:700;font-size:11px;border-radius:8px;padding:5px 11px}
+.ava{width:38px;height:38px;border-radius:13px;background:linear-gradient(140deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.live{display:flex;align-items:center;gap:6px;background:#ECFDF5;color:var(--ok);font-weight:700;font-size:11px;border-radius:9px;padding:5px 11px}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.3}}
-.backbtn{display:none;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid var(--line);align-items:center;justify-content:center;cursor:pointer}
-@media(max-width:900px){.backbtn{display:flex}}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;transition:transform .2s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;transition:transform .2s}
 .kpi:hover{transform:translateY(-2px)}
 .kpi .l{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.8px;margin:6px 0 2px}
+.kpi .v{font-size:27px;font-weight:800;letter-spacing:-.9px;margin:7px 0 2px}
 .kpi .d{font-size:11.5px;font-weight:700;color:var(--ok)}
-.kpi .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-left:auto}
+.kpi .ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-left:auto}
 .ic.b{background:#DBEAFE;color:#1D4ED8}.ic.g{background:#D1FAE5;color:var(--ok)}.ic.y{background:#FEF3C7;color:#B45309}.ic.r{background:#FEE2E2;color:var(--red)}
-.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:15px;margin-bottom:15px}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.panel h3{font-size:14px;font-weight:800;margin-bottom:3px}
-.panel .psub{font-size:12px;color:var(--muted);margin-bottom:14px}
-#map{height:300px;border-radius:12px;border:1px solid var(--line);z-index:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h3{font-size:15px;font-weight:800;margin-bottom:3px;letter-spacing:-.2px}
+.panel .psub{font-size:12px;color:var(--muted);margin-bottom:15px}
+#map{height:320px;border-radius:14px;border:1px solid var(--line);z-index:0}
 .leaflet-container{font-family:'Inter',sans-serif}
-.leaflet-control-attribution{font-size:8px !important;background:rgba(255,255,255,.7) !important}
+.leaflet-control-attribution{font-size:8px !important;background:rgba(255,255,255,.75) !important}
+.leaflet-bar a{border-radius:9px !important}
 .tblwrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
-th{text-align:left;color:var(--muted);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1.5px solid var(--line)}
-td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{text-align:left;color:var(--muted);font-weight:700;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:9px 10px;border-bottom:1.5px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:hover td{background:#F8FAFC}
 .st{font-size:10px;font-weight:800;border-radius:7px;padding:3px 9px;display:inline-block}
 .st.ok{background:#D1FAE5;color:#047857}.st.warn{background:#FEF3C7;color:#B45309}
 .st.bad{background:#FEE2E2;color:#B91C1C}.st.info{background:#DBEAFE;color:#1D4ED8}
-.btn{border:0;border-radius:10px;padding:7px 14px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;transition:.15s}
+.btn{border:0;border-radius:11px;padding:8px 15px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;transition:.15s}
 .btn.ok{background:var(--ok);color:#fff}.btn.bad{background:var(--red);color:#fff}
+.btn.blue{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 10px 22px -8px rgba(59,130,246,.5)}
 .btn:hover{filter:brightness(1.08)}
-/* verification queue with documents */
-.vq{display:flex;flex-direction:column;gap:12px}
-.vitem{border:1.5px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+.vq{display:flex;flex-direction:column;gap:13px}
+.vitem{border:1.5px solid var(--line);border-radius:18px;padding:17px;background:#fff}
 .vitem .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.vitem .av{width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,#F5A623,#FFC95C);color:#4A3205;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
+.vitem .av{width:46px;height:46px;border-radius:14px;background:linear-gradient(140deg,#F5A623,#FFC95C);color:#4A3205;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none}
 .vitem .t{flex:1;min-width:220px}
-.vitem .t b{font-size:14px;display:block}
+.vitem .t b{font-size:14.5px;display:block}
 .vitem .t small{color:var(--muted);font-size:11.5px;display:block}
 .vitem .act{display:flex;gap:6px;flex:none}
-.vitem.decided{opacity:.55}
-.vitem.decided .t b{text-decoration:line-through}
-.vdocs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-.vdoc{width:110px;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative;background:#F8FAFC}
-.vdoc img{width:110px;height:80px;object-fit:cover;display:block;background:#E2E8F0}
-.vdoc span{display:block;font-size:9.5px;font-weight:700;color:var(--muted);text-align:center;padding:4px 2px;background:#fff}
-.vmeta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.vdocs{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+.vdoc{width:112px;border-radius:13px;overflow:hidden;border:1px solid var(--line);cursor:pointer;position:relative;background:#F8FAFC}
+.vdoc img{width:112px;height:82px;object-fit:cover;display:block;background:#E2E8F0}
+.vdoc span{display:block;font-size:9.5px;font-weight:700;color:var(--muted);text-align:center;padding:5px 2px;background:#fff}
+.vmeta{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .vmeta span{font-size:11px;background:#F1F5F9;border-radius:8px;padding:4px 9px;font-weight:600;color:var(--muted)}
 .vmeta span.pay{background:#FFF6E3;color:#9A6B0F}
-/* image lightbox */
-#lightbox{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.85);display:none;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
+#lightbox{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.88);display:none;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
 #lightbox.on{display:flex}
 #lightbox img{max-width:92%;max-height:92%;border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.bars{display:flex;align-items:flex-end;gap:7px;height:140px;padding-top:8px}
-.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
-.bars .b i{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(to top,var(--accent),var(--accent2));min-height:6px;transition:height .6s}
-.bars .b span{font-size:10px;color:var(--muted);font-weight:600}
-.bars .b em{font-size:10px;font-weight:700;font-style:normal}
 .split{display:flex;flex-direction:column;gap:9px}
 .srow{display:flex;align-items:center;gap:10px;font-size:12px}
-.srow .nm{width:90px;font-weight:600;color:var(--muted);flex:none}
+.srow .nm{width:92px;font-weight:600;color:var(--muted);flex:none}
 .srow .bar{flex:1;height:22px;background:#F1F5F9;border-radius:6px;overflow:hidden}
 .srow .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .srow .v{width:70px;text-align:right;font-weight:700;font-size:12px;flex:none}
-.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);font-family:inherit}
-.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.rqcard{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:#fff}
-.rqcard .route{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.rqcard{border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:11px;background:#fff}
+.rqcard .route{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;flex-wrap:wrap}
 .rqcard .route .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .rqcard .route .dot.a{background:var(--ok)}.rqcard .route .dot.b{background:var(--red)}
-.rqcard .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.rqcard .meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 .rqcard .meta span{font-size:11px;background:#F1F5F9;border-radius:8px;padding:4px 9px;font-weight:600;color:var(--muted)}
-.bids-mini{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.bids-mini .bm{display:flex;justify-content:space-between;font-size:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.bids-mini{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+.bids-mini .bm{display:flex;justify-content:space-between;font-size:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
 .bids-mini .bm b{color:var(--ink)}
+/* dispatch + geofence */
+.dispatch{border:1.5px solid #C4D9F8;background:#F4F8FE;border-radius:18px;padding:16px;margin-top:13px}
+.dispatch h4{font-size:13.5px;font-weight:800;color:#1D5BBF;display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.dispatch p{font-size:12px;color:#45689E;line-height:1.55;margin-bottom:11px}
+.dispatch .drow{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink);padding:7px 0;border-bottom:1px dashed #D3E2F6}
+.dispatch .drow:last-of-type{border-bottom:0}
+.dispatch .drow b{margin-left:auto}
+.geset{display:flex;align-items:center;gap:14px;background:#F8FAFC;border:1.5px solid var(--line);border-radius:15px;padding:14px 16px;margin-top:13px}
+.geset .gi{flex:1}
+.geset .gi small{display:block;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;margin-bottom:5px}
+.geset .gi p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+.geset input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:4px;background:#E2E8F0;outline:0}
+.geset input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.2);cursor:grab}
+.geset .gval{width:86px;text-align:center;flex:none}
+.geset .gval b{font-size:19px;font-weight:800;color:var(--accent);display:block}
+.geset .gval small{font-size:10px;color:var(--muted);font-weight:700}
+.alertnd{display:flex;gap:11px;align-items:flex-start;background:#FFF6E3;border:1.5px solid #F2DCA6;border-radius:16px;padding:14px;margin-top:13px}
+.alertnd .aic{width:34px;height:34px;border-radius:11px;background:#FDEBC2;color:#9A6B0F;display:flex;align-items:center;justify-content:center;flex:none}
+.alertnd b{font-size:13px;color:#7A5307;display:block;margin-bottom:2px}
+.alertnd p{font-size:11.5px;color:#9A6B0F;line-height:1.5}
+.dchip{display:inline-flex;align-items:center;gap:4px;background:#ECFDF5;color:var(--ok);font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 8px}
+.dchip.warn{background:#FEF3C7;color:#B45309}
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
 <div id="loginView">
   <div class="box">
     <div class="lg"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
@@ -159,7 +166,6 @@ tr:hover td{background:#F8FAFC}
   </div>
 </div>
 
-<!-- ============ APP ============ -->
 <div id="appView"><div class="app">
 <nav>
   <div class="logo"><div class="lg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><b>Addis Go</b><small>Admin System</small></div></div>
@@ -170,14 +176,14 @@ tr:hover td{background:#F8FAFC}
   <a data-v="trips" onclick="go('trips')"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/></svg>Trips</a>
   <a data-v="drivers" onclick="go('drivers')"><svg class="ic" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Drivers</a>
   <a data-v="subs" onclick="go('subs')"><svg class="ic" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>Subscriptions</a>
+  <a data-v="settings" onclick="go('settings')"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings</a>
   <div class="foot">
-    <span>v3.0 · Addis Ababa<br>© 2026 Addis Go</span>
+    <span>v4.0 · Addis Ababa<br>© 2026 Addis Go</span>
     <span class="out" onclick="adminLogout()"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</span>
   </div>
 </nav>
 <main>
   <header>
-    <div class="backbtn" id="backNav"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M3 12h18M3 6h18M3 18h18"/></svg></div>
     <div><h1 id="pgTitle">Dashboard</h1><div class="sub" id="pgSub">Real-time overview — data from the live apps</div></div>
     <div class="right"><div class="live"><i></i>LIVE</div><div class="ava">AD</div></div>
   </header>
@@ -200,7 +206,18 @@ function onBus(fn){
   if(bus)bus.onmessage=e=>fn(e.data);
   window.addEventListener('storage',e=>{if(e.key&&e.key.indexOf('ag_')===0)fn({db:e.key})});
 }
-/* FIXED admin credentials */
+/* GEOFENCE: haversine distance on real lat/lng — the core proximity logic */
+function geoKm(){const s=DB.get('ag_settings',{});return s.geofenceKm||5}
+function kmBetween(a,b){
+  const R=6371,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180;
+  const la1=a.lat*Math.PI/180,la2=b.lat*Math.PI/180;
+  const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function driversInRadius(center){
+  return drivers().filter(d=>d.approved&&d.online&&d.pos&&kmBetween(d.pos,center)<=geoKm())
+    .map(d=>({phone:d.phone,name:d.name,km:+kmBetween(d.pos,center).toFixed(1)}));
+}
 const ADMIN={email:'admin@addisgo.et',pass:'addis2026'};
 
 /* ============ login ============ */
@@ -223,10 +240,9 @@ function adminLogout(){
   $('appView').style.display='none';
   $('loginView').style.display='flex';
 }
-$('backNav').onclick=()=>{const n=document.querySelector('nav');n.style.position=n.style.position==='fixed'?'static':'fixed';n.style.position==='fixed'?(n.style.top='0',n.style.left='0',n.style.zIndex='50',n.style.width='232px',n.style.height='100vh',n.style.flexDirection='column'):0};
 
 /* ============ live data ============ */
-let decided={},cur='dash',map=null,tabTrips='all';
+let cur='dash',map=null;
 function drivers(){return DB.get('ag_drivers',[])}
 function pending(){return drivers().filter(d=>!d.approved&&!d.rejected)}
 function request(){return DB.get('ag_request',null)}
@@ -240,8 +256,9 @@ function go(v){
     verify:['Driver Verification','Documents + payment proofs submitted by drivers'],
     req:['Live Requests','Ride requests happening right now — real data'],
     trips:['Trips','Completed trips across the platform'],
-    drivers:['Drivers','All registered drivers'],
-    subs:['Subscriptions','Driver plans and payments collected']};
+    drivers:['Drivers','All registered drivers with live positions'],
+    subs:['Subscriptions','Driver plans and payments collected'],
+    settings:['Settings','Geofence & platform configuration']};
   $('pgTitle').textContent=titles[v][0];$('pgSub').textContent=titles[v][1];
   render();
 }
@@ -255,7 +272,8 @@ function icons(name){
     car:'<path d="M5 17h14M3 17v-5l2-6h14l2 6v5"/><circle cx="7.5" cy="17" r="1.6"/><circle cx="16.5" cy="17" r="1.6"/>',
     users:'<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
-    wallet:'<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>'
+    wallet:'<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>',
+    geo:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20z"/>'
   };
   return `<svg class="ic" viewBox="0 0 24 24">${map[name]||''}</svg>`;
 }
@@ -270,29 +288,41 @@ function render(){
   if(cur==='dash'){
     const todayStr=new Date().toISOString().slice(0,10);
     const todayRides=rd.filter(r=>r.when.startsWith(todayStr)).length;
+    const nearDrivers=rq&&rq.from?driversInRadius(rq.from):[];
     v.innerHTML=`
     <div class="kpis">
       ${kpi('Drivers online',onlineCount(),drivers().filter(d=>d.approved).length+' registered',icons('users'),'g')}
-      ${kpi('Live request',rq?esc(rq.from.name+' → '+rq.to.name):'none',rq?'status: '+rq.status.replace('searching','collecting bids'):'no active request',icons('car'),'b')}
+      ${kpi('Live request',rq?esc(rq.from.name+' → '+rq.to.name):'none',rq?'status: '+(rq.status==='searching'?'collecting bids':rq.status):'no active request',icons('car'),'b')}
       ${kpi('Trips completed',rd.length,todayRides+' today',icons('car'),'g')}
       ${kpi('Pending verification',pend.length,pend.length?'needs your review':'queue clear',icons('clock'),'r')}
     </div>
     <div class="grid">
-      <div class="panel"><h3>Live operations map</h3><div class="psub">Active request &amp; driver positions · Esri tiles</div>
-        <div id="map"></div></div>
+      <div class="panel"><h3>Live operations map</h3><div class="psub">Driver positions (with distances) &amp; active request · Esri tiles</div>
+        <div id="map"></div>
+        <div class="geset">
+          <div class="gi"><small>Geofence — service radius</small>
+            <input type="range" min="1" max="20" value="${geoKm()}" oninput="geoPreview(this.value)">
+            <p>Only drivers within this radius of a customer's pick-up receive the offer. Applies platform-wide, instantly.</p></div>
+          <div class="gval"><b id="geoVal">${geoKm()}</b><small>KM RADIUS</small></div>
+          <button class="btn blue" onclick="saveGeo(${geoKm()})" id="geoSave" style="opacity:.5;pointer-events:none">Saved</button>
+        </div>
+        ${rq&&rq.status==='searching'&&rq.noDrivers?`
+        <div class="alertnd"><div class="aic"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;color:#9A6B0F"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg></div>
+          <div><b>No drivers near this customer</b><p>${esc(rq.customer.name)} at ${esc(rq.from.name)} — nobody within ${rq.radius||geoKm()} km. Open <span style="font-weight:700;color:#1D5BBF;cursor:pointer" onclick="go('req')">Live Requests</span> to dispatch the nearest driver manually.</p></div></div>`:''}
+      </div>
       <div class="panel"><h3>Latest trips</h3><div class="psub">Most recent completed rides</div>
         <div class="tblwrap">${tripsTable(5)}</div>
         ${rd.length===0?'<div class="psub" style="margin-top:10px">No trips yet — complete a ride in the apps and it appears here instantly.</div>':''}
-        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-          <h3 style="margin-bottom:10px">Revenue model</h3>
+        <div style="margin-top:15px;padding-top:15px;border-top:1px solid var(--line)">
+          <h3 style="margin-bottom:11px">Revenue model</h3>
           <div class="split">
             <div class="srow"><div class="nm">Drivers</div><div class="bar"><i style="width:100%"></i></div><div class="v">100%</div></div>
             <div class="srow"><div class="nm">Platform</div><div class="bar"><i style="width:0%"></i></div><div class="v">0%</div></div>
           </div>
-          <div class="psub" style="margin-top:8px">Business model: driver subscriptions only — zero commission on fares.</div>
+          <div class="psub" style="margin-top:9px">Business model: driver subscriptions only — zero commission on fares.</div>
         </div></div>
     </div>
-    ${pend.length?`<div class="panel" style="margin-bottom:14px"><h3>Awaiting your approval</h3><div class="psub">${pend.length} driver registration${pend.length>1?'s':''} with payment proof</div>
+    ${pend.length?`<div class="panel" style="margin-bottom:15px"><h3>Awaiting your approval</h3><div class="psub">${pend.length} driver registration${pend.length>1?'s':''} with payment proof</div>
       <div class="tblwrap"><table><tr><th>Driver</th><th>Vehicle</th><th>Plan</th><th>Payment</th><th>Action</th></tr>
       ${pend.map(d=>`<tr><td><b>${esc(d.name)}</b><br><small style="color:var(--muted)">+251 ${d.phone}</small></td>
         <td>${esc(d.vehicle.make)} ${esc(d.vehicle.model)}<br><small style="color:var(--muted)">${esc(d.vehicle.plate)}</small></td>
@@ -308,7 +338,7 @@ function render(){
       <h3>Verification queue</h3><div class="psub">Fayda ID, licence, vehicle &amp; payment proof — review and approve</div>
       ${pend.length?`<div class="vq">${pend.map(d=>vitemHTML(d)).join('')}</div>`
       :'<div style="text-align:center;color:var(--muted);padding:36px 0;font-size:13px">Queue is clear — every driver is reviewed. New registrations from the driver app appear here instantly.</div>'}
-      ${all.filter(d=>d.approved).length?`<h3 style="margin-top:20px">Approved drivers</h3><div class="tblwrap"><table>
+      ${all.filter(d=>d.approved).length?`<h3 style="margin-top:22px">Approved drivers</h3><div class="tblwrap"><table>
         <tr><th>Driver</th><th>Vehicle</th><th>Plan</th><th>Trips</th><th>Status</th></tr>
         ${all.filter(d=>d.approved).map(d=>`<tr><td><b>${esc(d.name)}</b></td><td>${esc(d.vehicle.make)} ${esc(d.vehicle.model)} · ${esc(d.vehicle.plate)}</td>
         <td>${esc(d.plan.split('·')[0].trim())}</td><td>${d.trips||0}</td>
@@ -318,18 +348,34 @@ function render(){
   }
   else if(cur==='req'){
     if(rq&&rq.status!=='done'&&rq.status!=='rated'){
+      const nearDrivers=driversInRadius(rq.from);
+      const allOnline=drivers().filter(d=>d.approved&&d.online);
+      const candidates=allOnline.map(d=>({phone:d.phone,name:d.name,km:d.pos?+kmBetween(d.pos,rq.from).toFixed(1):null,online:d.online}))
+        .sort((a,b)=>(a.km==null?99:a.km)-(b.km==null?99:b.km));
       v.innerHTML=`<div class="panel"><h3>Active request</h3><div class="psub">Live data from the customer app</div>
       <div class="rqcard">
         <div class="route"><div class="dot a"></div>${esc(rq.from.name)} <span style="color:var(--muted)">→</span> <div class="dot b"></div> ${esc(rq.to.name)}</div>
         <div class="meta"><span>${esc(rq.customer.name)}</span><span>${rq.est.km} km</span><span>~${rq.est.minutes} min</span>
-        <span>offer ${rq.offer} ETB</span><span class="st ${rq.status==='searching'?'info':rq.status==='ongoing'?'warn':'ok'}">${rq.status.toUpperCase()}</span></div>
-        ${rq.bids&&rq.bids.length?`<div class="bids-mini">${[...rq.bids].sort((a,b)=>a.amount-b.amount).map(b=>`<div class="bm"><span>${esc(b.name)} · ${esc(b.plate)}</span><b>${b.amount} ETB</b></div>`).join('')}</div>`:'<div class="psub" style="margin-top:8px">No bids yet — drivers haven\'t responded.</div>'}
-        ${rq.driver?`<div class="meta" style="margin-top:8px"><span>matched: ${esc(rq.driver.name)} · ${rq.fare} ETB</span><span>PIN ${rq.pin}</span></div>`:''}
+        <span>offer ${rq.offer} ETB</span><span>radius ${rq.radius||geoKm()} km</span>
+        <span class="st ${rq.status==='searching'?'info':rq.status==='ongoing'?'warn':'ok'}">${rq.status.toUpperCase()}</span></div>
+        ${rq.status==='searching'&&rq.noDrivers?`<div class="alertnd"><div class="aic"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px;color:#9A6B0F"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg></div>
+          <div><b>No drivers within ${rq.radius||geoKm()} km</b><p>Use dispatch below to assign the nearest available driver directly — the customer and driver get notified instantly.</p></div></div>`:''}
+        ${rq.bids&&rq.bids.length?`<div class="bids-mini">${[...rq.bids].sort((a,b)=>a.amount-b.amount).map(b=>`<div class="bm"><span>${esc(b.name)} · ${esc(b.plate)} · <b>${b.kmAway} km away</b></span><b>${b.amount} ETB</b></div>`).join('')}</div>`:'<div class="psub" style="margin-top:9px">No bids yet.</div>'}
+        ${rq.driver?`<div class="meta" style="margin-top:9px"><span>matched: ${esc(rq.driver.name)} · ${rq.fare} ETB</span><span>PIN ${rq.pin}</span>${rq.assignedByAdmin?'<span class="st info">ADMIN DISPATCHED</span>':''}</div>`:''}
       </div>
-      ${rq.chat&&rq.chat.length?`<h3 style="margin-top:16px">Chat log</h3><div class="psub">Messages between customer and driver</div><div class="tblwrap"><table><tr><th>From</th><th>Message</th><th>Time</th></tr>${rq.chat.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.text)}</td><td>${m.tsS}</td></tr>`).join('')}</table></div>`:''}
+      ${rq.status==='searching'?`
+      <div class="dispatch">
+        <h4><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Manual dispatch — assign a driver to this customer</h4>
+        <p>Forward this customer's offer to a specific driver. Drivers inside the radius are in range; ones outside get it as a direct assignment and are still notified.</p>
+        ${candidates.length?candidates.map(c=>`<div class="drow"><b style="margin:0 0 0 auto;color:var(--ink)">${esc(c.name)}</b>
+          ${c.km!=null?`<span class="dchip ${c.km<=geoKm()?'':'warn'}">${c.km} km ${c.km<=geoKm()?'· in range':'· outside radius'}</span>`:'<span class="st warn">NO POSITION</span>'}
+          <button class="btn blue" style="padding:5px 13px;font-size:11.5px" onclick="dispatchTo('${c.phone}')">Dispatch</button></div>`).join('')
+        :'<div class="psub" style="margin:8px 0 0">No online drivers to dispatch — all are offline.</div>'}
+      </div>`:''}
+      ${rq.chat&&rq.chat.length?`<h3 style="margin-top:18px">Chat log</h3><div class="psub">Messages between customer and driver</div><div class="tblwrap"><table><tr><th>From</th><th>Message</th><th>Time</th></tr>${rq.chat.map(m=>`<tr><td><b>${esc(m.name)}</b></td><td>${esc(m.text)}</td><td>${m.tsS}</td></tr>`).join('')}</table></div>`:''}
       </div>`;
     }else{
-      v.innerHTML=`<div class="panel"><h3>No active request</h3><div class="psub">When a customer sends a request from their app, it appears here in real time.</div></div>`;
+      v.innerHTML=`<div class="panel"><h3>No active request</h3><div class="psub">When a customer sends a request from their app, it appears here in real time — including dispatch tools when nobody is near.</div></div>`;
     }
   }
   else if(cur==='trips'){
@@ -343,12 +389,14 @@ function render(){
     </div>`;
   }
   else if(cur==='drivers'){
-    v.innerHTML=`<div class="panel"><h3>All drivers</h3><div class="psub">${all.length} registered · ${onlineCount()} online now</div>
-      ${all.length?`<div class="tblwrap"><table><tr><th>Driver</th><th>Vehicle</th><th>Fayda ID</th><th>Rating</th><th>Trips</th><th>Plan</th><th>Status</th></tr>
+    v.innerHTML=`<div class="panel"><h3>All drivers</h3><div class="psub">${all.length} registered · ${onlineCount()} online now · live positions &amp; distances from city center</div>
+      ${all.length?`<div class="tblwrap"><table><tr><th>Driver</th><th>Vehicle</th><th>Fayda ID</th><th>Position</th><th>Rating</th><th>Trips</th><th>Plan</th><th>Status</th></tr>
       ${all.map(d=>{const avg=d.ratings&&d.ratings.length?(d.ratings.reduce((a,b)=>a+b,0)/d.ratings.length).toFixed(1):null;
       return `<tr><td><b>${esc(d.name)}</b><br><small style="color:var(--muted)">+251 ${d.phone}</small></td>
       <td>${esc(d.vehicle.make)} ${esc(d.vehicle.model)}<br><small style="color:var(--muted)">${esc(d.vehicle.plate)} · ${esc(d.vehicle.color)}</small></td>
-      <td>${esc(d.fayda)}</td><td>${avg?'★ '+avg:'—'}</td><td>${d.trips||0}</td><td>${esc(d.plan.split('·')[0].trim())}</td>
+      <td>${esc(d.fayda)}</td>
+      <td>${d.pos?`<span class="dchip">${(+d.pos.lat).toFixed(3)}, ${(+d.pos.lng).toFixed(3)}</span>`:'<span class="st warn">NO GPS</span>'}</td>
+      <td>${avg?'★ '+avg:'—'}</td><td>${d.trips||0}</td><td>${esc(d.plan.split('·')[0].trim())}</td>
       <td><span class="st ${d.rejected?'bad':d.approved?(d.online?'ok':'info'):'warn'}">${d.rejected?'REJECTED':d.approved?(d.online?'ONLINE':'OFFLINE'):'PENDING'}</span></td></tr>`}).join('')}
       </table></div>`:'<div style="text-align:center;color:var(--muted);padding:36px 0;font-size:13px">No drivers registered yet.</div>'}
     </div>`;
@@ -363,8 +411,57 @@ function render(){
       <td><img src="${s.payProof}" style="width:54px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer" onclick="showImg('${s.phone}','pay')"></td>
       <td><span class="st ok">ACTIVE</span></td></tr>`).join('')}
       </table></div>
-      <div class="psub" style="margin-top:10px">Drivers keep 100% of every fare — the platform earns only from these subscriptions.</div></div>`;
+      <div class="psub" style="margin-top:11px">Drivers keep 100% of every fare — the platform earns only from these subscriptions.</div></div>`;
   }
+  else if(cur==='settings'){
+    v.innerHTML=`<div class="panel" style="max-width:640px">
+      <h3>Geofence &amp; platform settings</h3>
+      <div class="psub">The service radius that decides which drivers can connect to which customers</div>
+      <div class="geset" style="margin-top:6px">
+        <div class="gi"><small>Geofence — service radius</small>
+          <input type="range" min="1" max="20" value="${geoKm()}" oninput="geoPreview(this.value)">
+          <p>Only drivers within this radius of a customer's pick-up point receive the offer. Distance is computed with the haversine formula on real GPS coordinates. Applies platform-wide the moment you save.</p></div>
+        <div class="gval"><b id="geoVal">${geoKm()}</b><small>KM RADIUS</small></div>
+        <button class="btn blue" onclick="saveGeo(document.getElementById('geoVal').textContent)" id="geoSave">Save</button>
+      </div>
+      <div class="panel" style="border:1.5px solid var(--line);margin-top:16px;box-shadow:none;padding:16px">
+        <h3 style="font-size:13.5px">How the matching logic works</h3>
+        <div class="psub" style="margin-top:8px;line-height:1.7">
+          1. Customer sets pick-up → the system draws a <b>${geoKm()} km virtual circle</b> around it (geofence).<br>
+          2. Every online driver's live GPS position is checked with the <b>haversine distance formula</b>: drivers inside the circle receive the offer; anyone outside (e.g. 15 km away) never sees it.<br>
+          3. If no driver is inside the circle, the customer is told honestly — and the request is flagged here for <b>manual dispatch</b>: you can assign the nearest driver regardless of radius.<br>
+          4. Admin-dispatched drivers get a priority request; the customer sees an "assigned by admin" badge.
+        </div>
+      </div>
+    </div>`;
+  }
+}
+function geoPreview(val){
+  $('geoVal').textContent=val;
+  const b=$('geoSave');if(b){b.style.opacity=1;b.style.pointerEvents='auto';b.textContent='Save';b.setAttribute('onclick',`saveGeo(${val})`)}
+}
+function saveGeo(val){
+  const s=DB.get('ag_settings',{});
+  s.geofenceKm=+val;
+  DB.set('ag_settings',s);
+  toast('Geofence set to '+val+' km — all apps updated live');
+  render();
+}
+function dispatchTo(phone){
+  const rq=request();
+  if(!rq||rq.status!=='searching'){toast('No active searching request');return}
+  const d=drivers().find(x=>x.phone===phone);
+  if(!d||!d.pos){toast('Driver has no position set');return}
+  const km=+kmBetween(d.pos,rq.from).toFixed(1);
+  rq.status='matched';rq.driverId=d.phone;
+  rq.driver={name:d.name,phone:d.phone,rating:d.ratings&&d.ratings.length?(d.ratings.reduce((a,b)=>a+b,0)/d.ratings.length).toFixed(1):'new',car:d.vehicle.make+' '+d.vehicle.model,plate:d.vehicle.plate};
+  rq.fare=rq.offer;
+  rq.pin=String(Math.floor(1000+Math.random()*9000));
+  rq.track={lat:d.pos.lat,lng:d.pos.lng,phase:'pickup',ts:Date.now()};
+  rq.assignedByAdmin=true;rq.dispatchKm=km;
+  DB.set('ag_request',rq);
+  toast('Dispatched '+d.name+' ('+km+' km) — both sides notified');
+  render();
 }
 function vitemHTML(d){
   return `<div class="vitem" id="vi-${d.phone}">
@@ -415,20 +512,31 @@ function tripsTable(n){
   ${rd.slice(0,n).map(t=>`<tr><td>${t.when}</td><td><b>${esc(t.from)} → ${esc(t.to)}</b></td>
   <td>${esc(t.driver?t.driver.name:'—')}</td><td><b>${t.fare} ETB</b></td></tr>`).join('')}</table>`;
 }
-function toast(m){console.log('[admin]',m)}
+function toast(m){
+  let t=document.getElementById('admToast');
+  if(!t){t=document.createElement('div');t.id='admToast';
+    t.style.cssText='position:fixed;bottom:24px;right:24px;background:#0F172A;color:#fff;border-radius:13px;padding:12px 18px;font-size:13px;font-weight:600;z-index:200;opacity:0;transition:.3s;box-shadow:0 12px 32px rgba(0,0,0,.35);pointer-events:none';
+    document.body.appendChild(t)}
+  t.textContent=m;t.style.opacity=1;
+  clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2600);
+}
 
 /* live map — Esri keyless */
 function initMap(){
   map=L.map('map',{zoomControl:true,attributionControl:true}).setView([9.02,38.78],12);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri, HERE, Garmin, USGS, NGA'}).addTo(map);
   const rq=request();
-  const online=drivers().filter(d=>d.approved&&d.online);
-  online.forEach(d=>L.marker([9.032+((parseInt(d.phone)%20)-10)*.004,38.801+((parseInt(d.phone)%17)-8)*.004],{icon:L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:9px;background:#F5A623;color:#4A3205;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.3)">D</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map));
-  if(rq&&rq.from&&rq.to){
-    L.marker([rq.from.lat,rq.from.lng],{icon:L.divIcon({className:'',html:'<div style="width:22px;height:22px;border-radius:50%;background:#00A884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">A</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
-    L.marker([rq.to.lat,rq.to.lng],{icon:L.divIcon({className:'',html:'<div style="width:22px;height:22px;border-radius:50%;background:#E5484D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3)">B</div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map);
-    L.polyline([[rq.from.lat,rq.from.lng],[rq.to.lat,rq.to.lng]],{color:'#3B82F6',weight:3}).addTo(map);
-    if(rq.track&&rq.track.lat)L.marker([rq.track.lat,rq.track.lng],{icon:L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:9px;background:#0F172A;color:#60A5FA;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.3)">D</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map);
+  const online=drivers().filter(d=>d.approved&&d.online&&d.pos);
+  online.forEach(d=>{
+    const dist=rq&&rq.from?kmBetween(d.pos,rq.from).toFixed(1):null;
+    L.marker([d.pos.lat,d.pos.lng],{icon:L.divIcon({className:'',html:`<div style="display:flex;flex-direction:column;align-items:center"><div style="width:26px;height:26px;border-radius:10px;background:linear-gradient(140deg,#F5A623,#FFC95C);color:#4A3205;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.3)">D</div>${dist?`<div style="margin-top:3px;background:#0F172A;color:#FFC95C;font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap">${dist} km</div>`:''}</div>`,iconSize:[40,46],iconAnchor:[20,13]})}).addTo(map);
+  });
+  if(rq&&rq.from){
+    L.circle([rq.from.lat,rq.from.lng],{radius:(rq.radius||geoKm())*1000,color:'#3B82F6',weight:2,fillColor:'#3B82F6',fillOpacity:.07,dashArray:'6 8'}).addTo(map);
+    L.marker([rq.from.lat,rq.from.lng],{icon:L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:50%;background:#00A884;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3);border:2px solid #fff">A</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map);
+    if(rq.to)L.marker([rq.to.lat,rq.to.lng],{icon:L.divIcon({className:'',html:'<div style="width:24px;height:24px;border-radius:50%;background:#E5484D;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.3);border:2px solid #fff">B</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(map);
+    if(rq.track&&rq.track.lat)L.marker([rq.track.lat,rq.track.lng],{icon:L.divIcon({className:'',html:'<div style="width:26px;height:26px;border-radius:10px;background:#0F172A;color:#60A5FA;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.3)">D</div>',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(map);
+    map.setView([rq.from.lat,rq.from.lng],12);
   }
   window.addEventListener('resize',()=>map&&map.invalidateSize());
 }
