@@ -13,11 +13,26 @@ class WizardScreen extends StatefulWidget {
 
 class _WizardScreenState extends State<WizardScreen> {
   int _step = 0;
+  @override
+  void initState() {
+    super.initState();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final r = await Api.get('/categories');
+      if (mounted) setState(() => _categories = (r['categories'] as List?) ?? []);
+    } on ApiException catch (_) {}
+  }
+
   final _name = TextEditingController();
   final _fayda = TextEditingController();
   final _lic = TextEditingController();
   final _plate = TextEditingController();
   final _photos = <String>[];
+  List<dynamic> _categories = [];
+  String? _category;  // the car category this driver serves
   String? _video;
   String? _licPhoto;
   Map<String, dynamic>? _ai;
@@ -52,6 +67,7 @@ class _WizardScreenState extends State<WizardScreen> {
       } else if (_step == 2) {
         if (_plate.text.trim().isEmpty) throw 'Enter your plate number';
         if (_photos.length < 2) throw 'Add at least 2 car photos';
+        if (_category == null) throw 'Pick the category your car fits';
         await _apply();
       }
     } catch (e) {
@@ -65,6 +81,7 @@ class _WizardScreenState extends State<WizardScreen> {
       'fayda': _fayda.text,
       'licenseNo': _lic.text.trim(),
       'plate': _plate.text.trim().toUpperCase(),
+      'category': _category,
       'photos': _photos,
       'video': _video,
     });
@@ -113,7 +130,19 @@ class _WizardScreenState extends State<WizardScreen> {
           Step(
             title: const Text('Vehicle'),
             isActive: _step == 2, state: _step > 2 ? StepState.complete : StepState.indexed,
-            content: Column(children: [
+            content: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Car category — requests you receive are for this category:',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              const SizedBox(height: 6),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final c in _categories)
+                  ChoiceChip(
+                    label: Text('${c['icon']} ${c['name'].toString().split(' —').first}'),
+                    selected: _category == c['key'],
+                    onSelected: (_) => setState(() => _category = c['key'] as String),
+                  ),
+              ]),
+              const SizedBox(height: 12),
               TextField(controller: _plate,
                   decoration: const InputDecoration(labelText: 'Plate number (e.g. 3 AA 12345)')),
               const SizedBox(height: 10),

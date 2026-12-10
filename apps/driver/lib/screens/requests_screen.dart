@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../services/api.dart';
 import '../services/live_events.dart';
 
-/// Live incoming ride requests while online: route, customer offer vs
-/// estimate, distance from the driver, bid slider.
+/// Live incoming ride requests while online: route, system estimate (the
+/// anchor drivers bid around), distance from the driver, bid slider.
 class RequestsScreen extends StatefulWidget {
   const RequestsScreen({super.key});
   @override
@@ -63,19 +63,20 @@ class _RequestsScreenState extends State<RequestsScreen> {
           : 'Waiting for ride requests around Addis…')));
     }
     return Column(children: _requests.map((r) {
-      final offer = (r['offer'] as num).toDouble();
+      // (system estimate is the anchor; offer column is now its backup)
       final estimate = (r['estimate'] as num).toDouble();
       final myBid = r['myBid'];
       final bidCount = r['bidCount'] ?? 0;
       final kmAway = r['kmAway'];
-      final draft = _drafts[r['id']] ?? (myBid ?? offer).toDouble();
+      final draft = _drafts[r['id']] ?? (myBid ?? estimate * 0.95).toDouble();
       return Card(child: Padding(
         padding: const EdgeInsets.all(10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${r['from']['name']} → ${r['to']['name']}',
               style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text('${r['customerName']} offers $offer ETB · estimate $estimate ETB · ${r['km']} km'
-              '${kmAway != null ? ' · pickup $kmAway km from you (must be within ${r['geofence_km'] ?? _radiusKm} km)' : ''}',
+          Text('${r['categoryInfo'] != null ? '${r['categoryInfo']['icon']} ${r['categoryInfo']['name']} · ' : ''}'
+              'estimate $estimate ETB · ${r['km']} km'
+              '${kmAway != null ? ' · pickup $kmAway km from you (within ${r['geofence_km'] ?? _radiusKm} km)' : ''}',
               style: const TextStyle(color: Colors.grey)),
           if (bidCount > 0)
             Text('$bidCount bids · lowest ${r['minBid']} ETB',
@@ -83,14 +84,18 @@ class _RequestsScreenState extends State<RequestsScreen> {
           const SizedBox(height: 8),
           Row(children: [
             Expanded(child: Slider(
-              value: draft.clamp((offer * 0.6), (estimate * 1.5)),
-              min: (offer * 0.6).roundToDouble(),
-              max: (estimate * 1.5).roundToDouble(),
-              divisions: 30,
+              value: draft.clamp((estimate * 0.65), (estimate * 1.35)),
+              min: (estimate * 0.65).roundToDouble(),
+              max: (estimate * 1.35).roundToDouble(),
+              divisions: 28,
               label: '${draft.round()} ETB',
               onChanged: (v) => setState(() => _drafts[r['id']] = v),
             )),
-            Text('${draft.round()} ETB', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text('${draft.round()} ETB', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text('${(draft - estimate).round() >= 0 ? '+' : ''}${(draft - estimate).round()} vs est.',
+                  style: TextStyle(fontSize: 10, color: (draft - estimate) >= 0 ? Colors.red : Colors.green)),
+            ]),
             const SizedBox(width: 8),
             FilledButton(
               onPressed: _busy ? null : () => _bid(r['id'], _drafts[r['id']] ?? draft),

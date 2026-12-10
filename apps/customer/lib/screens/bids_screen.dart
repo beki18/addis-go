@@ -75,8 +75,9 @@ class _BidsScreenState extends State<BidsScreen> {
           width: double.infinity, color: Colors.green.shade50, padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(widget.noDrivers ? 'NO DRIVERS NEARBY — ADMIN CAN DISPATCH ONE FOR YOU'
-                : 'LOOKING FOR DRIVERS…', style: const TextStyle(fontWeight: FontWeight.bold)),
-            Text('Your offer ${req['offer']} ETB · estimate ${req['estimate']} ETB'
+                : 'DRIVERS ARE BIDDING FOR YOUR RIDE…', style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text('${req['categoryInfo'] != null ? '${req['categoryInfo']['icon']} ${req['categoryInfo']['name']} · ' : ''}'
+                'system estimate ${req['estimate']} ETB'
                 '${req['geofence_km'] != null ? ' · drivers within ${req['geofence_km']} km' : ''}',
                 style: const TextStyle(color: Colors.grey)),
           ]),
@@ -86,14 +87,14 @@ class _BidsScreenState extends State<BidsScreen> {
                 ? 'No driver is within the service radius right now.\n'
                   'We can still find you one — an operator can dispatch\n'
                   'the nearest available driver to your pick-up.'
-                : 'Nearby drivers are reviewing your offer…'))
+                : 'Nearby drivers are pricing your ride — pick the bid you like'))
             : ListView.builder(
           padding: const EdgeInsets.all(12),
           itemCount: sorted.length,
           itemBuilder: (_, i) {
             final b = sorted[i];
             final amount = b['amount'] as int;
-            final offer = req['offer'] as int;
+            final offer = req['estimate'] as int;  // system anchor
             return Card(child: ListTile(
               leading: CircleAvatar(child: Text('${b['name']}'.split(' ').map((w) => w[0]).take(2).join())),
               title: Text('${b['name']}'),

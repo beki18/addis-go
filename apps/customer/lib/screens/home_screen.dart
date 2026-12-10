@@ -21,7 +21,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Place? _from;
   Place? _to;
   Map<String, dynamic>? _est;
-  double _offer = 0;
+  List<dynamic> _categories = [];
+  String _category = '';           // chosen car category key
+  Map<String, dynamic>? _catInfo;  // its row, for display
   bool _busy = false;
   double _radiusKm = 5; // geofence: drivers within this radius see the offer
   LatLng _center = const LatLng(9.03, 38.74); // Addis Ababa
@@ -39,7 +41,22 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => _center = LatLng(pos.latitude, pos.longitude));
     } catch (_) {}
     _loadSettings();
+    _loadCategories();
     _checkActive();
+  }
+
+  /* car categories with live per-category pricing */
+  Future<void> _loadCategories() async {
+    try {
+      final r = await Api.get('/categories');
+      if (!mounted) return;
+      final cats = (r['categories'] as List?) ?? [];
+      if (cats.isNotEmpty) setState(() {
+        _categories = cats;
+        _category = _category.isNotEmpty ? _category : cats.first['key'] as String;
+        _catInfo = cats.firstWhere((c) => c['key'] == _category, orElse: () => cats.first) as Map<String, dynamic>;
+      });
+    } on ApiException catch (_) {}
   }
 
   /* live geofence radius from the server (admin can tune it) */
@@ -85,19 +102,20 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _busy = true);
     try {
       final r = await Api.post('/estimate', {'from': _from!.toJson(), 'to': _to!.toJson()});
-      setState(() { _est = r; _offer = (r['estimate'] as num).toDouble(); });
+      setState(() { _est = r; });
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } finally { if (mounted) setState(() => _busy = false); }
   }
 
-  Future<void> _sendOffer() async {
+  Future<void> _requestRide() async {
+    if (_category.isEmpty) return;
     setState(() => _busy = true);
     bool noDrivers = false;
     try {
       final r = await Api.post('/rides', {
         'from': _from!.toJson(), 'to': _to!.toJson(),
-        'offer': _offer.round(), 'paymentMethod': 'cash',
+        'category': _category, 'paymentMethod': 'cash',
       });
       noDrivers = r['noDrivers'] == true;
     } on ApiException catch (e) {
@@ -121,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final est = _est?['estimate'] as num?;
+    final est = _est?['km'] as num?;  // route km; fares live in perCategory
     final minutes = _est?['minutes'] as num?;
     final options = (_est?['options'] ?? []) as List;
     return Scaffold(
@@ -188,7 +206,20 @@ class _HomeScreenState extends State<HomeScreen> {
     child: CircleAvatar(backgroundColor: c, child: Text(label, style: const TextStyle(color: Colors.white))),
   );
 
-  Widget _sheet(num? est, num? minutes, List options) {
+  Widget _sheet(num? km, num? minutes, List options) {
+    final perCategory = (_est?['perCategory'] ?? {}) as Map;
+    final selected = perCategory[_category] as Map<String, dynamic>?;
+    final estimate = (selected?['estimate'] as num?)?.toDouble();
+    final bd = selected?['breakdown'] as Map<String, dynamic>?;
+    final factors = (bd?['factors'] ?? {}) as Map;
+    final List<String> activeFactors = [
+      if (factors['peak'] != null) 'peak hours',
+      if (factors['night'] != null) 'night',
+      if ((factors['congestion'] as num?)?.toDouble() != null &&
+          (factors['congestion'] as num).toDouble() > 1.01) 'traffic',
+      if ((factors['demand'] as num?)?.toDouble() != null &&
+          (factors['demand'] as num).toDouble() > 1.01) 'high demand',
+    ];
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
@@ -200,25 +231,66 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(children: [
           Expanded(child: _chip('To', _to?.name ?? 'Search any place', Icons.location_on, _pickTo)),
         ]),
-        if (est != null) ...[
-          const SizedBox(height: 10),
-          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Text('${_offer.round()} ETB', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-            const Spacer(),
-            Text('$minutes min · $est est.', style: const TextStyle(color: Colors.grey)),
-          ]),
-          Slider(
-            value: _offer,
-            min: (est.toDouble() * 0.6).clamp(50, 100000),
-            max: est.toDouble() * 1.5,
-            divisions: 40,
-            label: '${_offer.round()} ETB',
-            onChanged: (v) => setState(() => _offer = v),
+        if (_est != null) ...[
+          const SizedBox(height: 12),
+          /* category picker — the customer never names a price; they pick a car */
+          SizedBox(
+            height: 92,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _categories.length,
+              itemBuilder: (_, i) {
+                final c = _categories[i] as Map<String, dynamic>;
+                final key = c['key'] as String;
+                final catEst = ((perCategory[key] as Map?)?['estimate'] as num?)?.toDouble();
+                final on = key == _category;
+                return GestureDetector(
+                  onTap: () => setState(() { _category = key; _catInfo = c; }),
+                  child: Container(
+                    width: 104, margin: const EdgeInsets.only(right: 8),
+                    decoration: BoxDecoration(
+                      color: on ? Colors.teal : Colors.grey.shade100,
+                      borderRadius: BorderRadius.circular(14),
+                      border: on ? Border.all(color: Colors.teal, width: 2) : null,
+                    ),
+                    padding: const EdgeInsets.all(8),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text('${c['icon']}', style: const TextStyle(fontSize: 22)),
+                      const SizedBox(height: 2),
+                      Text(c['name'].toString().split(' —').first, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: on ? Colors.white : Colors.black87)),
+                      Text(catEst != null ? '$catEst ETB' : '…',
+                          style: TextStyle(fontSize: 12, color: on ? Colors.white : Colors.grey)),
+                    ]),
+                  ),
+                );
+              },
+            ),
           ),
+          if (_catInfo != null)
+            Padding(padding: const EdgeInsets.only(top: 6),
+              child: Text('${_catInfo!['description']}',
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey))),
+          const SizedBox(height: 8),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Text(estimate != null ? '$estimate ETB' : '…',
+                style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+            const Spacer(),
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text('$minutes min', style: const TextStyle(color: Colors.grey)),
+              if (activeFactors.isNotEmpty)
+                Text(activeFactors.join(' · '), style: const TextStyle(fontSize: 11, color: Colors.orange)),
+            ]),
+          ]),
+          if (activeFactors.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(bottom: 4),
+              child: Text('dynamic pricing applied (${activeFactors.join(', ')})',
+                  style: const TextStyle(fontSize: 10, color: Colors.grey)) ),
           FilledButton(
-            onPressed: (_busy || _from == null || _to == null) ? null : _sendOffer,
+            onPressed: (_busy || _from == null || _to == null || _category.isEmpty) ? null : _requestRide,
             child: _busy ? const LinearProgressIndicator()
-                : Text('Send offer · ${_offer.round()} ETB'),
+                : Text(_category.isEmpty ? 'Pick a car type' : 'Request ${_catInfo?['name']?.toString().split(' —').first ?? ''} · drivers will bid'),
           ),
         ] else if (_busy)
           const LinearProgressIndicator(),

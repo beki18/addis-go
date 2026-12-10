@@ -1,8 +1,8 @@
 # Addis Go 🚕
 
-**Bid-based ride-hailing for Addis Ababa — three separate apps, one real backend.**
+**Category-based ride-hailing for Addis Ababa — the system prices, drivers compete, one real backend.**
 
-A customer offers their own fare (above or below the system estimate), nearby drivers bid for the trip, and the customer picks the driver they like: price, rating, car. Drivers pay a **subscription (1/3/6 months)** — never a commission — and keep 100% of every fare.
+The customer picks a car category — **Feres (classic blue & white taxi), Basic, Economy, Comfort, Luxury** — and the system computes a dynamic estimate from the category's base + per-km rate, then live factors: peak hours, night, route congestion, and demand. **Drivers bid their price within ±35% of that estimate** and the customer picks the driver they like: price, rating, car. Drivers pay a **subscription (1/3/6 months)** — never a commission — and keep 100% of every fare.
 
 ## Repository layout — three separate apps + backend
 
