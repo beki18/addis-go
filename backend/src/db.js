@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS drivers (
   plate TEXT NOT NULL,
   car_model TEXT NOT NULL DEFAULT '',
   car_color TEXT NOT NULL DEFAULT '',
+  category TEXT,                -- car_categories.key this driver serves
   photos TEXT NOT NULL DEFAULT '[]',   -- JSON array of file paths
   video TEXT,
   ai_result TEXT,               -- JSON: model/color/confidence/plateMatch/status
@@ -61,6 +62,7 @@ CREATE TABLE IF NOT EXISTS locations (
 CREATE TABLE IF NOT EXISTS ride_requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   customer_id INTEGER NOT NULL REFERENCES users(id),
+  category TEXT,                -- car_categories.key the customer chose
   from_name TEXT NOT NULL, from_lat REAL NOT NULL, from_lng REAL NOT NULL,
   to_name TEXT NOT NULL, to_lat REAL NOT NULL, to_lng REAL NOT NULL,
   km REAL NOT NULL,
@@ -143,10 +145,32 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL
 );
 
+/* car categories: the customer picks one; the fare engine prices per category */
+CREATE TABLE IF NOT EXISTS car_categories (
+  key TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  base REAL NOT NULL,            -- pick-up charge, ETB
+  per_km REAL NOT NULL,          -- ETB per km
+  min_fare REAL NOT NULL,        -- floor regardless of factors
+  seats INTEGER NOT NULL DEFAULT 4,
+  icon TEXT NOT NULL DEFAULT '🚕',
+  description TEXT NOT NULL DEFAULT '',
+  active INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+
 INSERT OR IGNORE INTO plans (months, price_birr) VALUES (1,300),(3,750),(6,1350);
 INSERT OR IGNORE INTO settings (key, value) VALUES
   ('estimate_base','130'),('estimate_per_km','72'),('currency','ETB'),('traffic_peak_factor','1.4'),
-  ('geofence_km','5');
+  ('geofence_km','5'),
+  ('peak_multiplier','1.25'),('night_multiplier','1.15'),
+  ('congestion_weight','0.3'),('demand_cap','1.3');
+INSERT OR IGNORE INTO car_categories (key, name, base, per_km, min_fare, seats, icon, description, active, sort) VALUES
+  ('feres',   'Feres — Classic Taxi',   80,  42, 150, 3, '🚖', 'The blue & white Addis classic. Front-seat share, cash talk, the real city rhythm.', 1, 1),
+  ('basic',   'Basic',                  100, 55, 180, 4, '🚗', 'Older sedans, no frills. Clean, safe, gets you there for less.',                    1, 2),
+  ('economy', 'Economy',                130, 68, 240, 4, '🚙', 'Hatchbacks & small sedans — everyday errands at everyday prices.',                   1, 3),
+  ('comfort', 'Comfort',               170, 92, 340, 4, '🚘', 'A/C sedan, polite driver, space for your shopping. The easy choice.',                1, 4),
+  ('luxury',  'Luxury',                320, 165, 800, 4, '🚝', 'Premium ride for weddings, meetings & airport runs. Arrive properly.',               1, 5);
 `);
 
 /* migration: geofence columns on ride_requests (existing DBs) */
@@ -158,6 +182,12 @@ try {
 } catch {}
 try {
   db.exec(`ALTER TABLE ride_requests ADD COLUMN dispatched_by_admin INTEGER NOT NULL DEFAULT 0`);
+} catch {}
+try {
+  db.exec(`ALTER TABLE ride_requests ADD COLUMN category TEXT`);
+} catch {}
+try {
+  db.exec(`ALTER TABLE drivers ADD COLUMN category TEXT`);
 } catch {}
 try {
   db.exec(`ALTER TABLE trips ADD COLUMN assigned_by_admin INTEGER NOT NULL DEFAULT 0`);
@@ -217,4 +247,6 @@ export const q = {
   setSetting: db.prepare('INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value'),
   locById: db.prepare('SELECT * FROM locations WHERE id=?'),
   locs: db.prepare('SELECT * FROM locations ORDER BY name'),
+  categories: db.prepare('SELECT * FROM car_categories WHERE active=1 ORDER BY sort'),
+  category: db.prepare('SELECT * FROM car_categories WHERE key=?'),
 };

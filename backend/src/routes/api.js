@@ -4,12 +4,14 @@ import { q, db } from '../db.js';
 import { sendSMS, issueOtp, checkOtp, tokenFor, authMiddleware, role } from '../auth.js';
 import { searchPlaces, reverseGeocode, routeOptions } from '../geo.js';
 import { events } from '../events.js';
+import { computeFare } from '../fare.js';
 
 export const api = Router();
 
 const wrap = fn => (req, res) => { Promise.resolve(fn(req, res)).catch(e => { console.error(e); res.status(500).json({ error: 'server error' }); }); };
 
 /* ============ helpers ============ */
+/* legacy flat fare — kept only for admin sanity displays */
 const fare = km => {
   const base = +q.setting.get('estimate_base').value, per = +q.setting.get('estimate_per_km').value;
   return Math.round((base + per * km) / 10) * 10;
@@ -47,7 +49,11 @@ api.get('/places/reverse', wrap(async (req, res) => {
 /* popular shortcuts for the search screen */
 api.get('/places/popular', (req, res) => res.json(q.locs.all()));
 
-/* estimate between two arbitrary map points: real OSRM route + alternatives */
+/* car categories the customer can choose (public) */
+api.get('/categories', (req, res) => res.json({ categories: q.categories.all() }));
+
+/* estimate between two arbitrary map points: real OSRM route + alternatives,
+   priced PER CAR CATEGORY with the full dynamic-fare breakdown */
 api.post('/estimate', wrap(async (req, res) => {
   const { from, to } = req.body || {};
   const f = { lat: +from?.lat, lng: +from?.lng, name: from?.name };
@@ -59,7 +65,16 @@ api.post('/estimate', wrap(async (req, res) => {
   try { options = await routeOptions(f.lat, f.lng, t.lat, t.lng); }
   catch { options = [{ label: 'direct route', km: +kmBetween(f, t).toFixed(2), minutes: Math.round(kmBetween(f, t) / 22 * 60), congestion: 0, polyline: [[f.lat, f.lng], [t.lat, t.lng]], recommended: 1 }]; }
   const best = options.find(o => o.recommended) || options[0];
-  res.json({ km: best.km, estimate: fare(best.km), minutes: best.minutes, options });
+  /* price every category for this route so the customer can compare */
+  const perCategory = {};
+  for (const c of q.categories.all()) {
+    const { estimate, breakdown } = computeFare({
+      catKey: c.key, km: best.km, minutes: best.minutes,
+      congestion: best.congestion, lat: f.lat, lng: f.lng,
+    });
+    perCategory[c.key] = { estimate, breakdown };
+  }
+  res.json({ km: best.km, minutes: best.minutes, options, perCategory });
 }));
 
 /* ============ customer & driver phone+OTP auth ============ */
@@ -112,23 +127,25 @@ api.get('/me', authMiddleware, wrap((req, res) => {
 
 /* ============ driver registration ============ */
 api.post('/driver/apply', authMiddleware, role('customer'), wrap((req, res) => {
-  const { name, fayda, licenseNo, plate, photos, video } = req.body || {};
+  const { name, fayda, licenseNo, plate, category, photos, video } = req.body || {};
   const f = String(fayda || '').replace(/\D/g, '');
   if (!name) return res.status(400).json({ error: 'name required' });
   if (f.length !== 12) return res.status(400).json({ error: 'Fayda is mandatory for drivers (12 digits)' });
   if (!licenseNo) return res.status(400).json({ error: 'license number required' });
   if (!plate) return res.status(400).json({ error: 'plate required' });
+  const cat = q.category.get(String(category || ''));
+  if (!cat || !cat.active) return res.status(400).json({ error: 'pick your car category (GET /api/categories)' });
   if (!Array.isArray(photos) || photos.length < 2) return res.status(400).json({ error: 'at least 2 car photos required' });
 
   const ai = aiVehicleCheck(plate, photos, video);
   if (ai.status === 'fail') return res.status(400).json({ error: 'AI check failed: plate not detected on the car. Re-shoot photos.', ai });
 
   db.prepare("UPDATE users SET name=?, fayda=?, role='driver' WHERE id=?").run(name, f, req.user.uid);
-  db.prepare(`INSERT INTO drivers (user_id, license_no, license_photo, plate, car_model, car_color, photos, video, ai_result)
-              VALUES (?,?,?,?,?,?,?,?,?)`)
-    .run(req.user.uid, licenseNo, null, plate.toUpperCase(), ai.model, ai.color, JSON.stringify(photos), video || null, JSON.stringify(ai));
+  db.prepare(`INSERT INTO drivers (user_id, license_no, license_photo, plate, car_model, car_color, category, photos, video, ai_result)
+              VALUES (?,?,?,?,?,?,?,?,?,?)`)
+    .run(req.user.uid, licenseNo, null, plate.toUpperCase(), ai.model, ai.color, cat.key, JSON.stringify(photos), video || null, JSON.stringify(ai));
   const u = q.userById.get(req.user.uid);
-  res.json({ ok: true, ai, token: tokenFor(u), message: 'submitted — admin verification required' });
+  res.json({ ok: true, ai, category: cat, token: tokenFor(u), message: 'submitted — admin verification required' });
 }));
 
 /* ---- AI vehicle check (plug-point for a real vision model) ---- */
@@ -179,7 +196,7 @@ api.get('/driver/won-ride', authMiddleware, role('driver'), wrap((req, res) => {
   const opts = db.prepare('SELECT * FROM route_options WHERE request_id=? ORDER BY recommended DESC').all(r.id)
     .map(o => ({ label: o.label, km: o.km, minutes: o.minutes, congestion: o.congestion, recommended: o.recommended, polyline: JSON.parse(o.polyline) }));
   res.json({ trip: {
-    ...t, pin: r.pin,
+    ...t, pin: r.pin, category: r.category,
     from: { name: r.from_name, lat: r.from_lat, lng: r.from_lng },
     to: { name: r.to_name, lat: r.to_lat, lng: r.to_lng },
     customer: cust.name, routes: opts,
@@ -209,14 +226,16 @@ api.post('/driver/location', authMiddleware, role('driver'), wrap((req, res) => 
 }));
 
 /* ============ rides & bids ============ */
+/* The customer NEVER offers a fare. They pick a car category; the system's
+   dynamic estimate is the anchor, and drivers bid their price around it. */
 api.post('/rides', authMiddleware, role('customer'), wrap(async (req, res) => {
-  const { from, to, offer, paymentMethod } = req.body || {};
+  const { from, to, category, paymentMethod } = req.body || {};
   const f = { lat: +from?.lat, lng: +from?.lng, name: from?.name };
   const t = { lat: +to?.lat, lng: +to?.lng, name: to?.name };
   if (!isFinite(f.lat) || !isFinite(f.lng) || !isFinite(t.lat) || !isFinite(t.lng))
     return res.status(400).json({ error: 'from/to must be {lat,lng,name}' });
-  const offerN = Number(offer);
-  if (!(offerN >= 50)) return res.status(400).json({ error: 'offer must be at least 50 ETB' });
+  const cat = q.category.get(String(category || ''));
+  if (!cat || !cat.active) return res.status(400).json({ error: 'pick a car category (GET /api/categories)' });
   const method = ['cash', 'telebirr', 'cbe'].includes(paymentMethod) ? paymentMethod : 'cash';
   const active = db.prepare(`SELECT id FROM trips WHERE customer_id=? AND status='active'`).get(req.user.uid);
   if (active) return res.status(400).json({ error: 'finish your active ride first' });
@@ -225,20 +244,25 @@ api.post('/rides', authMiddleware, role('customer'), wrap(async (req, res) => {
   catch { options = [{ label: 'direct route', km: +kmBetween(f, t).toFixed(2), minutes: Math.round(kmBetween(f, t) / 22 * 60), congestion: 0, polyline: [[f.lat, f.lng], [t.lat, t.lng]], recommended: 1 }]; }
   const best = options.find(o => o.recommended) || options[0];
   const pin = String(crypto.randomInt(1000, 10000));
+  /* dynamic fare for the chosen category — drivers bid around this anchor */
+  const { estimate, breakdown } = computeFare({
+    catKey: cat.key, km: best.km, minutes: best.minutes,
+    congestion: best.congestion, lat: f.lat, lng: f.lng,
+  });
   /* stamp the current geofence radius on the request: only drivers within
-     this radius of the pick-up may see it and bid (admin can still dispatch) */
+     this radius of the pick-up AND of the request's category see it */
   const radius = geoKm();
-  const onlineDrivers = db.prepare(`SELECT d.lat, d.lng FROM drivers d
+  const onlineDrivers = db.prepare(`SELECT d.lat, d.lng, d.category FROM drivers d
      WHERE d.verified=1 AND d.online=1 AND d.lat IS NOT NULL AND d.lng IS NOT NULL`).all();
-  const noDrivers = !onlineDrivers.some(dp => kmBetween({ lat: dp.lat, lng: dp.lng }, f) <= radius);
-  db.prepare(`INSERT INTO ride_requests (customer_id, from_name, from_lat, from_lng, to_name, to_lat, to_lng, km, estimate, offer, payment_method, pin, geofence_km, no_drivers)
-              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-    .run(req.user.uid, f.name || 'Pick-up', f.lat, f.lng, t.name || 'Drop-off', t.lat, t.lng, best.km, fare(best.km), offerN, method, pin, radius, noDrivers ? 1 : 0);
+  const noDrivers = !onlineDrivers.some(dp => dp.category === cat.key && kmBetween({ lat: dp.lat, lng: dp.lng }, f) <= radius);
+  db.prepare(`INSERT INTO ride_requests (customer_id, category, from_name, from_lat, from_lng, to_name, to_lat, to_lng, km, estimate, offer, payment_method, pin, geofence_km, no_drivers)
+              VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(req.user.uid, cat.key, f.name || 'Pick-up', f.lat, f.lng, t.name || 'Drop-off', t.lat, t.lng, best.km, estimate, estimate, method, pin, radius, noDrivers ? 1 : 0);
   const reqId = db.prepare('SELECT last_insert_rowid() i').get().i;
   const insOpt = db.prepare(`INSERT INTO route_options (request_id, label, km, minutes, congestion, polyline, recommended) VALUES (?,?,?,?,?,?,?)`);
   for (const o of options) insOpt.run(reqId, o.label, o.km, o.minutes, o.congestion, JSON.stringify(o.polyline), o.recommended ? 1 : 0);
   events.emit('request:new', reqId);
-  res.json({ requestId: reqId, estimate: fare(best.km), km: best.km, minutes: best.minutes, pin, options, radius, noDrivers });
+  res.json({ requestId: reqId, estimate, breakdown, km: best.km, minutes: best.minutes, pin, options, radius, noDrivers });
 }));
 
 api.get('/rides/active', authMiddleware, role('customer'), wrap((req, res) => {
@@ -269,6 +293,7 @@ api.get('/rides/active', authMiddleware, role('customer'), wrap((req, res) => {
   }
   res.json({ request: {
     ...r, geofence_km: r.geofence_km ?? geoKm(),
+    categoryInfo: r.category ? q.category.get(r.category) : null,
     from: { name: r.from_name, lat: r.from_lat, lng: r.from_lng },
     to: { name: r.to_name, lat: r.to_lat, lng: r.to_lng },
   }, bids });
@@ -282,7 +307,16 @@ api.post('/bids', authMiddleware, role('driver'), wrap((req, res) => {
   const d = q.driverProfile.get(req.user.uid);
   if (!d?.verified) return res.status(403).json({ error: 'not verified' });
   if (!d.online) return res.status(403).json({ error: 'go online first' });
+  if (!d.category) return res.status(403).json({ error: 'your car category is not set — contact support' });
+  /* category gate: a Comfort driver cannot bid on a Feres request */
+  if (r.category && r.category !== d.category)
+    return res.status(403).json({ error: `this request is for ${q.category.get(r.category)?.name || r.category} cars — yours is ${q.category.get(d.category)?.name || d.category}` });
+  /* the system estimate is the anchor: bids land within ±35% of it,
+     so the auction stays a market around a fair reference price */
+  const anchor = r.estimate;
   if (!(amountN >= 50)) return res.status(400).json({ error: 'bid must be at least 50 ETB' });
+  if (amountN < Math.round(anchor * 0.65) || amountN > Math.round(anchor * 1.35))
+    return res.status(400).json({ error: `bid ${amountN} ETB is outside the fair window (±35%) around the system estimate of ${anchor} ETB` });
   /* geofence gate: driver must be inside the request's service radius */
   if (d.lat == null || d.lng == null)
     return res.status(403).json({ error: 'set your GPS position before bidding' });
@@ -300,22 +334,25 @@ api.post('/bids', authMiddleware, role('driver'), wrap((req, res) => {
   res.json({ ok: true, amount: amountN });
 }));
 
-/* open requests for online drivers, with distance from the driver */
+/* open requests for online drivers, with distance from the driver.
+   A driver only ever sees requests for THEIR OWN car category. */
 api.get('/driver/open-requests', authMiddleware, role('driver'), wrap((req, res) => {
   const d = q.driverProfile.get(req.user.uid);
   if (!d?.online) return res.json({ requests: [], online: false });
+  const cat = q.category.get(d.category) || null;
   const rows = db.prepare(`
-    SELECT r.id, r.offer, r.estimate, r.km, r.created_at, r.payment_method,
+    SELECT r.id, r.category, r.offer, r.estimate, r.km, r.created_at, r.payment_method,
            r.from_name, r.from_lat, r.from_lng, r.to_name, r.to_lat, r.to_lng, r.geofence_km, r.no_drivers,
            u.name customerName, u.rating customerRating
     FROM ride_requests r
     JOIN users u ON u.id=r.customer_id
-    WHERE r.status='searching' AND u.id != ?
-    ORDER BY r.id DESC LIMIT 20`).all(req.user.uid);
+    WHERE r.status='searching' AND u.id != ? AND (r.category=? OR r.category IS NULL)
+    ORDER BY r.id DESC LIMIT 20`).all(req.user.uid, d.category);
   for (const row of rows) {
     row.from = { name: row.from_name, lat: row.from_lat, lng: row.from_lng };
     row.to = { name: row.to_name, lat: row.to_lat, lng: row.to_lng };
     delete row.from_name; delete row.from_lat; delete row.from_lng; delete row.to_name; delete row.to_lat; delete row.to_lng;
+    if (cat) row.categoryInfo = { key: cat.key, name: cat.name, icon: cat.icon };
     if (d.lat != null) {
       row.kmAway = +kmBetween({ lat: d.lat, lng: d.lng }, row.from).toFixed(1);
     } else row.kmAway = null;

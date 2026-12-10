@@ -48,7 +48,7 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
   console.log('— estimate with route options —');
   r = await j('POST', '/api/estimate', { from: NOAH, to: SKYLIGHT });
   const opts = r.data.options || [];
-  ok('estimate has km + fare', r.data.km > 3 && r.data.estimate >= 400, JSON.stringify(r.data).slice(0, 120));
+  ok('estimate has km + per-category fares', r.data.km > 3 && r.data.perCategory?.economy?.estimate >= 400, JSON.stringify(r.data).slice(0, 120));
   ok('multiple route options', opts.length >= 2, `got ${opts.length}`);
   ok('exactly one recommended route', opts.filter(o => o.recommended).length === 1);
   ok('routes have congestion signal', opts.every(o => o.congestion != null));
@@ -62,8 +62,10 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
 
   console.log('— customer A opens WS and requests a ride by map coordinates —');
   const caws = await wsConnect(custA);
-  r = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 460, paymentMethod: 'cash' }, custA);
-  ok('ride created from map coordinates', r.data.requestId > 0 && r.data.pin?.length === 4, JSON.stringify(r.data).slice(0, 150));
+  r = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, category: 'economy', paymentMethod: 'cash' }, custA);
+  ok('ride created from map coordinates', r.data.requestId > 0 && r.data.pin?.length === 4, JSON.stringify(r.data).slice(0, 200));
+  ok('system estimate present (no customer offer)', r.data.estimate > 0 && r.data.breakdown?.category === 'economy', JSON.stringify(r.data.estimate));
+  const anchor = r.data.estimate;
   const reqId = r.data.requestId;
   await wait(300);
 
@@ -74,7 +76,7 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
   await j('POST', '/api/auth/complete-profile', { name: 'Kebede Wolde' }, drv);
   r = await j('POST', '/api/driver/apply', {
     name: 'Kebede Wolde', fayda: '987654321098', licenseNo: 'A4/123456',
-    plate: '3 AA 24680', photos: ['front.jpg', 'side.jpg', 'interior.jpg'], video: 'walk.mp4',
+    plate: '3 AA 24680', category: 'economy', photos: ['front.jpg', 'side.jpg', 'interior.jpg'], video: 'walk.mp4',
   }, drv);
   drv = r.data.token;
   ok('driver applied', r.data.ok === true);
@@ -94,8 +96,9 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
 
   console.log('— driver bids; customer gets WS push —');
   const dws = await wsConnect(drv);
-  r = await j('POST', '/api/bids', { requestId: reqId, amount: 420 }, drv);
-  ok('bid placed', r.data.ok);
+  const bidAmt = Math.round(openReq.estimate * 0.95);
+  r = await j('POST', '/api/bids', { requestId: reqId, amount: bidAmt }, drv);
+  ok('bid placed within fair window', r.data.ok, JSON.stringify(r.data));
   await wait(300);
   ok('customer WS notified of bid', caws.msgs.some(m => m.type === 'bid:new' && m.requestId === reqId));
 
@@ -133,15 +136,36 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
   console.log('— security checks —');
   r = await j('GET', '/api/admin/overview', null, custA);
   ok('customer cannot call admin API', r.status === 403);
-  r = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 460 }, drv);
+  r = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, category: 'economy' }, drv);
   ok('driver cannot create ride request', r.status === 403);
+
+  /* ============ v5: car categories + dynamic fare + driver-only pricing ============ */
+  console.log('— categories & dynamic fare —');
+  r = await j('GET', '/api/categories');
+  ok('5 car categories served', r.data.categories?.length === 5 && r.data.categories.map(c => c.key).join() === 'feres,basic,economy,comfort,luxury');
+  r = await j('POST', '/api/estimate', { from: NOAH, to: SKYLIGHT });
+  const pc = r.data.perCategory || {};
+  ok('estimate prices every category', ['feres', 'basic', 'economy', 'comfort', 'luxury'].every(k => pc[k]?.estimate > 0));
+  ok('category ladder is ordered (feres < basic < economy < comfort < luxury)',
+     pc.feres.estimate < pc.basic.estimate && pc.basic.estimate < pc.economy.estimate
+     && pc.economy.estimate < pc.comfort.estimate && pc.comfort.estimate < pc.luxury.estimate,
+     JSON.stringify({ f: pc.feres.estimate, b: pc.basic.estimate, e: pc.economy.estimate, c: pc.comfort.estimate, l: pc.luxury.estimate }));
+  ok('fare breakdown explains factors', pc.economy.breakdown?.factors != null && pc.economy.breakdown.perKm > 0);
+
+  console.log('— category gating: customer offers nothing, wrong-category drivers see/bid nothing —');
+  r = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 500 }, custA);
+  ok('ride without category is rejected', r.status === 400, JSON.stringify(r.data));
+  const catReq = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, category: 'luxury' }, custA);
+  ok('luxury ride accepted', catReq.data.requestId > 0 && catReq.data.estimate > catReq.data.estimate * 0, JSON.stringify(catReq.data.estimate));
+  ok('luxury estimate is higher than economy\'s', catReq.data.estimate > pc.economy.estimate);
+  await j('POST', '/api/rides/cancel', {}, custA); // clear for the flow below
 
   /* ============ v4: geofence + admin dispatch ============ */
   console.log('— geofence: driver 15 km away never sees the request —');
   r = await j('GET', '/api/settings');
   ok('public settings expose geofence radius', r.data.geofenceKm === 5, JSON.stringify(r.data));
 
-  const r2 = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 480 }, custA);
+  const r2 = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, category: 'economy' }, custA);
   const reqId2 = r2.data.requestId;
   ok('second ride created with radius field', r2.data.radius === 5);
 
@@ -151,7 +175,7 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
   r = await j('GET', '/api/driver/open-requests', null, drv);
   const seen15 = (r.data.requests || []).find(x => x.id === reqId2);
   ok('15 km driver does NOT see the request', !seen15, JSON.stringify(seen15));
-  r = await j('POST', '/api/bids', { requestId: reqId2, amount: 500 }, drv);
+  r = await j('POST', '/api/bids', { requestId: reqId2, amount: Math.round(r2.data.estimate) }, drv);
   ok('15 km driver bid is rejected', r.status === 403, JSON.stringify(r.data));
 
   /* back in range */
@@ -160,10 +184,19 @@ const SKYLIGHT = { name: 'Skylight Hotel', lat: 9.0214, lng: 38.7648 };
   const seen2km = (r.data.requests || []).find(x => x.id === reqId2);
   ok('in-range driver sees the request with haversine distance', !!seen2km && seen2km.kmAway <= 5, JSON.stringify(seen2km?.kmAway));
 
+  console.log('— bid fair-window enforcement —');
+  // driver in range; a wild bid outside ±35% of the system estimate is rejected
+  const wild = Math.round(r2.data.estimate * 2);
+  r = await j('POST', '/api/bids', { requestId: reqId2, amount: wild }, drv);
+  ok('bid outside fair window rejected', r.status === 400 && /fair window/.test(r.data.error || ''), JSON.stringify(r.data));
+  const sane = Math.round(r2.data.estimate * 0.9);
+  r = await j('POST', '/api/bids', { requestId: reqId2, amount: sane }, drv);
+  ok('bid inside fair window accepted', r.data.ok === true, JSON.stringify(r.data));
+
   console.log('— geofence: no-drivers flag + admin dispatch —');
   await j('POST', '/api/rides/cancel', {}, custA); // clear the request, make a fresh one with driver out of range
   r = await j('POST', '/api/driver/location', { lat: 9.168, lng: 38.804 }, drv);
-  const r3 = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, offer: 460 }, custA);
+  const r3 = await j('POST', '/api/rides', { from: NOAH, to: SKYLIGHT, category: 'economy' }, custA);
   ok('noDrivers flagged when nobody is in range', r3.data.noDrivers === true, JSON.stringify({ noDrivers: r3.data.noDrivers }));
   const reqId3 = r3.data.requestId;
 
